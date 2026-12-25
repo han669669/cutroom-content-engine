@@ -1,0 +1,82 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    runs-on: avrea-ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Typecheck and build server, web app, and MCP App bundle
+        run: npm run build
+
+      - name: Run unit tests
+        run: npm test
+
+      - name: Run stdio and HTTP MCP E2E tests
+        run: npm run test:mcp-e2e
+
+      - name: Verify MCP tools/list via official Inspector CLI
+        run: npx --yes @modelcontextprotocol/inspector@2.20.0 --cli node dist/server/stdio.js --method tools/list > /dev/null
+
+  deploy-convex:
+    needs: verify
+    if: (github.event_name == 'push' || github.event_name == 'workflow_dispatch') && github.ref == 'refs/heads/main'
+    runs-on: avrea-ubuntu-latest
+    timeout-minutes: 10
+    env:
+      CONVEX_DEPLOY_KEY: ${{ secrets.CONVEX_DEPLOY_KEY }}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Deploy Convex backend when CONVEX_DEPLOY_KEY is configured
+        run: |
+          if [ -z "$CONVEX_DEPLOY_KEY" ]; then
+            echo "CONVEX_DEPLOY_KEY secret is not set yet; skipping Convex deploy."
+            exit 0
+          fi
+          npx convex deploy --yes
+
+      - name: Smoke-check live Convex HTTP endpoints
+        run: |
+          if [ -z "$CONVEX_DEPLOY_KEY" ]; then
+            echo "Skipped live smoke-check because CONVEX_DEPLOY_KEY is unset."
+            exit 0
+          fi
+          curl -fsS https://colorless-dodo-671.convex.site/health
+          echo ""
+          curl -fsS https://colorless-dodo-671.convex.site/llms.txt | head -n 5

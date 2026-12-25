@@ -1,0 +1,53 @@
+# Cutroom
+
+> Cutroom, your written content that made the cut.
+
+Cutroom is a 1-person content engine MCP server and human-review studio built for `commercial.a11studio.pro` (a11 Studio, Singapore). It turns existing media (video notes, audio transcripts, images, text, and external links) into copy-ready posts in Han's exact brand voice using the user's own Claude subscription — with zero external LLM APIs.
+
+## MVP Scope
+
+- **Active infrastructure:** Convex (`cutroom-content-engine`), `@convex-dev/mcp`, and Anchor Browser (`Free` plan empty session body default).
+- **Publishing mode:** Manual posting workflow with copy-ready channel kits, step-by-step checklists, direct compose links, and manual "mark as posted" tracking.
+- **Target channels (strictly 3):** LinkedIn Company Page (`linkedin_company`), X Company Account (`x_company`), Contra Community Feed (`contra_community`).
+- **Backlog:** Box.com watch folder, live LinkedIn/X API publishing, post analytics, Sunday top-10% winner ranking, `5–10` voice samples, and extra partner integrations (`docs/backlog.md`).
+
+## Convex Deployment (`cutroom-content-engine`)
+
+- Convex Cloud URL: `https://colorless-dodo-671.convex.cloud/`
+- Convex HTTP Actions / Site URL: `https://colorless-dodo-671.convex.site/`
+- Native Convex MCP endpoint (once deployed): `https://colorless-dodo-671.convex.site/mcp`
+- Convex `llms.txt` (once deployed): `https://colorless-dodo-671.convex.site/llms.txt`
+
+## Endpoints
+
+- MCP Streamable HTTP (Node full surface — tools, resources, prompts, MCP Apps Artifacts): `/mcp`
+- MCP Apps Artifact UI resource: `ui://cutroom/studio.html` (global entry point via `open_content_studio`)
+- Studio Review UI: `/`
+- Health check: `/api/health`
+- Machine-readable overview: `/llms.txt`
+
+## MCP Tools (Active MVP — 16 Tools)
+
+- `open_content_studio`: Open the interactive Cutroom Content Studio Artifact (global entry point; all inputs optional).
+- `list_businesses_and_voice`: Return the `commercial.a11studio.pro` brand voice profile, offers, proof points, and prohibited verticals.
+- `upsert_brand_voice`: Update voice rules, banned clichés, sentence cadence, or prohibited verticals.
+- `ingest_media`: Ingest video/audio/image/text/link items; extracts external links via Anchor Browser (or SSRF-safe fetch fallback) and parses fillers/pauses locally.
+- `extract_link_with_anchor`: Read a public web page or run an Anchor Browser web task (Free-plan empty session body; deletes session in `finally`; never logs `cdp_url`).
+- `analyse_taste_and_clips`: Save clip candidates found via the Taste & Clipping checklist.
+- `prepare_edit_clip_qa`: Run deterministic Edit Skill QA (filler strip + recasing, landing pauses >=800ms, <=5-word top hook, cut-off word & sync drift flags).
+- `get_copywriting_brief`: Return brand voice, live skills, channel rules, and media dossier so Claude writes copy on the user's own subscription.
+- `save_content_drafts`: Lint voice + channel limits and open the interactive Review Studio Artifact.
+- `review_draft`: Approve, request changes, reject, or edit copy/hook inside the human review loop.
+- `build_manual_post_kit`: Return copy-ready text, tags, posting checklist, direct compose URL, and optional Anchor Browser preview check.
+- `mark_posted_manually`: Record that Han manually posted an approved draft (with optional live post URL).
+- `get_skill_playbook` / `update_skill_playbook`: Read or update `taste_clipping`, `edit`, and `morning_routine` skills.
+- `run_morning_routine`: Check pending media, QA-flagged clips, and approved drafts ready for manual posting, and save a daily summary.
+- `list_queue_and_reports`: Return drafts, clips, ingested items, publish logs, notifications, and live/fallback stack status.
+
+## Key Guardrails
+
+- No external LLM API keys.
+- No secrets, admin passwords, or `cdp_url` logged or committed anywhere.
+- Every Anchor Browser session is deleted in a `finally` block.
+- Manual posting only in MVP (no LinkedIn or X write tokens required).
+- Stdio transport writes all logs strictly to `stderr`; `stdout` is reserved for JSON-RPC.

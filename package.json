@@ -1,0 +1,60 @@
+{
+  "name": "cutroom-content-engine",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "1-person content engine MCP server (2026-07-28 spec + MCP Apps / Artifacts) for commercial.a11studio.pro, built on Convex and Build Break partners.",
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "bin": {
+    "cutroom-mcp": "./dist/server/stdio.js"
+  },
+  "scripts": {
+    "dev": "npm run build && node dist/server/http.js",
+    "dev:web": "vite --config web/vite.config.ts --host 127.0.0.1 --port 4318",
+    "build": "npm run typecheck && npm run build:web && npm run build:mcp-app && npm run build:server",
+    "build:server": "tsc -p tsconfig.server.json",
+    "build:web": "vite build --config web/vite.config.ts",
+    "build:mcp-app": "vite build --config web/vite.mcp.config.ts",
+    "start": "node dist/server/http.js",
+    "start:http": "node dist/server/http.js",
+    "start:stdio": "node dist/server/stdio.js",
+    "typecheck": "tsc --noEmit -p tsconfig.server.json && tsc --noEmit -p tsconfig.web.json",
+    "typecheck:convex": "tsc --noEmit -p tsconfig.convex.json",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "test:mcp-e2e": "tsx tests/mcp-e2e.ts"
+  },
+  "dependencies": {
+    "@convex-dev/mcp": "^0.1.0",
+    "@modelcontextprotocol/express": "^2.0.3",
+    "@modelcontextprotocol/ext-apps": "^2.2.0",
+    "@modelcontextprotocol/node": "^2.1.3",
+    "@modelcontextprotocol/server": "^2.6.0",
+    "anchorbrowser": "^1.0.0",
+    "convex": "^1.52.0",
+    "cors": "^2.8.5",
+    "express": "^5.1.0",
+    "lucide-react": "^1.96.0",
+    "react": "^19.2.0",
+    "react-dom": "^19.2.0",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@modelcontextprotocol/client": "^2.6.0",
+    "@tailwindcss/vite": "^4.1.0",
+    "@types/cors": "^2.8.19",
+    "@types/express": "^5.0.0",
+    "@types/node": "^22.10.0",
+    "@types/react": "^19.2.0",
+    "@types/react-dom": "^19.2.0",
+    "@vitejs/plugin-react": "^4.5.0",
+    "tailwindcss": "^4.1.0",
+    "tsx": "^4.20.0",
+    "typescript": "^5.9.3",
+    "vite": "^6.3.0",
+    "vite-plugin-singlefile": "^2.3.0",
+    "vitest": "^3.2.0"
+  }
+}
