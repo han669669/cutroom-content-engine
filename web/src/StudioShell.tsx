@@ -268,6 +268,16 @@ export function StudioShell({
       : "https://<your-deployment-host>/llms.txt";
 
   const inspectorCmd = "npx @modelcontextprotocol/inspector@2.20.0 --cli node dist/server/stdio.js --method tools/list";
+  const grokDesktopConfig = JSON.stringify(
+    {
+      mcpServers: {
+        "cutroom-convex": { url: "https://colorless-dodo-671.convex.site/mcp" },
+        "cutroom-studio": { command: "node", args: ["dist/server/stdio.js"] },
+      },
+    },
+    null,
+    2,
+  );
 
   return (
     <div
@@ -1490,6 +1500,37 @@ export function StudioShell({
                     </a>
                   </div>
                   <code className="mt-1 block break-anywhere font-mono text-[11px]">{llmsTxtUrl}</code>
+                </div>
+
+                <div
+                  className="rounded-lg border p-3"
+                  style={{
+                    borderColor: "var(--color-border-tertiary)",
+                    backgroundColor: "var(--color-background-tertiary)",
+                  }}
+                >
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="font-semibold">Grok Build Desktop (`mcp.json`)</span>
+                    <button
+                      type="button"
+                      onClick={() => copySnippet("grok", grokDesktopConfig)}
+                      className="btn-press inline-flex min-h-[38px] items-center gap-1 rounded px-2.5 text-[11px]"
+                      style={{ backgroundColor: "var(--color-background-secondary)" }}
+                    >
+                      <Clipboard className="h-3 w-3" />
+                      {copiedId === "grok" ? "Copied" : "Copy"}
+                    </button>
+                  </div>
+                  <pre className="mt-1.5 overflow-x-auto font-mono text-[11px]">{grokDesktopConfig}</pre>
+                  {!embedded ? (
+                    <a
+                      href="/connect"
+                      className="mt-2 inline-flex items-center gap-1 font-medium underline"
+                      style={{ color: "var(--color-text-info)" }}
+                    >
+                      Open /connect OAuth consent page
+                    </a>
+                  ) : null}
                 </div>
 
                 <div

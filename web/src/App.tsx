@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
+import { ConnectConsentPage } from "./ConnectConsentPage";
 import { StudioShell } from "./StudioShell";
 import type {
   ChannelId,
@@ -24,6 +25,13 @@ async function apiJson<T>(url: string, init?: RequestInit): Promise<T> {
 }
 
 export function App() {
+  if (typeof window !== "undefined" && window.location.pathname === "/connect") {
+    return <ConnectConsentPage />;
+  }
+  return <StudioApp />;
+}
+
+function StudioApp() {
   const [data, setData] = useState<StudioPayload | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);

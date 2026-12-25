@@ -48,6 +48,16 @@ npx @modelcontextprotocol/inspector@2.20.0 --cli node dist/server/stdio.js --met
 npx @modelcontextprotocol/inspector@2.20.0 --cli http://127.0.0.1:4317/mcp --transport http --method tools/list
 ```
 
+## Grok Build Desktop App & `/connect` Consent Page
+
+- Project-level `.cursor/mcp.json` connects Grok Build Desktop to `https://colorless-dodo-671.convex.site/mcp` (zero secrets in git).
+- `/connect` renders the `@convex-dev/mcp` consent page wired to `mcp.api()` (`getAuthRequest`, `findAuthRequest`, `authorize`, `listConnections`, `revokeConnection`, `createApiKey`), with iframe clickjacking protection and device-code verification checkbox. It fails closed until a Convex auth provider is configured.
+- To mint an owner API key from Convex deploy credentials:
+
+```bash
+npx convex run mcp:createApiKeyForUser '{"userId":"owner-han","name":"Grok Build Desktop"}'
+```
+
 ## CI (Avrea Runners)
 
 - `.github/workflows/ci.yml` runs on **`avrea-ubuntu-latest`**:

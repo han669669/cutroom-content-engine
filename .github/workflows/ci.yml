@@ -71,12 +71,28 @@ jobs:
           fi
           npx convex deploy --yes
 
+      - name: Seed commercial.a11studio.pro voice profile, skills, and starter drafts (idempotent)
+        run: |
+          if [ -z "$CONVEX_DEPLOY_KEY" ]; then
+            exit 0
+          fi
+          npx convex run seed:seedCommercialA11 '{}'
+
       - name: Smoke-check live Convex HTTP endpoints
         run: |
           if [ -z "$CONVEX_DEPLOY_KEY" ]; then
-            echo "Skipped live smoke-check because CONVEX_DEPLOY_KEY is unset."
             exit 0
           fi
           curl -fsS https://colorless-dodo-671.convex.site/health
           echo ""
           curl -fsS https://colorless-dodo-671.convex.site/llms.txt | head -n 5
+          curl -fsS https://colorless-dodo-671.convex.site/api/voice | head -c 300
+          echo ""
+
+      - name: Test Anchor Browser against commercial.a11studio.pro (non-blocking)
+        run: |
+          if [ -z "$CONVEX_DEPLOY_KEY" ]; then
+            exit 0
+          fi
+          npx convex run anchor:fetchWebpageHtml '{"url":"https://commercial.a11studio.pro"}' | head -c 400 || echo "Anchor Browser check did not complete; inspect Convex logs."
+          echo ""

@@ -83,4 +83,19 @@ export const mcp = new McpServer(components.mcp, {
   },
 });
 
+// Wired for the /connect consent page and connections UI.
+// Fails closed until a Convex auth provider is configured (getUserIdentity() returns null).
+export const {
+  getAuthRequest,
+  findAuthRequest,
+  authorize,
+  listConnections,
+  revokeConnection,
+  createApiKey,
+} = mcp.api({
+  getUserId: async (ctx) => (await ctx.auth.getUserIdentity())?.tokenIdentifier ?? null,
+});
+
+// Owner CLI helper (requires deploy credentials):
+// npx convex run mcp:createApiKeyForUser '{"userId":"owner-han","name":"Grok Build Desktop"}'
 export const { createApiKeyForUser } = mcp.internalApi();
