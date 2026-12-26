@@ -4,7 +4,7 @@ Items intentionally deferred from the lean MVP (**Convex + `@convex-dev/mcp` + A
 
 ## Deferred Verification & Offers
 - **Live Anchor Browser task run (from agent VM):** Deferred until run against live Convex production environment or local machine with `ANCHORBROWSER_API_KEY`.
-- **Anchor Browser `$250` extra credits reminder:** Anchor grants `$250` in credits if Han posts on X or LinkedIn about using Anchor and contacts Anchor support (see `https://docs.anchorbrowser.io/for-agents`) with the post link + project ID. Only claim if Anchor proves useful for `commercial.a11studio.pro`, `/waitlist` admin workflows, or other projects (such as `heypapa.pro`).
+- **Anchor Browser `$250` extra credits reminder:** Anchor grants `$250` in credits if Han posts on X or LinkedIn about using Anchor and contacts Anchor support (see `https://docs.anchorbrowser.io/for-agents`) with the post link + project ID. Han noted Anchor is a Browserbase alternative worth considering depending on future scope (public pages already work on Free plan; `/waitlist` admin requires Starter Managed Auth).
 - **Anchor Browser Starter/Growth upgrade (for `commercial.a11studio.pro/waitlist`):** Currently on **Free** plan (empty session body `{}`). Managed authentication (identities, no raw passwords/cookies in code), proxy, and captcha solving require **Starter**; `extra_stealth` requires **Growth**.
 
 ## Storage / Watch Folder
