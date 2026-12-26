@@ -31,8 +31,8 @@ const SHARED_STYLES = `
   --ring: rgba(20, 20, 20, 0.08);
   --ring-strong: rgba(20, 20, 20, 0.16);
   --ink: #141414;
-  --ink-2: #5c5c5c;
-  --ink-3: #858585;
+  --ink-2: #525252;
+  --ink-3: #595959;
   --cta-bg: #141414;
   --cta-ink: #ffffff;
   --warn-bg: #f5f5f5;
@@ -56,8 +56,8 @@ const SHARED_STYLES = `
     --ring: rgba(255, 255, 255, 0.09);
     --ring-strong: rgba(255, 255, 255, 0.18);
     --ink: #fafafa;
-    --ink-2: #a8a8a8;
-    --ink-3: #7a7a7a;
+    --ink-2: #b5b5b5;
+    --ink-3: #a3a3a3;
     --cta-bg: #fafafa;
     --cta-ink: #141414;
     --warn-bg: #262626;
@@ -333,8 +333,8 @@ button, input, textarea { font: inherit; }
 }
 .timeline {
   display: grid;
-  grid-template-columns: 6fr 5fr 3fr;
-  gap: 4px;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
   margin: 18px 0 14px;
 }
 .seg {
@@ -342,9 +342,15 @@ button, input, textarea { font: inherit; }
   border-radius: 8px;
   background: var(--surface);
   box-shadow: 0 0 0 1px var(--ring);
+  min-width: 0;
 }
-.seg-t { font-size: 11px; color: var(--ink-3); font-variant-numeric: tabular-nums; }
-.seg-l { font-size: 12px; font-weight: 500; color: var(--ink); margin-top: 2px; }
+.seg-t { font-size: 11px; color: var(--ink-3); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.seg-l { font-size: 12px; font-weight: 500; color: var(--ink); margin-top: 2px; white-space: nowrap; }
+@media (max-width: 640px) {
+  .seg { padding: 8px 6px; }
+  .seg-t { font-size: 10px; }
+  .seg-l { font-size: 11px; }
+}
 .spec-row {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -1214,10 +1220,19 @@ export function renderDemoPage(data: LandingContextData): string {
       function captureKeyframes(video) {
         thumbsEl.textContent = "";
         if (!video.duration || !video.videoWidth) return;
+        function fmtClock(sec) {
+          var s = Math.max(0, Math.round(sec));
+          var m = Math.floor(s / 60);
+          var r = s % 60;
+          return (m < 10 ? "0" : "") + m + ":" + (r < 10 ? "0" : "") + r;
+        }
+        var t1 = Math.min(1, video.duration * 0.08);
+        var t2 = video.duration * 0.5;
+        var t3 = Math.max(0, video.duration * 0.88);
         var points = [
-          { label: "00:01 · Hook", t: Math.min(1, video.duration * 0.08) },
-          { label: Math.round(video.duration * 0.5) + "s · Turn", t: video.duration * 0.5 },
-          { label: Math.round(video.duration * 0.88) + "s · End card", t: Math.max(0, video.duration * 0.88) }
+          { label: fmtClock(t1) + " · Hook", t: t1 },
+          { label: fmtClock(t2) + " · Turn", t: t2 },
+          { label: fmtClock(t3) + " · End card", t: t3 }
         ];
         var canvas = document.createElement("canvas");
         canvas.width = 480;
@@ -1325,6 +1340,7 @@ export function renderDemoPage(data: LandingContextData): string {
 
       loadSampleBtn.addEventListener("click", function () {
         videoArea.classList.add("hidden");
+        thumbsEl.textContent = "";
         videoSpecs = { name: "make-that-two.mp4", durationSec: 15, width: 1920, height: 1080, sizeMb: "7.0 MB" };
         metaEl.textContent = "";
         addMetaRow("Sample", "Make That Two (15.0s · 1920x1080 · 16:9 · 24fps)");
