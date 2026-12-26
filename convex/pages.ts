@@ -627,8 +627,7 @@ function wireFluidTabs(groupEl, onSelect) {
 `;
 
 export function renderLandingPage(data: LandingContextData): string {
-  const safeDomain = escapeHtml(data.domain.replace(/^https?:\/\//, ""));
-  const safeThesis = escapeHtml(data.coreThesis);
+  void data;
 
   return `<!doctype html>
 <html lang="en">
@@ -636,8 +635,8 @@ export function renderLandingPage(data: LandingContextData): string {
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   ${FAVICON_LINK}
-  <title>Cutroom: Content from films you already shoot</title>
-  <meta name="description" content="Drop a finished film or note. Get LinkedIn, X, and Contra drafts written in your own voice, with zero extra LLM API bills." />
+  <title>Cutroom: One film in, three drafts you'd actually post</title>
+  <meta name="description" content="LinkedIn, X, and Contra drafts in your actual voice. Runs in your browser. No API key, no autoposting." />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400;14..32,500;14..32,600&display=swap" rel="stylesheet" />
@@ -648,8 +647,6 @@ export function renderLandingPage(data: LandingContextData): string {
     <header class="nav">
       <a class="brand" href="/"><span class="brand-mark" aria-hidden="true"></span>Cutroom</a>
       <nav class="nav-links" aria-label="Primary">
-        <a class="nav-text nav-hide-sm" href="#workflow">Workflow</a>
-        <a class="nav-text nav-hide-sm" href="#faq">FAQ</a>
         <a class="nav-text" href="/mcp">MCP</a>
         <a class="btn btn-secondary btn-sm" href="/demo">Open demo</a>
       </nav>
@@ -657,15 +654,15 @@ export function renderLandingPage(data: LandingContextData): string {
 
     <main>
       <section class="hero">
-        <h1>Turn films into posts worth publishing.</h1>
-        <p class="sub">Drop a video. Review three channel drafts in your voice. Post manually with zero API bills.</p>
+        <h1>One film in. Three drafts you&rsquo;d actually post.</h1>
+        <p class="sub">LinkedIn, X, and Contra. Runs in your browser. No API key, no autoposting.</p>
         <div class="cta-row">
           <a class="btn btn-primary" href="/demo">Try the demo</a>
           <a class="btn btn-ghost" href="/mcp">Connect MCP</a>
         </div>
       </section>
 
-      <section class="shell" aria-label="Sample output from Make That Two">
+      <section class="shell" style="margin-bottom:48px;" aria-label="Sample output from Make That Two">
         <div class="shell-inner">
           <div class="artifact-bar">
             <span class="file-chip mono">Make That Two · 15s · 16:9</span>
@@ -680,7 +677,7 @@ export function renderLandingPage(data: LandingContextData): string {
             <div class="col-in">
               <div class="kicker">Source film</div>
               <div class="film-title">Make That Two</div>
-              <p style="margin:0;color:var(--ink-2);font-size:13px;">Built for Papa. (heypapa.pro). Two men in a Minnesota diner. One talks while the other stirs coffee. Tight cut at 00:07. End card at 00:12.</p>
+              <p style="margin:0;color:var(--ink-2);font-size:13px;">Papa. (heypapa.pro). Two guys in a diner. App stays off screen until 00:12.</p>
 
               <div class="timeline" aria-label="Film timeline">
                 <div class="seg">
@@ -700,7 +697,7 @@ export function renderLandingPage(data: LandingContextData): string {
               <dl class="spec-row">
                 <div><dt>Runtime</dt><dd class="nums">15.0s</dd></div>
                 <div><dt>Canvas</dt><dd class="nums">1920x1080</dd></div>
-                <div><dt>Frame rate</dt><dd class="nums">24 fps</dd></div>
+                <div><dt>Rate</dt><dd class="nums">24 fps</dd></div>
               </dl>
             </div>
 
@@ -709,13 +706,13 @@ export function renderLandingPage(data: LandingContextData): string {
                 <div class="post-head">
                   <div class="post-who">
                     <strong id="art-author">a11 Studio</strong>
-                    <span id="art-channel">LinkedIn Company Page · Sample draft</span>
+                    <span id="art-channel">LinkedIn Company</span>
                   </div>
                 </div>
                 <div class="post-body" id="art-copy"></div>
               </div>
               <div class="post-foot">
-                <span class="post-meta" id="art-meta">501 chars · Story &amp; craft note</span>
+                <span class="post-meta" id="art-meta">659 chars · No hashtags</span>
                 <div class="cta-row">
                   <button class="btn btn-primary btn-sm" type="button" id="art-copy-btn">Copy post</button>
                   <a class="btn btn-secondary btn-sm" href="/demo">Drop your video</a>
@@ -725,71 +722,10 @@ export function renderLandingPage(data: LandingContextData): string {
           </div>
         </div>
       </section>
-
-      <section class="band" id="workflow">
-        <div class="band-grid">
-          <h2>Built for solo studios that already ship.</h2>
-          <ul class="rules-list">
-            <li>
-              <span class="idx">01</span>
-              <div>
-                <strong>Inspect in the browser</strong>
-                <span>Drop an .mp4 to read specs, aspect ratio, and three preview frames locally. Nothing uploads.</span>
-              </div>
-            </li>
-            <li>
-              <span class="idx">02</span>
-              <div>
-                <strong>Write in your own voice</strong>
-                <span>Grounded in ${safeDomain}. Core rule: &ldquo;${safeThesis}&rdquo; Zero external LLM keys.</span>
-              </div>
-            </li>
-            <li>
-              <span class="idx">03</span>
-              <div>
-                <strong>Format per platform</strong>
-                <span>LinkedIn gets a craft story. X gets one sharp observation. Contra gets a project case note.</span>
-              </div>
-            </li>
-          </ul>
-        </div>
-      </section>
-
-      <section class="band" id="faq">
-        <div class="band-grid">
-          <h2>Questions</h2>
-          <div class="faq-list">
-            <div class="faq-item">
-              <h3>Does Cutroom post for me?</h3>
-              <p>No. You copy the final draft and post manually on LinkedIn, X, or Contra.</p>
-            </div>
-            <div class="faq-item">
-              <h3>Do I need an OpenAI or Anthropic API key?</h3>
-              <p>No. Claude or Grok Build connects over MCP and uses your existing subscription.</p>
-            </div>
-            <div class="faq-item">
-              <h3>What happens to videos dropped on the demo?</h3>
-              <p>They stay on your device. Cutroom reads metadata and frames inside your browser tab.</p>
-            </div>
-            <div class="faq-item">
-              <h3>Is this free?</h3>
-              <p>Yes. Cutroom is an open-source MVP running on Convex and Anchor Browser free tiers (${data.draftCount} drafts, ${data.skillCount} playbooks).</p>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <section class="end-cta">
-        <h2>Try it on your next film.</h2>
-        <div class="cta-row">
-          <a class="btn btn-primary" href="/demo">Try the demo</a>
-          <a class="btn btn-secondary" href="https://github.com/han669669/cutroom-content-engine" target="_blank" rel="noreferrer">View source</a>
-        </div>
-      </section>
     </main>
 
     <footer>
-      <div>Cutroom. Your written content that made the cut.</div>
+      <div>Cutroom. Written content that made the cut.</div>
       <div>
         <a href="/demo">Demo</a>
         <a href="/mcp">MCP</a>
@@ -805,19 +741,19 @@ export function renderLandingPage(data: LandingContextData): string {
       ${FLUID_TAB_SCRIPT}
       var samples = {
         linkedin: {
-          channel: "LinkedIn Company Page · Sample draft",
-          meta: "501 chars · Story & craft note",
-          text: "I built a 15-second ad for Papa. and kept the app off screen until 00:12.\\n\\nStatic ad tools look identical in screen recordings. So the whole spot sits at a Minnesota diner counter: one symmetrical wide shot, one guy talking while his friend stirs coffee, and one punch-in cut at 00:07.\\n\\nThree seconds is plenty for a logo and a URL. Spend the other twelve giving people a scene they might watch twice.\\n\\nWritten, directed, and edited solo in Singapore. Script agreed before payment. $490 founding rate."
+          channel: "LinkedIn Company",
+          meta: "659 chars · No hashtags",
+          text: "Most software ads are 30 seconds of someone clicking a dashboard.\\n\\nI built a 15-second commercial for my own product, Papa., and kept the app off screen until 00:12.\\n\\nThe whole thing sits at a Minnesota diner counter. Two guys, coffee, one punch-in cut at 00:07. End card at 00:12.\\n\\nI do use AI video tools. I am picky about it though, so I check every frame, label, and line myself before anything ships. I am not sending out AI slop.\\n\\nAgency commercial: 6 weeks and $50k.\\na11 Studio: 48 hours, $490 founding rate (first 5 spots, then $990). No shoot, no crew, no email threads.\\n\\nSend your website and one line on what you sell. Script agreed before you pay."
         },
         x: {
-          channel: "X Company Account · Sample draft",
-          meta: "202/280 chars · No links, no hashtags",
-          text: "Put two guys at a Minnesota diner counter for the first 12 seconds of a software ad.\\n\\nNo screen recording. One punch-in at 00:07. End card at 00:12.\\n\\nProduct only needs three seconds if the scene holds."
+          channel: "X Company",
+          meta: "245/280 chars · Link in reply",
+          text: "Brands pay 6 weeks and $50k for a 30-second ad.\\n\\nI made this 15s spot for Papa. in two days. Two guys at a diner counter. App stays off screen till 00:12.\\n\\nNo shoot, no crew, no email threads.\\n\\nWebsite + one line on what you sell. Link in reply."
         },
         contra: {
-          channel: "Contra Community Feed · Sample draft",
-          meta: "376 chars · Add work to profile",
-          text: "15s launch spot for Papa. (heypapa.pro).\\n\\nBrief: explain an ad-photo tool without recording a browser walkthrough.\\n\\nCut: symmetrical wide shot at a Minnesota diner counter (00:00 to 00:06), punch-in cut at 00:07, end card at 00:12. Exported 16:9, 1920x1080, 24fps with Remotion and AI video tools.\\n\\nSolo writer, director, and editor in Singapore. Script agreed before payment."
+          channel: "Contra Community",
+          meta: "675 chars · 4 tags",
+          text: "15s launch ad I made for my own product, Papa. (heypapa.pro).\\n\\nI wanted to lead with proof instead of a cold pitch. Static ad tools all look the same in screen recordings, so I kept the app off screen until 00:12 and set the spot at a Minnesota diner counter instead.\\n\\nCut: wide diner shot (00:00 to 00:06), punch-in at 00:07, end card at 00:12. Exported 16:9, 1920x1080, 24fps with Remotion and AI video tools, checked frame by frame before export.\\n\\nI am a software engineer who moved into writing and ads. The studio is new, not going to pretend otherwise.\\n\\nOne 30s ad or two 15s spots: $490 founding rate (first 5 projects, then $990). No shoot, no crew, no email threads."
         }
       };
 
@@ -903,16 +839,15 @@ export function renderDemoPage(data: LandingContextData): string {
 
     <main style="padding-bottom:64px;">
       <div class="demo-head">
-        <h1>Draft three posts from one film.</h1>
-        <p>Drop a video below. It stays in your browser while Cutroom extracts metadata, preview frames, and platform-native drafts.</p>
+        <h1>Drop a film. Copy three drafts.</h1>
+        <p>Stays in your browser. Zero upload.</p>
       </div>
 
       <div class="dropzone" id="dropzone">
         <div class="dropzone-inner">
-          <p style="margin:0 0 4px;font-weight:600;font-size:15px;">Drop an .mp4, .mov, or .webm file</p>
-          <p style="margin:0 0 16px;font-size:13px;color:var(--ink-2);">Or pick a local file, or load Make That Two (15s, 16:9).</p>
+          <p style="margin:0 0 14px;font-weight:600;font-size:15px;">Drop .mp4, .mov, or .webm</p>
           <div class="cta-row">
-            <label class="btn btn-primary" for="file-input">Choose video file</label>
+            <label class="btn btn-primary" for="file-input">Choose file</label>
             <input class="hidden" id="file-input" type="file" accept="video/*,image/*" />
             <button class="btn btn-secondary" type="button" id="load-sample">Load Make That Two</button>
           </div>
@@ -1137,61 +1072,72 @@ export function renderDemoPage(data: LandingContextData): string {
         if (isMakeThatTwo && /static ad/i.test(problem)) {
           return {
             linkedin_company: [
-              "I built a 15-second ad for Papa. and kept the app off screen until 00:12.",
+              "Most software ads are 30 seconds of someone clicking a dashboard.",
               "",
-              "Static ad tools look identical in screen recordings. So the whole spot sits at a Minnesota diner counter: one symmetrical wide shot, one guy talking while his friend stirs coffee, and one punch-in cut at 00:07.",
+              "I built a 15-second commercial for my own product, Papa., and kept the app off screen until 00:12.",
               "",
-              "Three seconds is plenty for a logo and a URL. Spend the other twelve giving people a scene they might watch twice.",
+              "The whole thing sits at a Minnesota diner counter. Two guys, coffee, one punch-in cut at 00:07. End card at 00:12.",
               "",
-              "Written, directed, and edited solo in Singapore. Script agreed before payment. $490 founding rate."
+              "I do use AI video tools. I am picky about it though, so I check every frame, label, and line myself before anything ships. I am not sending out AI slop.",
+              "",
+              "Agency commercial: 6 weeks and $50k.",
+              "a11 Studio: 48 hours, $490 founding rate (first 5 spots, then $990). No shoot, no crew, no email threads.",
+              "",
+              "Send your website and one line on what you sell. Script agreed before you pay."
             ].join("\\n"),
             x_company: [
-              "Put two guys at a Minnesota diner counter for the first 12 seconds of a software ad.",
+              "Brands pay 6 weeks and $50k for a 30-second ad.",
               "",
-              "No screen recording. One punch-in at 00:07. End card at 00:12.",
+              "I made this 15s spot for Papa. in two days. Two guys at a diner counter. App stays off screen till 00:12.",
               "",
-              "Product only needs three seconds if the scene holds."
+              "No shoot, no crew, no email threads.",
+              "",
+              "Website + one line on what you sell. Link in reply."
             ].join("\\n"),
             contra_community: [
-              "15s launch spot for Papa. (heypapa.pro).",
+              "15s launch ad I made for my own product, Papa. (heypapa.pro).",
               "",
-              "Brief: explain an ad-photo tool without recording a browser walkthrough.",
+              "I wanted to lead with proof instead of a cold pitch. Static ad tools all look the same in screen recordings, so I kept the app off screen until 00:12 and set the spot at a Minnesota diner counter instead.",
               "",
-              "Cut: symmetrical wide shot at a Minnesota diner counter (00:00 to 00:06), punch-in cut at 00:07, end card at 00:12. Exported 16:9, 1920x1080, 24fps with Remotion and AI video tools.",
+              "Cut: wide diner shot (00:00 to 00:06), punch-in at 00:07, end card at 00:12. Exported 16:9, 1920x1080, 24fps with Remotion and AI video tools, checked frame by frame before export.",
               "",
-              "Solo writer, director, and editor in Singapore. Script agreed before payment."
+              "I am a software engineer who moved into writing and ads. The studio is new, not going to pretend otherwise.",
+              "",
+              "One 30s ad or two 15s spots: $490 founding rate (first 5 projects, then $990). No shoot, no crew, no email threads."
             ].join("\\n")
           };
         }
 
-        var dur = specs.durationSec ? Math.round(specs.durationSec) + "-second" : "short";
+        var dur = specs.durationSec ? Math.round(specs.durationSec) + "s" : "short";
         var res = specs.width && specs.height ? specs.width + "x" + specs.height : "16:9";
         var productBit = product ? " for " + product : "";
         var cleanProblem = problem.replace(/\\.+$/, "");
         var cleanScene = scene.replace(/\\.+$/, "");
 
         var li = [
-          "I made a " + dur + " film (" + title + ")" + productBit + " to solve one problem: " + cleanProblem.toLowerCase() + ".",
+          "I made a " + dur + " ad (" + title + ")" + productBit + ".",
           "",
-          cleanScene + ".",
+          cleanProblem + ". So: " + cleanScene + ".",
           "",
-          "If your product is hard to show in a demo, start with a moment a buyer recognizes. Save the last three seconds for your name and link.",
+          "I do use AI video tools. I check every frame, label, and line myself before anything ships. No AI slop.",
           "",
-          "Written, directed, and edited solo from Singapore. Script agreed before payment."
+          "Agency commercial: 6 weeks and $50k. a11 Studio: 48 hours, $490 founding rate (first 5 spots, then $990). No shoot, no crew, no email threads.",
+          "",
+          "Send your website and one line on what you sell. Script agreed before you pay."
         ].join("\\n");
 
-        var xRaw = title + productBit + " (" + dur + ").\\n\\n" + cleanScene + ".\\n\\nShow the moment first. Put the logo on the last three seconds.";
-        var x = xRaw.length > 280 ? (title + productBit + ".\\n\\n" + cleanScene.slice(0, 140) + ".\\n\\nLogo waits for the last 3s.") : xRaw;
+        var xRaw = "Brands pay 6 weeks and $50k for a 30s ad.\\n\\n" + title + productBit + " (" + dur + "). " + cleanScene + ".\\n\\nNo shoot, no crew, no email threads. Link in reply.";
+        var x = xRaw.length > 280 ? (title + productBit + " (" + dur + ").\\n\\n" + cleanScene.slice(0, 130) + ".\\n\\nNo shoot, no crew. Link in reply.") : xRaw;
         if (x.length > 280) x = x.slice(0, 277) + "...";
 
         var contra = [
-          title + productBit + " (" + dur + ", " + res + ").",
+          dur + " launch ad: " + title + productBit + " (" + res + ").",
           "",
           "Brief: " + cleanProblem + ".",
           "",
-          "Execution: " + cleanScene + ".",
+          "Cut: " + cleanScene + ". Checked frame by frame before export.",
           "",
-          "Solo writer, director, and editor in Singapore. Script agreed before payment."
+          "The studio is new, not going to pretend otherwise. $490 founding rate (first 5 projects, then $990). No shoot, no crew, no email threads."
         ].join("\\n");
 
         return { linkedin_company: li, x_company: x, contra_community: contra };
@@ -1394,10 +1340,12 @@ export function renderDemoPage(data: LandingContextData): string {
 
       btnCopyPrompt.addEventListener("click", function () {
         var prompt = [
-          "Write 3 distinct, non-AI-sounding posts for " + VOICE.domain + " using ce-noslop rules (no setup-reversal, no dramatic fragment chains, no em dashes, no clichés).",
-          "LinkedIn Company: founder craft story (problem -> decision -> takeaway -> soft offer).",
-          "X Company (<=280 chars): one concrete visual beat, no link, no hashtags.",
-          "Contra Community: project brief -> execution -> specs -> solo availability.",
+          "Write 3 posts for " + VOICE.domain + " in Han's voice. Zero em dashes. Zero corporate words. Zero AI slop.",
+          "Apply Ogilvy (specific numbers), Schwartz (match awareness), Hopkins (reason-why / lead with proof), Halbert + Paul Graham (write like you talk, read aloud), Sugarman (every line earns the next), and Harry Dry (visualizable, falsifiable, only Han can say it).",
+          "Han's tone: blunt, honest, proof-first ('the studio is new, not going to pretend otherwise', 'I check every frame, label, and line myself', 'no shoot, no crew, no email threads', 'send your website and one line on what you sell').",
+          "LinkedIn Company: sharp opener (<140 chars before see more), story + exact timestamps + honest AI QC + price/time contrast + simple ask. No hashtags.",
+          "X Company (<=280 chars): price/time contrast + concrete visual + 'No shoot, no crew, no email threads.' + 'Link in reply.' No URL or hashtags in main post.",
+          "Contra Community: proof + brief + exact cut specs + honest solo background + founding offer.",
           "Film: " + (inTitle.value || "Untitled") + (videoSpecs.durationSec ? " (" + videoSpecs.durationSec.toFixed(1) + "s, " + videoSpecs.width + "x" + videoSpecs.height + ")" : ""),
           "Problem: " + (inProblem.value || ""),
           "Scene: " + (inNotes.value || ""),

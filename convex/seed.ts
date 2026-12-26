@@ -26,18 +26,19 @@ export const seedCommercialA11 = mutation({
         tagline: "Cutroom, your written content that made the cut.",
         coreThesis: "Your product is not the story. Your customer is.",
         toneTraits: [
-          "Direct and calm",
-          "Short, punchy sentences",
-          "Concrete human moments before product details",
-          "Founder-to-founder honesty",
-          "Zero middleman energy",
+          "Blunt and disarming honesty (admits studio is new, never pretends to be an agency)",
+          "Proof before pitch (lead with what was made, then ask one simple question)",
+          "Concrete price and time contrast ($50k / 6 weeks vs $490 / 48 hours)",
+          "Spoken, conversational lines (write like you talk, short 1-2 line paragraphs)",
+          "High standards against AI slop (personally reviews every frame, label, and word)",
         ],
         writingRules: [
-          "Lead with a relatable customer moment or a sharp contrarian truth in the first line.",
-          "Keep sentences short. One idea per sentence.",
-          "Put the product or offer last—like the 3-second end card of a 30-second commercial.",
-          "Name real constraints honestly (AI-generated footage, 48-hour clock after script + files + payment, 16:9 720p default, $100 vertical re-edit).",
-          "End with one low-friction invitation (send your website, worst case you leave with an idea).",
+          "Lead with a specific contrast, number, or real piece of work in the first line (under 140 chars for LinkedIn mobile fold).",
+          "Write like you talk to one founder. Read aloud. Cut any word that sounds like a brochure or AI slop.",
+          "Give the reason why behind claims: personally check product details, labels, writing, and frames before delivery.",
+          "State constraints and limits bluntly: no shoot, no crew, no email threads, no ad management, link in reply on X.",
+          "End with one low-friction ask: send your website and one line on what you sell, or ask whether they would actually run it.",
+          "Put the real URL in the X reply, never in the main launch post. Zero hashtags on LinkedIn and X.",
         ],
         bannedCliches: [
           "game-changer",
@@ -94,9 +95,12 @@ export const seedCommercialA11 = mutation({
           },
         ],
         examplePosts: [
-          "Most launch videos show a chat box.\nShow what changes for the person who uses it.\nYour product gets the last 3 seconds.",
-          "Two firefighters. One camera. Zero smiles.\nTape a cinnamon roll to the lens.\nNow you have a 15-second ad people remember.",
-          "Send your website.\nWorst case, you leave with an idea for your next ad.",
+          "Brands pay 6 weeks and $50k to an ad agency for a 30-second commercial.\n\nWe do it in 48 hours, your website link + one line on what you sell.\n\nWe handle script writing, creative concept, and AI production.\n\nNo shoot, no crew, no email threads.",
+          "I wanted to make something for your brand to lead with proof rather than send the usual cold sales pitch. Thought it would be more useful to show you what I could create.",
+          "The studio is new, not going to pretend otherwise. But I take the work seriously and want to build something good with the brands I work with.",
+          "Yes, I use AI. I do not produce AI slop looking garbage. Product details, packaging, labels, writing, dimensions, and branding all go through me before delivery.",
+          "Built this to promote my own product, ended up turning it into another done-for-you business.",
+          "Nothing to sign. Pause or cancel anytime with no cancellation fee before your next billing date. Full refund if unhappy with the first 4 ads delivered.",
         ],
         updatedAt: now,
       });
@@ -193,9 +197,9 @@ export const seedCommercialA11 = mutation({
       {
         externalId: "draft-seed-linkedin-1",
         channel: "linkedin_company",
-        title: "Make That Two: keeping the app off screen until 00:12",
-        topHook: "I built a 15-second ad for Papa. and kept the app off screen until 00:12.",
-        body: "I built a 15-second ad for Papa. and kept the app off screen until 00:12.\n\nStatic ad tools look identical in screen recordings. So the whole spot sits at a Minnesota diner counter: one symmetrical wide shot, one guy talking while his friend stirs coffee, and one punch-in cut at 00:07.\n\nThree seconds is plenty for a logo and a URL. Spend the other twelve giving people a scene they might watch twice.\n\nWritten, directed, and edited solo in Singapore. Script agreed before payment. $490 founding rate.",
+        title: "Make That Two: app stays off screen until 00:12",
+        topHook: "Most software ads are 30 seconds of someone clicking a dashboard.",
+        body: "Most software ads are 30 seconds of someone clicking a dashboard.\n\nI built a 15-second commercial for my own product, Papa., and kept the app off screen until 00:12.\n\nThe whole thing sits at a Minnesota diner counter. Two guys, coffee, one punch-in cut at 00:07. End card at 00:12.\n\nI do use AI video tools. I am picky about it though, so I check every frame, label, and line myself before anything ships. I am not sending out AI slop.\n\nAgency commercial: 6 weeks and $50k.\na11 Studio: 48 hours, $490 founding rate (first 5 spots, then $990). No shoot, no crew, no email threads.\n\nSend your website and one line on what you sell. Script agreed before you pay.",
         urls: ["https://commercial.a11studio.pro"],
         tags: [],
         status: "in_review",
@@ -203,9 +207,9 @@ export const seedCommercialA11 = mutation({
       {
         externalId: "draft-seed-x-1",
         channel: "x_company",
-        title: "Make That Two: diner shot",
-        topHook: "Two guys at a diner counter for 12 seconds of a software ad.",
-        body: "Put two guys at a Minnesota diner counter for the first 12 seconds of a software ad.\n\nNo screen recording. One punch-in at 00:07. End card at 00:12.\n\nProduct only needs three seconds if the scene holds.",
+        title: "Make That Two: 6 weeks and $50k vs two days",
+        topHook: "Brands pay 6 weeks and $50k for a 30-second ad.",
+        body: "Brands pay 6 weeks and $50k for a 30-second ad.\n\nI made this 15s spot for Papa. in two days. Two guys at a diner counter. App stays off screen till 00:12.\n\nNo shoot, no crew, no email threads.\n\nWebsite + one line on what you sell. Link in reply.",
         urls: [],
         tags: [],
         status: "approved",
@@ -213,9 +217,9 @@ export const seedCommercialA11 = mutation({
       {
         externalId: "draft-seed-contra-1",
         channel: "contra_community",
-        title: "Make That Two: 15s spot for Papa.",
-        topHook: "15s launch spot for Papa. (heypapa.pro).",
-        body: "15s launch spot for Papa. (heypapa.pro).\n\nBrief: explain an ad-photo tool without recording a browser walkthrough.\n\nCut: symmetrical wide shot at a Minnesota diner counter (00:00 to 00:06), punch-in cut at 00:07, end card at 00:12. Exported 16:9, 1920x1080, 24fps with Remotion and AI video tools.\n\nSolo writer, director, and editor in Singapore. Script agreed before payment.",
+        title: "Make That Two: 15s launch ad for Papa.",
+        topHook: "15s launch ad I made for my own product, Papa. (heypapa.pro).",
+        body: "15s launch ad I made for my own product, Papa. (heypapa.pro).\n\nI wanted to lead with proof instead of a cold pitch. Static ad tools all look the same in screen recordings, so I kept the app off screen until 00:12 and set the spot at a Minnesota diner counter instead.\n\nCut: wide diner shot (00:00 to 00:06), punch-in at 00:07, end card at 00:12. Exported 16:9, 1920x1080, 24fps with Remotion and AI video tools, checked frame by frame before export.\n\nI am a software engineer who moved into writing and ads. The studio is new, not going to pretend otherwise.\n\nOne 30s ad or two 15s spots: $490 founding rate (first 5 projects, then $990). No shoot, no crew, no email threads.",
         urls: ["https://contra.com/s/gg2eeORl-one-commercial-in-about-48-hours"],
         tags: ["VideoProduction", "Commercials", "AIVideo", "Storytelling"],
         addWorkToProfile: true,
@@ -263,26 +267,61 @@ export const refreshSeedDrafts = mutation({
   args: {},
   handler: async (ctx) => {
     const now = new Date().toISOString();
+    const voice = await ctx.db
+      .query("voiceProfiles")
+      .withIndex("by_businessId", (q) => q.eq("businessId", DEFAULT_BUSINESS_ID))
+      .first();
+    let voiceUpdated = false;
+    if (voice) {
+      await ctx.db.patch(voice._id, {
+        toneTraits: [
+          "Blunt and disarming honesty (admits studio is new, never pretends to be an agency)",
+          "Proof before pitch (lead with what was made, then ask one simple question)",
+          "Concrete price and time contrast ($50k / 6 weeks vs $490 / 48 hours)",
+          "Spoken, conversational lines (write like you talk, short 1-2 line paragraphs)",
+          "High standards against AI slop (personally reviews every frame, label, and word)",
+        ],
+        writingRules: [
+          "Lead with a specific contrast, number, or real piece of work in the first line (under 140 chars for LinkedIn mobile fold).",
+          "Write like you talk to one founder. Read aloud. Cut any word that sounds like a brochure or AI slop.",
+          "Give the reason why behind claims: personally check product details, labels, writing, and frames before delivery.",
+          "State constraints and limits bluntly: no shoot, no crew, no email threads, no ad management, link in reply on X.",
+          "End with one low-friction ask: send your website and one line on what you sell, or ask whether they would actually run it.",
+          "Put the real URL in the X reply, never in the main launch post. Zero hashtags on LinkedIn and X.",
+        ],
+        examplePosts: [
+          "Brands pay 6 weeks and $50k to an ad agency for a 30-second commercial.\n\nWe do it in 48 hours, your website link + one line on what you sell.\n\nWe handle script writing, creative concept, and AI production.\n\nNo shoot, no crew, no email threads.",
+          "I wanted to make something for your brand to lead with proof rather than send the usual cold sales pitch. Thought it would be more useful to show you what I could create.",
+          "The studio is new, not going to pretend otherwise. But I take the work seriously and want to build something good with the brands I work with.",
+          "Yes, I use AI. I do not produce AI slop looking garbage. Product details, packaging, labels, writing, dimensions, and branding all go through me before delivery.",
+          "Built this to promote my own product, ended up turning it into another done-for-you business.",
+          "Nothing to sign. Pause or cancel anytime with no cancellation fee before your next billing date. Full refund if unhappy with the first 4 ads delivered.",
+        ],
+        updatedAt: now,
+      });
+      voiceUpdated = true;
+    }
+
     const updates = [
       {
         externalId: "draft-seed-linkedin-1",
-        title: "Make That Two: keeping the app off screen until 00:12",
-        topHook: "I built a 15-second ad for Papa. and kept the app off screen until 00:12.",
-        body: "I built a 15-second ad for Papa. and kept the app off screen until 00:12.\n\nStatic ad tools look identical in screen recordings. So the whole spot sits at a Minnesota diner counter: one symmetrical wide shot, one guy talking while his friend stirs coffee, and one punch-in cut at 00:07.\n\nThree seconds is plenty for a logo and a URL. Spend the other twelve giving people a scene they might watch twice.\n\nWritten, directed, and edited solo in Singapore. Script agreed before payment. $490 founding rate.",
+        title: "Make That Two: app stays off screen until 00:12",
+        topHook: "Most software ads are 30 seconds of someone clicking a dashboard.",
+        body: "Most software ads are 30 seconds of someone clicking a dashboard.\n\nI built a 15-second commercial for my own product, Papa., and kept the app off screen until 00:12.\n\nThe whole thing sits at a Minnesota diner counter. Two guys, coffee, one punch-in cut at 00:07. End card at 00:12.\n\nI do use AI video tools. I am picky about it though, so I check every frame, label, and line myself before anything ships. I am not sending out AI slop.\n\nAgency commercial: 6 weeks and $50k.\na11 Studio: 48 hours, $490 founding rate (first 5 spots, then $990). No shoot, no crew, no email threads.\n\nSend your website and one line on what you sell. Script agreed before you pay.",
         tags: [] as string[],
       },
       {
         externalId: "draft-seed-x-1",
-        title: "Make That Two: diner shot",
-        topHook: "Two guys at a diner counter for 12 seconds of a software ad.",
-        body: "Put two guys at a Minnesota diner counter for the first 12 seconds of a software ad.\n\nNo screen recording. One punch-in at 00:07. End card at 00:12.\n\nProduct only needs three seconds if the scene holds.",
+        title: "Make That Two: 6 weeks and $50k vs two days",
+        topHook: "Brands pay 6 weeks and $50k for a 30-second ad.",
+        body: "Brands pay 6 weeks and $50k for a 30-second ad.\n\nI made this 15s spot for Papa. in two days. Two guys at a diner counter. App stays off screen till 00:12.\n\nNo shoot, no crew, no email threads.\n\nWebsite + one line on what you sell. Link in reply.",
         tags: [] as string[],
       },
       {
         externalId: "draft-seed-contra-1",
-        title: "Make That Two: 15s spot for Papa.",
-        topHook: "15s launch spot for Papa. (heypapa.pro).",
-        body: "15s launch spot for Papa. (heypapa.pro).\n\nBrief: explain an ad-photo tool without recording a browser walkthrough.\n\nCut: symmetrical wide shot at a Minnesota diner counter (00:00 to 00:06), punch-in cut at 00:07, end card at 00:12. Exported 16:9, 1920x1080, 24fps with Remotion and AI video tools.\n\nSolo writer, director, and editor in Singapore. Script agreed before payment.",
+        title: "Make That Two: 15s launch ad for Papa.",
+        topHook: "15s launch ad I made for my own product, Papa. (heypapa.pro).",
+        body: "15s launch ad I made for my own product, Papa. (heypapa.pro).\n\nI wanted to lead with proof instead of a cold pitch. Static ad tools all look the same in screen recordings, so I kept the app off screen until 00:12 and set the spot at a Minnesota diner counter instead.\n\nCut: wide diner shot (00:00 to 00:06), punch-in at 00:07, end card at 00:12. Exported 16:9, 1920x1080, 24fps with Remotion and AI video tools, checked frame by frame before export.\n\nI am a software engineer who moved into writing and ads. The studio is new, not going to pretend otherwise.\n\nOne 30s ad or two 15s spots: $490 founding rate (first 5 projects, then $990). No shoot, no crew, no email threads.",
         tags: ["VideoProduction", "Commercials", "AIVideo", "Storytelling"],
       },
     ];
@@ -303,6 +342,6 @@ export const refreshSeedDrafts = mutation({
         updated += 1;
       }
     }
-    return { updated };
+    return { updated, voiceUpdated };
   },
 });
