@@ -181,6 +181,8 @@ a { color: inherit; }
   overflow: hidden;
   background:
     linear-gradient(180deg, #dbe9f5 0%, #c9dff0 52%, #b59a58 100%);
+  background-repeat: no-repeat;
+  background-clip: padding-box;
   border-top: 1px solid var(--ring);
   border-bottom: 1px solid var(--ring);
 }
