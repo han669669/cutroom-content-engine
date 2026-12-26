@@ -175,10 +175,56 @@ a { color: inherit; }
   .btn-sm { min-height: 44px; padding: 0 16px; font-size: 14px; }
 }
 
+.hero-band {
+  position: relative;
+  width: 100%;
+  overflow: hidden;
+  background:
+    linear-gradient(180deg, #dbe9f5 0%, #c9dff0 52%, #b59a58 100%);
+  border-top: 1px solid var(--ring);
+  border-bottom: 1px solid var(--ring);
+}
+.hero-photo {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 54%;
+  display: block;
+}
+.hero-scrim {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    180deg,
+    rgba(250, 250, 250, 0.90) 0%,
+    rgba(250, 250, 250, 0.78) 40%,
+    rgba(250, 250, 250, 0.24) 70%,
+    rgba(250, 250, 250, 0.04) 100%
+  );
+  pointer-events: none;
+}
+@media (prefers-color-scheme: dark) {
+  .hero-band {
+    background: linear-gradient(180deg, #1b222c 0%, #242b33 52%, #3a3322 100%);
+  }
+  .hero-scrim {
+    background: linear-gradient(
+      180deg,
+      rgba(20, 20, 20, 0.86) 0%,
+      rgba(20, 20, 20, 0.72) 42%,
+      rgba(20, 20, 20, 0.28) 72%,
+      rgba(20, 20, 20, 0.14) 100%
+    );
+  }
+}
 .hero {
+  position: relative;
+  z-index: 1;
   text-align: center;
-  padding: 56px 0 40px;
-  max-width: 720px;
+  padding: 68px 24px 190px;
+  max-width: 760px;
   margin: 0 auto;
 }
 .hero h1 {
@@ -188,14 +234,18 @@ a { color: inherit; }
   letter-spacing: -0.04em;
   line-height: 1.04;
   text-wrap: balance;
+  color: var(--ink);
 }
 .hero p.sub {
   margin: 18px auto 0;
-  max-width: 500px;
+  max-width: 520px;
   font-size: 17px;
   line-height: 1.5;
-  color: var(--ink-2);
+  color: #262626;
   letter-spacing: -0.01em;
+}
+@media (prefers-color-scheme: dark) {
+  .hero p.sub { color: #e5e5e5; }
 }
 .cta-row {
   display: flex;
@@ -205,13 +255,30 @@ a { color: inherit; }
   gap: 10px;
   margin-top: 26px;
 }
+.btn-hero-secondary {
+  background: rgba(255, 255, 255, 0.86);
+  color: #141414;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.06), 0 0 0 1px rgba(20, 20, 20, 0.12);
+  backdrop-filter: blur(8px);
+}
+.btn-hero-secondary:hover { background: #ffffff; }
+@media (prefers-color-scheme: dark) {
+  .btn-hero-secondary {
+    background: rgba(20, 20, 20, 0.72);
+    color: #fafafa;
+    box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.22);
+  }
+  .btn-hero-secondary:hover { background: rgba(20, 20, 20, 0.9); }
+}
 
 .shell {
+  position: relative;
+  z-index: 2;
   padding: 7px;
   border-radius: var(--r-outer);
   background: var(--sunken);
   box-shadow: var(--shadow-2);
-  margin-bottom: 48px;
+  margin: -56px 0 48px;
 }
 .shell-inner {
   border-radius: var(--r-inner);
@@ -384,7 +451,8 @@ a { color: inherit; }
 .post-foot .cta-row { margin-top: 0; justify-content: flex-start; }
 
 @media (max-width: 820px) {
-  .hero { padding: 40px 0 28px; }
+  .hero { padding: 48px 20px 140px; }
+  .shell { margin-top: -36px; }
   .artifact-grid { grid-template-columns: 1fr; }
   .col-in { border-right: none; border-bottom: 1px solid var(--ring); padding: 20px; }
   .col-out { padding: 20px; }
@@ -562,17 +630,29 @@ export function renderLandingPage(data: LandingContextData): string {
         <a class="btn btn-secondary btn-sm" href="/connect">Connect MCP</a>
       </nav>
     </header>
+  </div>
 
-    <main>
-      <section class="hero">
+  <main>
+    <section class="hero-band">
+      <img
+        class="hero-photo"
+        src="https://images.pexels.com/photos/31934685/pexels-photo-31934685.jpeg?auto=compress&cs=tinysrgb&w=1920"
+        alt=""
+        loading="eager"
+        decoding="async"
+      />
+      <div class="hero-scrim" aria-hidden="true"></div>
+      <div class="hero">
         <h1>One video in. Three drafts you&rsquo;d actually post.</h1>
         <p class="sub">LinkedIn, X, and Contra. Connects to Claude or Grok Build over MCP. No API key, no autoposting.</p>
         <div class="cta-row">
           <a class="btn btn-primary" href="/connect">Connect MCP</a>
-          <a class="btn btn-ghost" href="https://github.com/han669669/cutroom-content-engine" target="_blank" rel="noreferrer">View source</a>
+          <a class="btn btn-hero-secondary" href="https://github.com/han669669/cutroom-content-engine" target="_blank" rel="noreferrer">View source</a>
         </div>
-      </section>
+      </div>
+    </section>
 
+    <div class="wrap">
       <section class="shell" aria-label="Sample output from Make That Two">
         <div class="shell-inner">
           <div class="artifact-bar">
@@ -588,27 +668,27 @@ export function renderLandingPage(data: LandingContextData): string {
             <div class="col-in">
               <div class="kicker">Source video</div>
               <div class="video-title">Make That Two</div>
-              <p style="margin:0;color:var(--ink-2);font-size:13px;">Papa. (heypapa.pro). Two men at a diner counter. App stays off screen until 00:12.</p>
+              <p style="margin:0;color:var(--ink-2);font-size:13px;">Launch spot for Papa. (heypapa.pro). Two friends talk over coffee at a small-town diner; the app waits for the end card.</p>
 
-              <div class="timeline" aria-label="Video timeline">
+              <div class="timeline" aria-label="Video beats">
                 <div class="seg">
-                  <div class="seg-t">00:00-00:06</div>
-                  <div class="seg-l">Wide diner</div>
+                  <div class="seg-t">Beat 01</div>
+                  <div class="seg-l">Setup</div>
                 </div>
                 <div class="seg">
-                  <div class="seg-t">00:07-00:11</div>
-                  <div class="seg-l">Punch-in</div>
+                  <div class="seg-t">Beat 02</div>
+                  <div class="seg-l">The turn</div>
                 </div>
                 <div class="seg">
-                  <div class="seg-t">00:12-00:15</div>
+                  <div class="seg-t">Beat 03</div>
                   <div class="seg-l">End card</div>
                 </div>
               </div>
 
               <dl class="spec-row">
-                <div><dt>Runtime</dt><dd class="nums">15.0s</dd></div>
-                <div><dt>Canvas</dt><dd class="nums">1920x1080</dd></div>
-                <div><dt>Rate</dt><dd class="nums">24 fps</dd></div>
+                <div><dt>Runtime</dt><dd class="nums">15s</dd></div>
+                <div><dt>Format</dt><dd class="nums">16:9</dd></div>
+                <div><dt>Product</dt><dd>Papa.</dd></div>
               </dl>
             </div>
 
@@ -623,7 +703,7 @@ export function renderLandingPage(data: LandingContextData): string {
                 <div class="post-body" id="art-copy"></div>
               </div>
               <div class="post-foot">
-                <span class="post-meta" id="art-meta">636 chars · No hashtags</span>
+                <span class="post-meta" id="art-meta">602 chars · No hashtags</span>
                 <div class="cta-row">
                   <button class="btn btn-primary btn-sm" type="button" id="art-copy-btn">Copy post</button>
                   <a class="btn btn-secondary btn-sm" href="/connect">Connect MCP</a>
@@ -633,18 +713,18 @@ export function renderLandingPage(data: LandingContextData): string {
           </div>
         </div>
       </section>
-    </main>
 
-    <footer>
-      <div>Cutroom. Written content that made the cut.</div>
-      <div>
-        <a href="/connect">MCP</a>
-        <a href="/api/voice">Voice JSON</a>
-        <a href="/llms.txt">llms.txt</a>
-        <a href="/health">Health</a>
-      </div>
-    </footer>
-  </div>
+      <footer>
+        <div>Cutroom. Written content that made the cut.</div>
+        <div>
+          <a href="/connect">MCP</a>
+          <a href="/api/voice">Voice JSON</a>
+          <a href="/llms.txt">llms.txt</a>
+          <a href="/health">Health</a>
+        </div>
+      </footer>
+    </div>
+  </main>
 
   <script>
     (function () {
@@ -652,18 +732,18 @@ export function renderLandingPage(data: LandingContextData): string {
       var samples = {
         linkedin: {
           channel: "LinkedIn Company",
-          meta: "636 chars · No hashtags",
-          text: "Most software ads show 30 seconds of someone clicking a dashboard.\\n\\nFor our own product, Papa., I made a 15-second video that keeps the app off screen until 00:12.\\n\\nTwo older men sit at a Minnesota diner counter. One talks while the other stirs coffee. Tight cut at 00:07. Logo end card at 00:12.\\n\\nI use AI video tools, then check every frame, label, and line by hand before exporting. Nothing goes out half-baked.\\n\\nA typical agency commercial takes weeks and five figures. I deliver from a website link and a short brief in about 48 hours, with the script agreed before payment.\\n\\n$490 founding rate for the first 5 projects, then $990."
+          meta: "602 chars · No hashtags",
+          text: "Most software ads give away the worst part in the first two seconds: the interface.\\n\\nWhen I made a 15-second ad for Papa., I left the product out until the very end. No screen recordings or cursors gliding across a dashboard. Two old friends at a diner, talking like real people.\\n\\nThat felt risky when you only have 15 seconds to explain what you sell.\\n\\nOnce you stop explaining every button, people actually stay to the end. A quick end card lands harder after a story than a walkthrough ever does.\\n\\nIf your product looks boring on a screen, what scene in your customer's week would you shoot instead?"
         },
         x: {
           channel: "X Company",
-          meta: "231/280 chars · Link in reply",
-          text: "Made a 15s ad for Papa. and kept the app off screen until 00:12.\\n\\nTwo guys at a diner counter. One cut at 00:07. End card at 00:12.\\n\\n1920x1080, 24fps. Built solo with AI video tools and reviewed frame by frame.\\n\\nSite link in reply."
+          meta: "229/280 chars · No link",
+          text: "Everyone wants their software ad to show the dashboard in the first second.\\n\\nFor Papa., we hid the app until the last three seconds and let two regulars talk over coffee instead.\\n\\nPeople skip feature tours. They stay for a scene."
         },
         contra: {
           channel: "Contra Community",
-          meta: "494 chars · 4 tags",
-          text: "15s launch video for Papa. (heypapa.pro).\\n\\nBrief: show what an ad-photo tool is for without recording a boring browser walkthrough.\\n\\nCut: wide diner shot (00:00 to 00:06), punch-in at 00:07, end card at 00:12. Exported 16:9, 1920x1080, 24fps using Remotion and AI video tools, checked frame by frame before delivery.\\n\\nI handle the writing, concept, and edit solo. One 30s video or two 15s spots is $490 at the founding rate (first 5 projects, then $990), delivered after we agree on the script."
+          meta: "600 chars · 4 tags",
+          text: "New 15s commercial for Papa. (heypapa.pro).\\n\\nThe brief was simple: explain an ad-photo tool without making another forgettable screen recording.\\n\\nAlmost every app commercial plays it safe and shows the dashboard immediately. We went the other way and spent the spot on a small-town diner conversation, holding the product reveal for the final three seconds.\\n\\nMade solo using AI video tools and careful manual editing so every frame, label, and line holds up on a real feed. If your brand needs a story-led 30s spot or a pair of 15s ads, I am opening five founding slots at $490 before moving to $990."
         }
       };
 
