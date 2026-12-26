@@ -516,7 +516,7 @@ a { color: inherit; }
   font-size: 12.5px;
   line-height: 1.5;
   color: var(--ink);
-  overflow-x: auto;
+  white-space: pre-wrap;
   word-break: break-all;
 }
 .panel .cta-row { margin-top: auto; justify-content: flex-start; padding-top: 4px; }
@@ -800,6 +800,8 @@ export function renderConnectPage(mcpUrl: string): string {
   const safeMcpUrl = escapeHtml(mcpUrl);
   const cliCmd = `claude mcp add --transport http cutroom ${mcpUrl}`;
   const safeCliCmd = escapeHtml(cliCmd);
+  const addToClaudeUrl = `https://claude.ai/customize/connectors?modal=add-custom-connector&connectorName=Cutroom&connectorUrl=${encodeURIComponent(mcpUrl)}`;
+  const safeAddToClaudeUrl = escapeHtml(addToClaudeUrl);
 
   return `<!doctype html>
 <html lang="en">
@@ -808,7 +810,7 @@ export function renderConnectPage(mcpUrl: string): string {
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   ${FAVICON_LINK}
   <title>Connect Cutroom MCP</title>
-  <meta name="description" content="Connect Claude or Grok Build to Cutroom over MCP with one command or URL." />
+  <meta name="description" content="Connect Claude or Grok Build to Cutroom over MCP in one click." />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400;14..32,500;14..32,600&display=swap" rel="stylesheet" />
@@ -827,10 +829,23 @@ export function renderConnectPage(mcpUrl: string): string {
     <main>
       <div class="connect-head">
         <h1>Connect Claude or Grok Build.</h1>
-        <p>Copy one command or paste the server URL. No API key needed.</p>
+        <p>Add Cutroom in one click, paste a command, or copy the server URL. No API key needed.</p>
+        <div class="cta-row" style="justify-content:flex-start;margin-top:20px;">
+          <a class="btn btn-primary" href="${safeAddToClaudeUrl}" target="_blank" rel="noreferrer">Add to Claude</a>
+          <button class="btn btn-secondary" type="button" data-copy="mcp-url">Copy MCP URL</button>
+        </div>
       </div>
 
       <div class="connect-grid">
+        <div class="panel">
+          <h2>claude.ai, ChatGPT, or Grok Build</h2>
+          <p>Use Add to Claude above, or paste this URL in Settings under Connectors.</p>
+          <pre class="code-box" id="mcp-url">${safeMcpUrl}</pre>
+          <div class="cta-row">
+            <button class="btn btn-primary btn-sm" type="button" data-copy="mcp-url">Copy URL</button>
+          </div>
+        </div>
+
         <div class="panel">
           <h2>Claude Code</h2>
           <p>Run this in your terminal to add Cutroom over Streamable HTTP.</p>
@@ -839,23 +854,31 @@ export function renderConnectPage(mcpUrl: string): string {
             <button class="btn btn-primary btn-sm" type="button" data-copy="cli-cmd">Copy command</button>
           </div>
         </div>
+      </div>
 
-        <div class="panel">
-          <h2>claude.ai, ChatGPT, or Grok Build</h2>
-          <p>Paste this link in Settings under Connectors, then approve sign-in.</p>
-          <pre class="code-box" id="mcp-url">${safeMcpUrl}</pre>
-          <div class="cta-row">
-            <button class="btn btn-primary btn-sm" type="button" data-copy="mcp-url">Copy URL</button>
-          </div>
-        </div>
+      <div class="panel" style="margin-bottom:20px;">
+        <h2>After connecting</h2>
+        <ul class="tools-list">
+          <li><code>Step 1</code><span>Open a chat and say &ldquo;Set up Cutroom&rdquo;. Claude checks your workspace status automatically.</span></li>
+          <li><code>Step 2</code><span>Share your brand details and 3 to 5 writing samples. Cutroom distils style rules without storing private notes verbatim.</span></li>
+          <li><code>Step 3</code><span>Paste a video transcript, .srt/.vtt captions, story notes, or attach 3 to 4 key frames. (Claude chat cannot watch raw .mp4 files directly.)</span></li>
+          <li><code>Step 4</code><span>Get LinkedIn, X, and Contra drafts shaped around one core idea. Copy and post manually.</span></li>
+        </ul>
       </div>
 
       <div class="panel">
-        <h2>Available tools</h2>
+        <h2>Available tools (12)</h2>
         <ul class="tools-list">
-          <li><code>get_brand_voice</code><span>Returns your voice rules, proof points, and banned phrases.</span></li>
-          <li><code>list_drafts</code><span>Lists drafts saved for LinkedIn, X, and Contra.</span></li>
+          <li><code>get_onboarding_status</code><span>Checks setup progress and returns the next step for Claude to guide.</span></li>
+          <li><code>get_brand_voice</code><span>Returns your distilled voice rules, proof points, and banned phrases.</span></li>
+          <li><code>save_brand_voice</code><span>Saves or updates your brand voice profile for this workspace.</span></li>
           <li><code>list_skills</code><span>Lists the active taste, editing, and morning routine playbooks.</span></li>
+          <li><code>update_skill_playbook</code><span>Saves learned editing and taste rules back to your playbooks.</span></li>
+          <li><code>ingest_video_source</code><span>Stores a video transcript, captions, story notes, or public URL and strips fillers.</span></li>
+          <li><code>list_media</code><span>Lists ingested video sources saved in this workspace.</span></li>
+          <li><code>list_drafts</code><span>Lists drafts saved for LinkedIn, X, and Contra.</span></li>
+          <li><code>save_content_drafts</code><span>Saves drafts with checks against em dashes, clichés, timestamps, and export specs.</span></li>
+          <li><code>update_draft_status</code><span>Approves, requests edits, or records a manual post URL.</span></li>
           <li><code>extract_url_with_anchor</code><span>Reads a public page with Anchor Browser and closes the session.</span></li>
           <li><code>record_morning_tick</code><span>Writes a morning check entry to the outbox.</span></li>
         </ul>
