@@ -62,7 +62,7 @@ export const CHANNEL_PLAYBOOKS: Record<ChannelId, ChannelPlaybook> = {
     ],
     formattingRules: [
       "Include relevant skill/tool tags for discoverability.",
-      "Toggle 'Add work to profile' when showcasing a finished film or case study.",
+      "Toggle 'Add work to profile' when showcasing a finished video or case study.",
       "Speak directly to founders and creative teams hiring independents.",
     ],
   },

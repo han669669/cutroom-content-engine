@@ -72,7 +72,7 @@ describe("Manual-only channel rules & delivery kits", () => {
   it("warns cleanly when an X post includes a URL (no API billing fields in MVP)", () => {
     const res = validateChannelDraft({
       channel: "x_company",
-      body: "Watch our film https://commercial.a11studio.pro",
+      body: "Watch our video https://commercial.a11studio.pro",
       urls: [],
       tags: [],
     });

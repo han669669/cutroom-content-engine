@@ -967,7 +967,7 @@ export function StudioShell({
                   type="text"
                   value={ingestTitle}
                   onChange={(e) => setIngestTitle(e.target.value)}
-                  placeholder="Title (e.g., Founder voice note — launch films)"
+                  placeholder="Title (e.g., Founder voice note for launch videos)"
                   className="min-h-[44px] w-full rounded-lg border px-3 py-2 text-xs outline-none"
                   style={{
                     borderColor: "var(--color-border-secondary)",

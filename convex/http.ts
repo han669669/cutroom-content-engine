@@ -2,7 +2,7 @@ import { httpRouter } from "convex/server";
 import { httpAction } from "./_generated/server";
 import { api } from "./_generated/api";
 import { mcp } from "./mcp";
-import { renderDemoPage, renderLandingPage } from "./pages";
+import { renderConnectPage, renderLandingPage } from "./pages";
 
 const http = httpRouter();
 const DEFAULT_BUSINESS_ID = "commercial-a11studio-pro";
@@ -41,11 +41,11 @@ http.route({
 });
 
 http.route({
-  path: "/demo",
+  path: "/connect",
   method: "GET",
-  handler: httpAction(async (ctx) => {
-    const data = await loadLandingContext(ctx);
-    return new Response(renderDemoPage(data), {
+  handler: httpAction(async (_ctx, req) => {
+    const origin = new URL(req.url).origin;
+    return new Response(renderConnectPage(`${origin}/mcp`), {
       status: 200,
       headers: { "Content-Type": "text/html; charset=utf-8" },
     });
@@ -92,14 +92,14 @@ http.route({
 
 ## Endpoints
 - Landing page: https://colorless-dodo-671.convex.site/
-- Interactive video demo: https://colorless-dodo-671.convex.site/demo
+- Connect guide (human): https://colorless-dodo-671.convex.site/connect
 - MCP (Convex native tools): https://colorless-dodo-671.convex.site/mcp
 - Health: https://colorless-dodo-671.convex.site/health
 - Brand voice: https://colorless-dodo-671.convex.site/api/voice
 - This index: https://colorless-dodo-671.convex.site/llms.txt
 
 ## Backlog
-Box.com watch folder, live LinkedIn/X API publishing, post analytics, Sunday winner ranking, 5-10 voice samples, and extra partners are deferred until after MVP.
+Box.com watch folder, live LinkedIn/X API publishing, post analytics, Sunday winner ranking, and extra partners are deferred until after MVP.
 `;
     return new Response(body, {
       status: 200,
