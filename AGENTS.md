@@ -1,16 +1,24 @@
-# Project Instructions — Cutroom
+# Project Instructions: Cutroom
 
 Tagline: **Cutroom, your written content that made the cut.**
 
-## MVP Stack (Keep It Lean)
-- **Convex** (`cutroom-content-engine`) + **`@convex-dev/mcp`** (core backend, DB, crons, HTTP routes, native OAuth 2.1 MCP endpoint).
-- **Anchor Browser** (`Free` plan default, empty session body; external link extraction, Contra preview checks, E2E verification).
-- **No external LLM APIs:** Reasoning and copywriting run on the connected user's Claude subscription via MCP prompts, structured briefs, and resources.
-- **Manual posting only (MVP):** LinkedIn Company Page, X Company Account, and Contra Community Feed use copy-ready manual posting kits and checklists. Box.com watch folder, live API publishing, analytics, and Sunday winner ranking live in `docs/backlog.md`.
+## Architecture Split (Do Not Confuse)
+- **Production (live):** `convex/` deployed to `cutroom-content-engine` (`https://colorless-dodo-671.convex.site`).
+  - `convex/mcp.ts`: single-workspace, zero-BYOK MCP server (`13` tools, OAuth 2.1, `30`/min write rate limit, payload caps, `get_video_analysis_prompt` free-tier Gemini web handoff).
+  - `convex/pages.ts` + `convex/http.ts`: public `/` landing page (Pexels hero + autoplaying `Make That Two` spot) and human-facing `/connect` setup page (`Add to Claude` deep link + inline copy icons). `/demo` was intentionally deleted (`404`).
+  - `convex/anchor.ts`: Anchor Browser REST calls only (no `playwright-core` SDK import).
+- **Local-only (not deployed):** `server/` (`server/src/mcp/create-server.ts`, `16` tools, `8` resources, `5` prompts, `ui://cutroom/studio.html`) and `web/` (React Studio + `StudioSkeleton`). Keep documented; do not claim these run in production.
 
-## Workflow & Guardrails
-- Do not skip phases: keep requirements in `docs/brainstorms/`, milestones in `docs/plans/`, and deferred work in `docs/backlog.md`.
-- Stdio cleanliness: all logs write to `stderr`; `stdout` is strictly reserved for JSON-RPC.
-- Anchor Browser safety: never hardcode or print `ANCHORBROWSER_API_KEY`, never log `cdp_url`, always check task `status`, always call `Sessions.deleteSession` in `finally`, and default to Free-plan empty session body until Starter/Growth is confirmed. Never store raw admin credentials for `commercial.a11studio.pro/waitlist` in code or env; use Anchor Managed Authentication after upgrading to Starter.
-- E2E verification: build first, then verify `tools/list` and `tools/call` via `@modelcontextprotocol/inspector --cli` (and `tests/mcp-e2e.ts`) against real built entrypoints.
-- Git guard: do not create a GitHub repo, commit, or push until Han confirms MVP readiness.
+## Non-Negotiable Product Rules
+- **No AWS, no Render, no BYOK, no multi-tenant auth, no external LLM APIs:** keep Cutroom 100% Convex + Anchor Browser Free plan. Users run heavy video watching in their own signed-in free-tier Gemini browser tab using `get_video_analysis_prompt`, then paste the structured output back into Claude.
+- **Manual posting only:** LinkedIn Company, X Company, and Contra Community use copy-ready manual kits. Deferred items live in `docs/backlog.md`.
+- **Copy and voice rules:** use `video` (not `film`), zero em dashes (`—`), zero hashtags on LinkedIn or X, never commit raw private notes or tax IDs verbatim. Draft around the single strongest idea/tension from the video and transcript; do not dump timestamps (`00:07`), shot lists, frame rates, or export specs (`1920x1080`, `24fps`) into social posts.
+- **UI rules:** Fluid Functionalism + Mobbin monochrome surface ladder (`#fafafa`/`#f4f4f4`/`#ffffff` light; `#141414`/`#1b1b1b`/`#1f1f1f` dark), WCAG AA contrast (`#595959`+ muted light / `#a3a3a3`+ dark), click-only tab pill (never follows mouse hover), system geometric sans stack (avoid remote font-swap CLS), reserved `min-height` / `aspect-ratio` dimensions, and `tabular-nums`.
+
+## Workflow, Security, and Verification Guardrails
+- Keep requirements in `docs/brainstorms/`, milestones in `docs/plans/`, deferred work in `docs/backlog.md`, and current handover state in `docs/handover.md`.
+- Stdio cleanliness (`server/`): all logs write to `stderr`; `stdout` is strictly reserved for JSON-RPC.
+- Anchor Browser safety: never hardcode or print `ANCHORBROWSER_API_KEY`, never log `cdp_url`, always check task `status`, always delete sessions in `finally`, and default to Free-plan empty session body `{}` until Starter/Growth is confirmed. Never store raw passwords or cookies in code or env; use Anchor Managed Auth after upgrading to Starter.
+- GitHub CI: `han669669/cutroom-content-engine` is a SHA-256 GitHub repo using `avrea-ubuntu-latest` runners and `actions/checkout@v7` (do not downgrade to `@v4`). Pushes to `main` auto-deploy `convex/` and run `seed:seedCommercialA11` + `seed:refreshSeedDrafts`.
+- Before pushing: run `npm run check:public && npm run build && npm test && npm run test:mcp-e2e`.
+- Do not rewrite git history or force-push without Han's explicit approval.

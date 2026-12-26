@@ -24,7 +24,8 @@
     "typecheck:convex": "tsc --noEmit -p tsconfig.convex.json",
     "test": "vitest run",
     "test:watch": "vitest",
-    "test:mcp-e2e": "tsx tests/mcp-e2e.ts"
+    "test:mcp-e2e": "tsx tests/mcp-e2e.ts",
+    "check:public": "node scripts/check-public.mjs"
   },
   "dependencies": {
     "@convex-dev/mcp": "^0.1.0",

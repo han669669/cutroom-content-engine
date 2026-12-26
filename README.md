@@ -2,72 +2,80 @@
 
 > Cutroom, your written content that made the cut.
 
-Cutroom is a lean 1-person content engine MCP server and human-review studio for **`commercial.a11studio.pro`** (a11 Studio, Singapore). It turns existing media, notes, and links into brand-voice drafts with **zero external LLM APIs**.
+Cutroom turns one video into LinkedIn, X, and Contra drafts in your own voice, powered by your existing Claude or Grok Build subscription over MCP. Zero external LLM APIs, zero BYOK key storage, zero Render, zero AWS.
 
-## Lean MVP Stack
+## Live URLs (Production on Convex)
 
-- **Convex (`cutroom-content-engine`) + `@convex-dev/mcp`:** database schema, search indexes, crons, HTTP routes (`/mcp`, `/llms.txt`, `/health`), and built-in OAuth 2.1 MCP endpoint.
-  - Cloud URL: `https://colorless-dodo-671.convex.cloud/`
-  - Site / HTTP URL: `https://colorless-dodo-671.convex.site/`
-- **Anchor Browser (`Free` plan):** external link/page extraction, Contra Community preview capture, and E2E verification script (`scripts/anchor-verify.mjs`). Empty session body `{}` is the default until upgrading to Starter/Growth. Every session deletes in `finally`, and `cdp_url` is never logged.
-- **Manual posting only (MVP):** LinkedIn Company Page (`linkedin_company`), X Company Account (`x_company`), and Contra Community Feed (`contra_community`) use copy-ready manual posting kits, checklists, direct compose links, and "Mark posted manually". Box.com watch folder, live channel API publishing, analytics, Sunday winner ranking, and `5–10` voice samples live in `docs/backlog.md`.
+| Surface | URL | Notes |
+|---|---|---|
+| Landing page | `https://colorless-dodo-671.convex.site/` | Pexels hero, autoplaying 15s `Make That Two` spot, interactive channel preview |
+| Connect page | `https://colorless-dodo-671.convex.site/connect` | One-click `Add to Claude`, inline copy icons, 4-step flow, 13 tools |
+| MCP endpoint | `https://colorless-dodo-671.convex.site/mcp` | `@convex-dev/mcp` Streamable HTTP (2026-07-28 + OAuth 2.1) |
+| Voice JSON | `https://colorless-dodo-671.convex.site/api/voice` | Public distilled voice profile |
+| Index | `https://colorless-dodo-671.convex.site/llms.txt` | Machine-readable overview |
+| Health | `https://colorless-dodo-671.convex.site/health` | Service status JSON |
 
-## Run Locally
+`/demo` was removed intentionally and returns `404`.
+
+## Production vs Local-Only Split
+
+| Part | Path | Deployed? | Details |
+|---|---|---|---|
+| Convex backend + MCP | `convex/` | Yes | `13` tools, single-workspace guardrails (`30`/min write limit, payload caps), `get_video_analysis_prompt` free-tier Gemini web handoff, Anchor Browser REST helper |
+| Node MCP server | `server/` | No (local only) | `16` tools, `8` resources, `5` prompts, `ui://cutroom/studio.html` Artifacts app, stdio + Streamable HTTP |
+| React Studio UI | `web/` | No (local only) | Human review UI served by `server/` on `127.0.0.1:4317` |
+
+## One-Time Setup for a New Machine or AI Agent
+
+No AWS CLI or Render account is needed.
+
+| Tool / Secret | Where it goes | Purpose |
+|---|---|---|
+| Node.js `>= 22` + `npm` | Local machine | Build, test, E2E, Inspector CLI |
+| Git + GitHub CLI (`gh`) | Local auth | Push to `han669669/cutroom-content-engine` (triggers Avrea CI) |
+| Convex CLI (`npx convex`) | Local auth or `CONVEX_DEPLOY_KEY` | Deploy `convex/`, inspect logs/data (`cutroom-content-engine`) |
+| `CONVEX_DEPLOY_KEY` | GitHub Actions secret | Used by `.github/workflows/ci.yml` (`deploy-convex`) |
+| `ANCHORBROWSER_API_KEY` | Convex production env | Used by `convex/anchor.ts` (Free plan, empty `{}` body) |
+| `SITE_URL` | Convex production env | Set to `https://colorless-dodo-671.convex.site` so OAuth `consentUrl` does not default to `127.0.0.1:4317` |
+
+## Run and Verify Locally
 
 ```bash
-npm install
+npm ci
+npm run check:public
 npm run build
 npm test
 npm run test:mcp-e2e
+```
+
+Optional local Studio and MCP Inspector checks:
+
+```bash
 PORT=4317 HOST=127.0.0.1 npm start
-```
-
-- **Studio UI:** `http://127.0.0.1:4317/`
-- **MCP Streamable HTTP (with `ui://cutroom/studio.html` Artifacts, resources, prompts):** `http://127.0.0.1:4317/mcp`
-- **Machine-readable overview:** `http://127.0.0.1:4317/llms.txt`
-- **Health check:** `http://127.0.0.1:4317/api/health`
-- **Stdio entrypoint:** `node dist/server/stdio.js` (logs strictly to `stderr`)
-
-## Deploy Convex Functions
-
-```bash
-# Run from a shell authenticated with Convex or with CONVEX_DEPLOY_KEY exported
-npx convex deploy
-```
-
-## Anchor Browser Configuration Note (`commercial.a11studio.pro/waitlist`)
-
-- Current plan: **Free** — keep `ANCHORBROWSER_PLAN=free` (empty session body `{}`).
-- For `/waitlist` admin flows that need credentials, do **not** store passwords or cookies in code or env vars. Upgrade Anchor to **Starter** and use **Managed Authentication** (applications and identities). Proxy and captcha solving also require **Starter**; `extra_stealth` requires **Growth**.
-
-## MCP Inspector Verification
-
-```bash
 npx @modelcontextprotocol/inspector@2.20.0 --cli node dist/server/stdio.js --method tools/list
 npx @modelcontextprotocol/inspector@2.20.0 --cli node dist/server/stdio.js --method tools/call --tool-name build_manual_post_kit --tool-arg draftId=draft-seed-x-1
-npx @modelcontextprotocol/inspector@2.20.0 --cli http://127.0.0.1:4317/mcp --transport http --method tools/list
 ```
 
-## Grok Build Desktop App & `/connect` Consent Page
+## Video Flow (Zero BYOK)
 
-- Project-level `.cursor/mcp.json` connects Grok Build Desktop to `https://colorless-dodo-671.convex.site/mcp` (zero secrets in git).
-- `/connect` renders the `@convex-dev/mcp` consent page wired to `mcp.api()` (`getAuthRequest`, `findAuthRequest`, `authorize`, `listConnections`, `revokeConnection`, `createApiKey`), with iframe clickjacking protection and device-code verification checkbox. It fails closed until a Convex auth provider is configured.
-- To mint an owner API key from Convex deploy credentials:
+Claude chat does not accept `.mp4`/`.mov` uploads natively. Instead of storing third-party video API keys in Cutroom:
 
-```bash
-npx convex run mcp:createApiKeyForUser '{"userId":"owner-han","name":"Grok Build Desktop"}'
-```
+1. Connect Claude via `/connect` (`Add to Claude` button).
+2. Say `"Set up Cutroom"`; Claude calls `get_onboarding_status`.
+3. Ask for `get_video_analysis_prompt`, run it with your video in your own free-tier Gemini web app (`gemini.google.com`) or AI Studio, and paste the reply back into Claude.
+4. Claude calls `ingest_video_source` and `save_content_drafts` to produce LinkedIn, X, and Contra drafts for manual posting.
 
 ## CI (Avrea Runners)
 
-- `.github/workflows/ci.yml` runs on **`avrea-ubuntu-latest`**:
-  - `verify`: `npm ci`, `npm run build`, `npm test`, `npm run test:mcp-e2e`, and `@modelcontextprotocol/inspector@2.20.0 --cli` `tools/list`.
-  - `deploy-convex` (on `main` push / manual dispatch): deploys `convex/` via `npx convex deploy --yes` when GitHub Actions secret `CONVEX_DEPLOY_KEY` is configured, then smoke-checks `/health` and `/llms.txt` on `https://colorless-dodo-671.convex.site`.
-- GitHub Actions secret name: `CONVEX_DEPLOY_KEY` (**Settings -> Secrets and variables -> Actions**). Skips deploy cleanly until set.
+`.github/workflows/ci.yml` runs on `avrea-ubuntu-latest` with `actions/checkout@v7` (required for SHA-256 GitHub repos):
+
+- `verify`: `npm ci`, `npm run build`, `npm test`, `npm run test:mcp-e2e`, Inspector CLI `tools/list`.
+- `deploy-convex` (`main` only): `npx convex deploy --yes`, `seed:seedCommercialA11`, `seed:refreshSeedDrafts`, HTTP smoke checks, and non-blocking Anchor Browser check.
 
 ## Docs
 
-- Backlog (deferred items): `docs/backlog.md`
+- Handover snapshot: `docs/handover.md`
+- Deferred backlog: `docs/backlog.md`
 - Requirements: `docs/brainstorms/2026-12-25-cutroom-content-engine-requirements.md`
 - Plan: `docs/plans/2026-12-25-1635-feat-cutroom-content-engine-plan.md`
 - Build Break log: `hackathon.md`
