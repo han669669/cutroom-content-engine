@@ -89,3 +89,44 @@ export const logPublish = mutation({
     });
   },
 });
+
+const WRITE_LIMIT_WINDOW_MS = 60_000;
+const WRITE_LIMIT_MAX_PER_WINDOW = 30;
+
+export const enforceWriteRateLimit = internalMutation({
+  args: {
+    businessId: v.string(),
+    operation: v.string(),
+  },
+  handler: async (ctx, args) => {
+    const nowMs = Date.now();
+    const cutoffIso = new Date(nowMs - WRITE_LIMIT_WINDOW_MS).toISOString();
+    const recent = await ctx.db
+      .query("agentRuns")
+      .withIndex("by_business", (q) => q.eq("businessId", args.businessId))
+      .order("desc")
+      .take(WRITE_LIMIT_MAX_PER_WINDOW + 10);
+
+    const recentWrites = recent.filter(
+      (row) => row.operation.startsWith("mcp.write.") && row.createdAt >= cutoffIso,
+    );
+    if (recentWrites.length >= WRITE_LIMIT_MAX_PER_WINDOW) {
+      return {
+        allowed: false,
+        retryAfterSec: 60,
+        count: recentWrites.length,
+      };
+    }
+
+    await ctx.db.insert("agentRuns", {
+      externalId: `mcp-write-${nowMs}-${Math.random().toString(36).slice(2, 7)}`,
+      businessId: args.businessId,
+      operation: `mcp.write.${args.operation}`,
+      status: "ok",
+      durationMs: 0,
+      summary: `MCP write allowed (${args.operation})`,
+      createdAt: new Date(nowMs).toISOString(),
+    });
+    return { allowed: true, retryAfterSec: 0, count: recentWrites.length + 1 };
+  },
+});

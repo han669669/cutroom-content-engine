@@ -94,23 +94,51 @@ export interface StudioShellProps {
 
 export function StudioSkeleton() {
   return (
-    <div className="mx-auto max-w-6xl space-y-4 p-4 sm:p-6">
-      <div className="flex items-center justify-between gap-3">
-        <div className="skeleton h-8 w-52" />
-        <div className="skeleton h-10 w-24" />
-      </div>
-      <div className="flex gap-2">
-        {[1, 2, 3, 4].map((item) => (
-          <div key={item} className="skeleton h-10 w-24" />
-        ))}
-      </div>
-      <div className="grid gap-4 md:grid-cols-[320px_1fr]">
-        <div className="space-y-3">
-          {[1, 2, 3].map((item) => (
-            <div key={item} className="skeleton h-24 w-full" />
-          ))}
+    <div
+      className="mx-auto max-w-[1008px] px-[10.5px] py-[14px] sm:p-[21px]"
+      aria-busy="true"
+      aria-label="Loading workspace"
+    >
+      <div
+        className="flex flex-wrap items-start justify-between gap-3 border-b pb-[14px] sm:items-center"
+        style={{ borderColor: "var(--color-border-tertiary)" }}
+      >
+        <div className="flex items-center gap-[10.5px]">
+          <div className="skeleton h-[35px] w-[35px] shrink-0 rounded-[10px]" />
+          <div className="space-y-1.5">
+            <div className="flex flex-wrap items-center gap-2">
+              <div className="skeleton h-[24px] w-[63px]" />
+              <div className="skeleton h-[23px] w-[87px] rounded-full" />
+              <div className="skeleton h-[23px] w-[123px] rounded-full" />
+            </div>
+            <div className="skeleton h-[14px] w-[260px] sm:w-[360px]" />
+          </div>
         </div>
-        <div className="skeleton h-96 w-full" />
+        <div className="skeleton h-[44px] w-[79px] rounded-full" />
+      </div>
+
+      <div className="mt-[14px] flex gap-2 overflow-hidden pb-[3.5px]">
+        <div className="skeleton h-[44px] w-[142px] shrink-0 rounded-full" />
+        <div className="skeleton h-[44px] w-[114px] shrink-0 rounded-full" />
+        <div className="skeleton h-[44px] w-[113px] shrink-0 rounded-full" />
+        <div className="skeleton h-[44px] w-[119px] shrink-0 rounded-full" />
+        <div className="skeleton h-[44px] w-[129px] shrink-0 rounded-full" />
+      </div>
+
+      <div className="mt-[14px] flex flex-wrap gap-2">
+        <div className="skeleton h-[44px] w-[68px] rounded-full" />
+        <div className="skeleton h-[44px] w-[116px] rounded-full" />
+        <div className="skeleton h-[44px] w-[92px] rounded-full" />
+        <div className="skeleton h-[44px] w-[112px] rounded-full" />
+      </div>
+
+      <div className="mt-[14px] grid gap-[14px] md:grid-cols-[320px_1fr]">
+        <div className="space-y-[7px]">
+          <div className="skeleton h-[114px] w-full rounded-[10.5px]" />
+          <div className="skeleton h-[114px] w-full rounded-[10.5px]" />
+          <div className="skeleton h-[100px] w-full rounded-[10.5px]" />
+        </div>
+        <div className="skeleton h-[474px] w-full rounded-[10.5px] md:h-[449px]" />
       </div>
     </div>
   );

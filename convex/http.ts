@@ -82,7 +82,7 @@ http.route({
 1-person content engine MCP server for commercial.a11studio.pro (a11 Studio, Singapore).
 
 ## Active MVP Stack
-- Convex (cutroom-content-engine) + @convex-dev/mcp (12 native tools, guided onboarding, OAuth 2.1 + Streamable HTTP MCP 2026-07-28)
+- Convex (cutroom-content-engine) + @convex-dev/mcp (13 native tools, abuse guardrails, zero BYOK, OAuth 2.1 + Streamable HTTP MCP 2026-07-28)
 - Anchor Browser (Free plan empty session body default; page extraction & Contra previews)
 
 ## Manual Publishing Channels (MVP)

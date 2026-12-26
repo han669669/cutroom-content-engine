@@ -20,6 +20,9 @@ export interface LandingContextData {
 
 const FAVICON_LINK = `<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23141414'/%3E%3Crect x='7' y='9' width='18' height='14' rx='2.5' fill='none' stroke='%23fafafa' stroke-width='2'/%3E%3Ccircle cx='22' cy='10' r='2.8' fill='%23fafafa'/%3E%3C/svg%3E" />`;
 
+const COPY_ICON_SVG = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>`;
+const TICK_ICON_SVG = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>`;
+
 const SHARED_STYLES = `
 :root {
   --floor: #fafafa;
@@ -64,7 +67,7 @@ html, body {
   padding: 0;
   background: var(--floor);
   color: var(--ink);
-  font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, Roboto, Helvetica, Arial, sans-serif;
   font-size: 15px;
   line-height: 1.55;
   -webkit-font-smoothing: antialiased;
@@ -150,10 +153,7 @@ a { color: inherit; }
   transition: transform var(--spring-fast), background-color var(--spring-fast), opacity var(--spring-fast), box-shadow var(--spring-fast);
 }
 .btn:active { transform: scale(0.97); }
-.btn-primary {
-  background: var(--cta-bg);
-  color: var(--cta-ink);
-}
+.btn-primary { background: var(--cta-bg); color: var(--cta-ink); }
 .btn-primary:hover { opacity: 0.88; }
 .btn-secondary {
   background: var(--surface);
@@ -161,16 +161,7 @@ a { color: inherit; }
   box-shadow: var(--shadow-1);
 }
 .btn-secondary:hover { background: var(--sunken); }
-.btn-ghost {
-  background: transparent;
-  color: var(--ink-2);
-}
-.btn-ghost:hover { background: var(--hover); color: var(--ink); }
-.btn-sm {
-  min-height: 36px;
-  padding: 0 14px;
-  font-size: 13px;
-}
+.btn-sm { min-height: 36px; padding: 0 14px; font-size: 13px; }
 @media (max-width: 640px) {
   .btn-sm { min-height: 44px; padding: 0 16px; font-size: 14px; }
 }
@@ -179,8 +170,7 @@ a { color: inherit; }
   position: relative;
   width: 100%;
   overflow: hidden;
-  background:
-    linear-gradient(180deg, #dbe9f5 0%, #c9dff0 52%, #b59a58 100%);
+  background: linear-gradient(180deg, #dbe9f5 0%, #c9dff0 52%, #b59a58 100%);
   background-repeat: no-repeat;
   background-clip: padding-box;
   border-top: 1px solid var(--ring);
@@ -210,6 +200,8 @@ a { color: inherit; }
 @media (prefers-color-scheme: dark) {
   .hero-band {
     background: linear-gradient(180deg, #1b222c 0%, #242b33 52%, #3a3322 100%);
+    background-repeat: no-repeat;
+    background-clip: padding-box;
   }
   .hero-scrim {
     background: linear-gradient(
@@ -297,11 +289,7 @@ a { color: inherit; }
   border-bottom: 1px solid var(--ring);
   flex-wrap: wrap;
 }
-.file-chip {
-  font-size: 12px;
-  color: var(--ink-2);
-  letter-spacing: -0.01em;
-}
+.file-chip { font-size: 12px; color: var(--ink-2); letter-spacing: -0.01em; }
 
 .tab-group {
   position: relative;
@@ -347,58 +335,43 @@ a { color: inherit; }
 
 .artifact-grid {
   display: grid;
-  grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.35fr);
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
 }
 .col-in {
-  padding: 28px;
+  padding: 24px;
   border-right: 1px solid var(--ring);
   background: var(--floor);
-}
-.col-out {
-  padding: 28px;
   display: flex;
   flex-direction: column;
-  justify-content: space-between;
-  gap: 20px;
-  min-width: 0;
+  gap: 14px;
 }
-.kicker {
-  font-size: 11px;
-  font-weight: 500;
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
-  color: var(--ink-3);
+.spot-video {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 16 / 9;
+  display: block;
+  border-radius: 10px;
+  background: #141414;
+  object-fit: cover;
+  box-shadow: 0 0 0 1px var(--ring);
 }
 .video-title {
-  margin: 6px 0 8px;
-  font-size: 20px;
+  margin: 0;
+  font-size: 18px;
   font-weight: 600;
   letter-spacing: -0.02em;
 }
-.timeline {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 6px;
-  margin: 18px 0 14px;
-}
-.seg {
-  padding: 10px 10px 9px;
-  border-radius: 8px;
-  background: var(--surface);
-  box-shadow: 0 0 0 1px var(--ring);
-  min-width: 0;
-}
-.seg-t { font-size: 11px; color: var(--ink-3); font-variant-numeric: tabular-nums; white-space: nowrap; }
-.seg-l { font-size: 12px; font-weight: 500; color: var(--ink); margin-top: 2px; white-space: nowrap; }
-@media (max-width: 640px) {
-  .seg { padding: 8px 6px; }
-  .seg-t { font-size: 10px; }
-  .seg-l { font-size: 11px; }
+.video-note {
+  margin: 0;
+  color: var(--ink-2);
+  font-size: 13px;
+  line-height: 1.5;
 }
 .spec-row {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 8px;
+  margin: auto 0 0;
   padding-top: 14px;
   border-top: 1px solid var(--ring);
   font-size: 12px;
@@ -406,17 +379,21 @@ a { color: inherit; }
 .spec-row dt { color: var(--ink-3); font-size: 11px; margin-bottom: 2px; }
 .spec-row dd { margin: 0; color: var(--ink); font-weight: 500; }
 
+.col-out {
+  padding: 24px 28px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 20px;
+  min-width: 0;
+}
+/* Reserved height prevents tab switching from shifting Copy post or footer. */
 .post-card {
+  min-height: 368px;
   transition: opacity var(--spring-mod), transform var(--spring-mod);
 }
 .post-swap { opacity: 0; transform: translateY(4px); }
-.post-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  margin-bottom: 14px;
-}
+.post-head { margin-bottom: 14px; }
 .post-who strong {
   display: block;
   font-size: 14px;
@@ -431,6 +408,7 @@ a { color: inherit; }
 .post-body {
   font-size: 15px;
   line-height: 1.62;
+  max-width: 65ch;
   color: var(--ink);
   white-space: pre-wrap;
   letter-spacing: -0.005em;
@@ -449,18 +427,24 @@ a { color: inherit; }
   font-size: 12px;
   color: var(--ink-3);
   font-variant-numeric: tabular-nums;
+  min-width: 150px;
 }
 .post-foot .cta-row { margin-top: 0; justify-content: flex-start; }
+.copy-fixed { min-width: 96px; }
 
-@media (max-width: 820px) {
-  .hero { padding: 48px 20px 140px; }
-  .shell { margin-top: -36px; }
+@media (max-width: 900px) {
   .artifact-grid { grid-template-columns: 1fr; }
   .col-in { border-right: none; border-bottom: 1px solid var(--ring); padding: 20px; }
   .col-out { padding: 20px; }
+  .post-card { min-height: 410px; }
+}
+@media (max-width: 640px) {
+  .hero { padding: 48px 20px 140px; }
+  .shell { margin-top: -36px; }
   .artifact-bar { padding: 12px 16px; }
   .tab-group { width: 100%; justify-content: space-between; }
   .tab-btn { flex: 1; text-align: center; }
+  .post-card { min-height: 500px; }
 }
 
 .connect-head {
@@ -474,16 +458,11 @@ a { color: inherit; }
   letter-spacing: -0.035em;
   line-height: 1.08;
 }
-.connect-head p {
-  margin: 12px 0 0;
-  color: var(--ink-2);
-  font-size: 16px;
-}
 .connect-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 16px;
-  margin-bottom: 24px;
+  margin-bottom: 20px;
 }
 .panel {
   border-radius: 16px;
@@ -493,7 +472,7 @@ a { color: inherit; }
   min-width: 0;
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 14px;
 }
 .panel h2 {
   margin: 0;
@@ -501,17 +480,18 @@ a { color: inherit; }
   font-weight: 600;
   letter-spacing: -0.015em;
 }
-.panel p {
-  margin: 0;
-  font-size: 13px;
-  color: var(--ink-2);
-}
-.code-box {
-  margin: 0;
-  padding: 12px 14px;
+.code-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
   border-radius: 10px;
   background: var(--floor);
   box-shadow: inset 0 0 0 1px var(--ring);
+  padding: 10px 48px 10px 14px;
+  min-height: 44px;
+}
+.code-box {
+  margin: 0;
   font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
   font-size: 12.5px;
   line-height: 1.5;
@@ -519,7 +499,32 @@ a { color: inherit; }
   white-space: pre-wrap;
   word-break: break-all;
 }
-.panel .cta-row { margin-top: auto; justify-content: flex-start; padding-top: 4px; }
+.copy-icon-btn {
+  position: absolute;
+  right: 6px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 32px;
+  height: 32px;
+  border: none;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--ink-2);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: background-color var(--spring-fast), color var(--spring-fast), transform var(--spring-fast);
+}
+.copy-icon-btn::after {
+  content: "";
+  position: absolute;
+  inset: -6px;
+}
+.copy-icon-btn:hover { background: var(--hover); color: var(--ink); }
+.copy-icon-btn:active { transform: translateY(-50%) scale(0.92); }
+.copy-icon-btn[data-copied="true"] { color: var(--ink); }
+.panel .cta-row { margin-top: auto; justify-content: flex-start; padding-top: 2px; }
 .tools-list {
   margin: 0;
   padding: 0;
@@ -572,7 +577,7 @@ footer a:first-child { margin-left: 0; }
 footer a:hover { color: var(--ink); }
 
 @media (prefers-reduced-motion: reduce) {
-  .btn, .tab-btn, .tab-pill, .post-card { transition: none; }
+  .btn, .tab-btn, .tab-pill, .post-card, .copy-icon-btn { transition: none; }
   .post-swap { opacity: 1; transform: none; }
 }
 `;
@@ -618,9 +623,6 @@ export function renderLandingPage(data: LandingContextData): string {
   ${FAVICON_LINK}
   <title>Cutroom: One video in, three drafts you'd actually post</title>
   <meta name="description" content="LinkedIn, X, and Contra drafts in your own voice. Connects to Claude or Grok Build over MCP. No API key, no autoposting." />
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400;14..32,500;14..32,600&display=swap" rel="stylesheet" />
   <style>${SHARED_STYLES}</style>
 </head>
 <body>
@@ -639,6 +641,8 @@ export function renderLandingPage(data: LandingContextData): string {
       <img
         class="hero-photo"
         src="https://images.pexels.com/photos/31934685/pexels-photo-31934685.jpeg?auto=compress&cs=tinysrgb&w=1920"
+        width="1920"
+        height="1440"
         alt=""
         loading="eager"
         decoding="async"
@@ -646,7 +650,7 @@ export function renderLandingPage(data: LandingContextData): string {
       <div class="hero-scrim" aria-hidden="true"></div>
       <div class="hero">
         <h1>One video in. Three drafts you&rsquo;d actually post.</h1>
-        <p class="sub">LinkedIn, X, and Contra. Connects to Claude or Grok Build over MCP. No API key, no autoposting.</p>
+        <p class="sub">LinkedIn, X, and Contra. Connects to Claude or Grok Build over MCP.</p>
         <div class="cta-row">
           <a class="btn btn-primary" href="/connect">Connect MCP</a>
           <a class="btn btn-hero-secondary" href="https://github.com/han669669/cutroom-content-engine" target="_blank" rel="noreferrer">View source</a>
@@ -658,7 +662,7 @@ export function renderLandingPage(data: LandingContextData): string {
       <section class="shell" aria-label="Sample output from Make That Two">
         <div class="shell-inner">
           <div class="artifact-bar">
-            <span class="file-chip mono">Make That Two · 15s · 16:9</span>
+            <span class="file-chip mono">Make That Two</span>
             <div class="tab-group" role="tablist" aria-label="Channel preview" id="hero-tabs">
               <div class="tab-pill" aria-hidden="true"></div>
               <button class="tab-btn" type="button" role="tab" aria-selected="true" data-ch="linkedin">LinkedIn</button>
@@ -668,29 +672,24 @@ export function renderLandingPage(data: LandingContextData): string {
           </div>
           <div class="artifact-grid">
             <div class="col-in">
-              <div class="kicker">Source video</div>
+              <video
+                class="spot-video"
+                src="https://commercial.a11studio.pro/media/make-that-two.mp4"
+                width="1280"
+                height="720"
+                autoplay
+                muted
+                loop
+                playsinline
+                controls
+                preload="metadata"
+              ></video>
               <div class="video-title">Make That Two</div>
-              <p style="margin:0;color:var(--ink-2);font-size:13px;">Launch spot for Papa. (heypapa.pro). Two friends talk over coffee at a small-town diner; the app waits for the end card.</p>
-
-              <div class="timeline" aria-label="Video beats">
-                <div class="seg">
-                  <div class="seg-t">Beat 01</div>
-                  <div class="seg-l">Setup</div>
-                </div>
-                <div class="seg">
-                  <div class="seg-t">Beat 02</div>
-                  <div class="seg-l">The turn</div>
-                </div>
-                <div class="seg">
-                  <div class="seg-t">Beat 03</div>
-                  <div class="seg-l">End card</div>
-                </div>
-              </div>
-
+              <p class="video-note">Launch spot for Papa. (heypapa.pro). Two friends talk over coffee at a small-town diner; the app waits for the end card.</p>
               <dl class="spec-row">
                 <div><dt>Runtime</dt><dd class="nums">15s</dd></div>
                 <div><dt>Format</dt><dd class="nums">16:9</dd></div>
-                <div><dt>Product</dt><dd>Papa.</dd></div>
+                <div><dt>Brand</dt><dd>Papa.</dd></div>
               </dl>
             </div>
 
@@ -707,7 +706,7 @@ export function renderLandingPage(data: LandingContextData): string {
               <div class="post-foot">
                 <span class="post-meta" id="art-meta">602 chars · No hashtags</span>
                 <div class="cta-row">
-                  <button class="btn btn-primary btn-sm" type="button" id="art-copy-btn">Copy post</button>
+                  <button class="btn btn-primary btn-sm copy-fixed" type="button" id="art-copy-btn">Copy post</button>
                   <a class="btn btn-secondary btn-sm" href="/connect">Connect MCP</a>
                 </div>
               </div>
@@ -717,7 +716,7 @@ export function renderLandingPage(data: LandingContextData): string {
       </section>
 
       <footer>
-        <div>Cutroom. Written content that made the cut.</div>
+        <div>Cutroom</div>
         <div>
           <a href="/connect">MCP</a>
           <a href="/api/voice">Voice JSON</a>
@@ -810,10 +809,7 @@ export function renderConnectPage(mcpUrl: string): string {
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   ${FAVICON_LINK}
   <title>Connect Cutroom MCP</title>
-  <meta name="description" content="Connect Claude or Grok Build to Cutroom over MCP in one click." />
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400;14..32,500;14..32,600&display=swap" rel="stylesheet" />
+  <meta name="description" content="Connect Claude or Grok Build to Cutroom over MCP." />
   <style>${SHARED_STYLES}</style>
 </head>
 <body>
@@ -829,69 +825,65 @@ export function renderConnectPage(mcpUrl: string): string {
     <main>
       <div class="connect-head">
         <h1>Connect Claude or Grok Build.</h1>
-        <p>Add Cutroom in one click, paste a command, or copy the server URL. No API key needed.</p>
-        <div class="cta-row" style="justify-content:flex-start;margin-top:20px;">
-          <a class="btn btn-primary" href="${safeAddToClaudeUrl}" target="_blank" rel="noreferrer">Add to Claude</a>
-          <button class="btn btn-secondary" type="button" data-copy="mcp-url">Copy MCP URL</button>
-        </div>
       </div>
 
       <div class="connect-grid">
         <div class="panel">
           <h2>claude.ai, ChatGPT, or Grok Build</h2>
-          <p>Use Add to Claude above, or paste this URL in Settings under Connectors.</p>
-          <pre class="code-box" id="mcp-url">${safeMcpUrl}</pre>
+          <div class="code-wrap">
+            <pre class="code-box" id="mcp-url">${safeMcpUrl}</pre>
+            <button class="copy-icon-btn" type="button" data-copy="mcp-url" aria-label="Copy MCP URL">${COPY_ICON_SVG}</button>
+          </div>
           <div class="cta-row">
-            <button class="btn btn-primary btn-sm" type="button" data-copy="mcp-url">Copy URL</button>
+            <a class="btn btn-primary btn-sm" href="${safeAddToClaudeUrl}" target="_blank" rel="noreferrer">Add to Claude</a>
           </div>
         </div>
 
         <div class="panel">
           <h2>Claude Code</h2>
-          <p>Run this in your terminal to add Cutroom over Streamable HTTP.</p>
-          <pre class="code-box" id="cli-cmd">${safeCliCmd}</pre>
-          <div class="cta-row">
-            <button class="btn btn-primary btn-sm" type="button" data-copy="cli-cmd">Copy command</button>
+          <div class="code-wrap">
+            <pre class="code-box" id="cli-cmd">${safeCliCmd}</pre>
+            <button class="copy-icon-btn" type="button" data-copy="cli-cmd" aria-label="Copy command">${COPY_ICON_SVG}</button>
           </div>
         </div>
       </div>
 
       <div class="panel" style="margin-bottom:20px;">
-        <h2>After connecting</h2>
+        <h2>Flow</h2>
         <ul class="tools-list">
-          <li><code>Step 1</code><span>Open a chat and say &ldquo;Set up Cutroom&rdquo;. Claude checks your workspace status automatically.</span></li>
-          <li><code>Step 2</code><span>Share your brand details and 3 to 5 writing samples. Cutroom distils style rules without storing private notes verbatim.</span></li>
-          <li><code>Step 3</code><span>Paste a video transcript, .srt/.vtt captions, story notes, or attach 3 to 4 key frames. (Claude chat cannot watch raw .mp4 files directly.)</span></li>
-          <li><code>Step 4</code><span>Get LinkedIn, X, and Contra drafts shaped around one core idea. Copy and post manually.</span></li>
+          <li><code>1</code><span>Say &ldquo;Set up Cutroom&rdquo; in Claude.</span></li>
+          <li><code>2</code><span>Share 3 to 5 writing samples to save distilled voice rules.</span></li>
+          <li><code>3</code><span>Ask for the Gemini video prompt, run it with your video in your own browser, then paste the result back.</span></li>
+          <li><code>4</code><span>Review LinkedIn, X, and Contra drafts and post manually.</span></li>
         </ul>
       </div>
 
       <div class="panel">
-        <h2>Available tools (12)</h2>
+        <h2>Tools (13)</h2>
         <ul class="tools-list">
-          <li><code>get_onboarding_status</code><span>Checks setup progress and returns the next step for Claude to guide.</span></li>
-          <li><code>get_brand_voice</code><span>Returns your distilled voice rules, proof points, and banned phrases.</span></li>
-          <li><code>save_brand_voice</code><span>Saves or updates your brand voice profile for this workspace.</span></li>
-          <li><code>list_skills</code><span>Lists the active taste, editing, and morning routine playbooks.</span></li>
-          <li><code>update_skill_playbook</code><span>Saves learned editing and taste rules back to your playbooks.</span></li>
-          <li><code>ingest_video_source</code><span>Stores a video transcript, captions, story notes, or public URL and strips fillers.</span></li>
-          <li><code>list_media</code><span>Lists ingested video sources saved in this workspace.</span></li>
-          <li><code>list_drafts</code><span>Lists drafts saved for LinkedIn, X, and Contra.</span></li>
-          <li><code>save_content_drafts</code><span>Saves drafts with checks against em dashes, clichés, timestamps, and export specs.</span></li>
-          <li><code>update_draft_status</code><span>Approves, requests edits, or records a manual post URL.</span></li>
-          <li><code>extract_url_with_anchor</code><span>Reads a public page with Anchor Browser and closes the session.</span></li>
-          <li><code>record_morning_tick</code><span>Writes a morning check entry to the outbox.</span></li>
+          <li><code>get_onboarding_status</code><span>Setup checklist and next step.</span></li>
+          <li><code>get_video_analysis_prompt</code><span>Prompt for free-tier Gemini web app to extract speech, text, and story tension.</span></li>
+          <li><code>ingest_video_source</code><span>Saves video analysis, transcript, or notes and strips fillers.</span></li>
+          <li><code>get_brand_voice</code><span>Reads voice rules and banned phrases.</span></li>
+          <li><code>save_brand_voice</code><span>Saves distilled brand voice profile.</span></li>
+          <li><code>list_skills</code><span>Lists taste, edit, and morning playbooks.</span></li>
+          <li><code>update_skill_playbook</code><span>Updates playbook checklists and learnings.</span></li>
+          <li><code>list_media</code><span>Lists ingested video sources.</span></li>
+          <li><code>list_drafts</code><span>Lists LinkedIn, X, and Contra drafts.</span></li>
+          <li><code>save_content_drafts</code><span>Saves drafts with em-dash, timestamp, codec, and length checks.</span></li>
+          <li><code>update_draft_status</code><span>Approves, requests edits, or logs manual publish URL.</span></li>
+          <li><code>extract_url_with_anchor</code><span>Reads a public page via Anchor Browser.</span></li>
+          <li><code>record_morning_tick</code><span>Writes a morning check entry.</span></li>
         </ul>
       </div>
 
       <p class="connect-meta">
-        Publishing stays manual. Permissions: <code>cutroom:read</code> and <code>cutroom:write</code>.
-        Raw agent instructions live at <a href="/mcp">/mcp</a> and <a href="/llms.txt">/llms.txt</a>.
+        Zero API keys stored. Raw spec: <a href="/mcp">/mcp</a> · <a href="/llms.txt">/llms.txt</a>
       </p>
     </main>
 
     <footer>
-      <div>Cutroom. Written content that made the cut.</div>
+      <div>Cutroom</div>
       <div>
         <a href="/">Home</a>
         <a href="/api/voice">Voice JSON</a>
@@ -903,14 +895,23 @@ export function renderConnectPage(mcpUrl: string): string {
 
   <script>
     (function () {
+      var copySvg = ${JSON.stringify(COPY_ICON_SVG)};
+      var tickSvg = ${JSON.stringify(TICK_ICON_SVG)};
       Array.prototype.slice.call(document.querySelectorAll("[data-copy]")).forEach(function (btn) {
+        var timer = null;
         btn.addEventListener("click", function () {
           var target = document.getElementById(btn.getAttribute("data-copy"));
           if (!target || !navigator.clipboard) return;
-          var label = btn.textContent;
           navigator.clipboard.writeText(target.textContent || "").then(function () {
-            btn.textContent = "Copied";
-            setTimeout(function () { btn.textContent = label; }, 1400);
+            btn.innerHTML = tickSvg;
+            btn.setAttribute("data-copied", "true");
+            btn.setAttribute("aria-label", "Copied");
+            if (timer) clearTimeout(timer);
+            timer = setTimeout(function () {
+              btn.innerHTML = copySvg;
+              btn.removeAttribute("data-copied");
+              btn.setAttribute("aria-label", btn.getAttribute("data-copy") === "mcp-url" ? "Copy MCP URL" : "Copy command");
+            }, 1600);
           });
         });
       });

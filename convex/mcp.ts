@@ -4,6 +4,13 @@ import { api, components, internal } from "./_generated/api";
 
 const DEFAULT_BUSINESS_ID = "commercial-a11studio-pro";
 
+const MAX_TRANSCRIPT_CHARS = 40_000;
+const MAX_BODY_CHARS = 3_500;
+const MAX_TITLE_CHARS = 160;
+const MAX_FIELD_CHARS = 500;
+const MAX_LIST_ITEMS = 20;
+const MAX_DRAFTS_PER_CALL = 5;
+
 const channelValidator = v.union(
   v.literal("linkedin_company"),
   v.literal("x_company"),
@@ -26,10 +33,34 @@ const skillIdValidator = v.union(
   v.literal("morning_routine"),
 );
 
-function resolveBusinessId(user: { userId?: string } | undefined): string {
-  const uid = user?.userId?.trim();
-  if (!uid || uid === "owner-han") return DEFAULT_BUSINESS_ID;
-  return `user-${uid.replace(/[^a-zA-Z0-9_-]/g, "_").slice(0, 64)}`;
+function sanitizeText(raw: string, maxLen: number, label: string): string {
+  const cleaned = raw.replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/g, "").trim();
+  if (cleaned.length > maxLen) {
+    throw new ConvexError(`${label} exceeds maximum length (${cleaned.length}/${maxLen} chars).`);
+  }
+  return cleaned;
+}
+
+function assertListLimit<T>(items: T[], maxItems: number, label: string): T[] {
+  if (items.length > maxItems) {
+    throw new ConvexError(`${label} exceeds maximum count (${items.length}/${maxItems}).`);
+  }
+  return items;
+}
+
+function assertSafeHttpUrl(raw: string): string {
+  const trimmed = raw.trim();
+  if (!trimmed) return trimmed;
+  let parsed: URL;
+  try {
+    parsed = new URL(trimmed);
+  } catch {
+    throw new ConvexError(`Invalid URL: "${trimmed}".`);
+  }
+  if (parsed.protocol !== "https:" && parsed.protocol !== "http:") {
+    throw new ConvexError("Only http and https URLs are allowed.");
+  }
+  return trimmed;
 }
 
 function makeExternalId(prefix: string): string {
@@ -44,6 +75,40 @@ function stripFillers(raw: string): { cleaned: string; removedCount: number } {
 
 function countWords(text: string): number {
   return text.trim().split(/\s+/).filter(Boolean).length;
+}
+
+function buildGeminiVideoPrompt(videoLabel?: string, targetPlatform?: string): string {
+  const label = videoLabel?.trim() || "this video";
+  const focus = targetPlatform?.trim()
+    ? `Target platforms: ${targetPlatform.trim()}.`
+    : "Target platforms: LinkedIn Company, X Company, and Contra Community.";
+
+  return [
+    `Analyze the attached video (${label}) using both audio and visuals. I will paste your output directly into Claude to draft social posts, so be exact and refuse to guess.`,
+    "",
+    focus,
+    "",
+    "Rules:",
+    "1. Do NOT invent dialogue, names, stats, or claims that are not actually heard or seen.",
+    "2. If there is no spoken dialogue (music/silence/SFX only), write literally: NO_SPEECH.",
+    "3. If speech is non-English, give the English translation and keep short distinctive phrases in brackets.",
+    "4. Do NOT output a chronological shot-by-shot camera log, timestamps (like 00:07), aspect ratios, frame rates, or export specs.",
+    "5. Do NOT use marketing puffery, clichés, or em dashes.",
+    "6. If multiple people speak, label them clearly (Speaker A, Speaker B, etc.).",
+    "7. If the video is longer than 5 minutes, summarize the recurring thesis and quote the 3 sharpest spoken moments.",
+    "",
+    "Return EXACTLY this plain-text structure:",
+    "",
+    "TITLE: <short human title, or UNKNOWN>",
+    "BRAND_OR_PRODUCT: <exact spelling seen on screen or end card, or UNKNOWN>",
+    "ON_SCREEN_TEXT: <verbatim headlines, captions, URLs, or end cards seen; or NONE>",
+    "SPOKEN_TRANSCRIPT: <verbatim spoken words; or NO_SPEECH>",
+    "WHAT_IT_IS_ABOUT: <2 plain sentences on what happens and who it is for>",
+    "CORE_TENSION: <the 1 sharpest belief, risk, joke, contrast, or creative decision a stranger would repeat to a friend>",
+    "ONE_VIVID_DETAIL: <1 concrete visual or spoken detail that lets a reader picture the scene without over-explaining>",
+    "HONEST_CAVEAT: <any real constraint, limitation, or trade-off stated or visible; or NONE>",
+    "MISSING_CONTEXT: <1 short question if the brand offer or audience is unclear; or NONE>",
+  ].join("\n");
 }
 
 function lintVoice(
@@ -130,51 +195,52 @@ function validateChannel(
   };
 }
 
-// Native Convex-hosted MCP server (2026-07-28 + built-in OAuth 2.1).
+// Single-workspace Convex-hosted MCP server (2026-07-28 + built-in OAuth 2.1).
+// Zero BYOK, zero stored third-party LLM keys, strict input caps and write rate limits.
 // Publishing is strictly manual-only across LinkedIn Company, X Company, and Contra Community.
 export const mcp = new McpServer(components.mcp, {
   name: "cutroom",
   title: "Cutroom",
-  version: "0.2.0",
+  version: "0.3.0",
   instructions: [
-    "Cutroom turns one video (transcript, captions, notes, or key frames) into LinkedIn, X, and Contra drafts in the user's own voice. Publishing is manual-only.",
+    "Cutroom turns one video into LinkedIn, X, and Contra drafts in the brand's own voice. Publishing is manual-only. Cutroom never asks for or stores user API keys (no BYOK).",
     "",
-    "ONBOARDING FLOW:",
-    "1. Always call get_onboarding_status first.",
-    "2. If no voice profile exists yet, ask the user (one small group at a time) for: brand name/site, what they sell, who it is for, banned phrases/verticals, and 3 to 5 past posts or writing samples. Distil their style into rules and call save_brand_voice. Never store tax IDs, secrets, or verbatim private notes.",
-    "3. Ask for their video source. Note honestly that Claude chat cannot watch raw .mp4 or .mov files directly; ask for a transcript, .srt/.vtt captions, a brief summary of what happens, or 3 to 4 key still frames attached in chat. Call ingest_video_source to save it.",
-    "4. Draft 3 distinct, platform-native posts using the 2026 rules below, save all three via save_content_drafts, and present copy-ready posting kits.",
+    "GUIDED FLOW:",
+    "1. Call get_onboarding_status first.",
+    "2. If brand voice is missing or needs updating, ask for brand name/site, what they sell, banned phrases/verticals, and 3 to 5 writing samples. Distil rules (never store raw private notes or tax IDs verbatim) and call save_brand_voice.",
+    "3. When the user wants to use a raw video file (.mp4/.mov/.webm): call get_video_analysis_prompt. Give them that exact prompt in a clean copyable block and tell them to paste it with their video into their own free-tier Gemini web app (gemini.google.com), AI Studio, or Qwen Chat in their browser, then paste the output back here. When they paste it back, check MISSING_CONTEXT (ask at most 1 short question if unclear), then call ingest_video_source.",
+    "4. If the user already has a transcript, .srt/.vtt captions, or story notes, call ingest_video_source directly.",
+    "5. Draft 3 distinct platform-native posts using the 2026 rules below, save them via save_content_drafts, and present copy-ready posting kits.",
     "",
-    "2026 DRAFTING RULES (REQUIRED):",
-    "- Pick the single strongest idea, tension, or creative decision from the video and transcript. Never summarize chronologically.",
+    "2026 DRAFTING RULES:",
+    "- Pick the single strongest idea, tension, or creative risk (CORE_TENSION). Never summarize chronologically.",
     "- Never dump timestamps (00:07), shot lists, camera moves, frame rates (24fps), or export specs (1920x1080) into social posts.",
-    "- Show one vivid detail and leave room for the reader to fill in the rest.",
-    "- Zero em dashes. Zero hashtags on LinkedIn or X. No corporate buzzwords.",
-    "- linkedin_company: 120 to 200 words, opener under 140 chars before mobile fold, tension -> decision -> takeaway -> natural question (never 'Agree?').",
+    "- Show ONE vivid detail (ONE_VIVID_DETAIL) and leave room for the reader to picture the rest.",
+    "- Zero em dashes. Zero hashtags on LinkedIn or X. Zero buzzwords or hype.",
+    "- linkedin_company: 120 to 200 words, opener under 140 chars before mobile fold, tension -> creative risk -> takeaway -> natural question (never 'Agree?').",
     "- x_company: <= 280 chars, one standalone quotable observation, no URL in the main post.",
-    "- contra_community: brief -> rejected default choice -> craft/manual QC -> clear solo offer, with tags and addWorkToProfile=true.",
+    "- contra_community: brief -> rejected obvious choice -> craft/manual review -> clear solo offer, with tags and addWorkToProfile=true.",
   ].join("\n"),
   consentUrl: `${process.env.SITE_URL ?? "http://127.0.0.1:4317"}/connect`,
   describeTools: true,
   scopes: {
-    "cutroom:read": "Read brand voice, media items, drafts, and playbooks",
+    "cutroom:read": "Read brand voice, video prompt, media items, drafts, and playbooks",
     "cutroom:write": "Update brand voice, ingest sources, save drafts, and run Anchor Browser reads",
   },
   tools: {
     get_onboarding_status: tool({
       title: "Get Onboarding Status",
       description:
-        "Check which Cutroom setup steps are done for this workspace (brand voice, writing rules, ingested video, drafted posts) and return the single next step to guide the user through.",
+        "Check which Cutroom setup steps are done (brand voice, writing rules, ingested video, drafted posts) and return the single next step.",
       args: {},
       annotations: { readOnlyHint: true, openWorldHint: false },
       scope: "cutroom:read",
-      handler: async (ctx, _args, user) => {
-        const businessId = resolveBusinessId(user);
+      handler: async (ctx) => {
         const [profile, media, drafts, skills] = await Promise.all([
-          ctx.runQuery(api.businesses.getByBusinessId, { businessId }),
-          ctx.runQuery(api.media.listByBusiness, { businessId }),
-          ctx.runQuery(api.drafts.listByBusiness, { businessId }),
-          ctx.runQuery(api.skills.listByBusiness, { businessId }),
+          ctx.runQuery(api.businesses.getByBusinessId, { businessId: DEFAULT_BUSINESS_ID }),
+          ctx.runQuery(api.media.listByBusiness, { businessId: DEFAULT_BUSINESS_ID }),
+          ctx.runQuery(api.drafts.listByBusiness, { businessId: DEFAULT_BUSINESS_ID }),
+          ctx.runQuery(api.skills.listByBusiness, { businessId: DEFAULT_BUSINESS_ID }),
         ]);
 
         const hasVoiceProfile = Boolean(profile);
@@ -183,20 +249,23 @@ export const mcp = new McpServer(components.mcp, {
         const hasDrafts = drafts.length > 0;
 
         let nextStep = "ready";
-        let promptForUser = "Workspace is ready. Ask the user to share a video transcript, captions, story notes, or 3 to 4 key frames to draft LinkedIn, X, and Contra posts.";
+        let promptForUser =
+          "Ready. Ask whether the user wants to share a transcript/notes directly or call get_video_analysis_prompt to analyze a video in their own free-tier Gemini browser tab.";
         if (!hasVoiceProfile || !hasVoiceRules) {
           nextStep = "capture_brand_voice";
-          promptForUser = "Ask the user for their brand name, website, what they sell, banned phrases/verticals, and 3 to 5 writing samples. Distil those into traits and rules, then call save_brand_voice.";
+          promptForUser =
+            "Ask for brand name, website, what they sell, banned phrases/verticals, and 3 to 5 writing samples. Distil rules and call save_brand_voice.";
         } else if (!hasVideoSource) {
-          nextStep = "ingest_video_source";
-          promptForUser = "Ask the user for a video transcript, .srt/.vtt captions, public URL, or short description (plus optional key frames in chat, since Claude cannot watch raw .mp4 files directly). Save it with ingest_video_source.";
+          nextStep = "get_video_analysis_prompt";
+          promptForUser =
+            "Call get_video_analysis_prompt and give the user the copy-ready prompt to run with their video in free-tier Gemini (gemini.google.com), then paste the output back here.";
         } else if (!hasDrafts) {
           nextStep = "draft_channel_posts";
-          promptForUser = "Extract the single strongest idea or tension from the saved video source and save LinkedIn, X, and Contra drafts via save_content_drafts.";
+          promptForUser =
+            "Extract the single strongest idea or tension from the saved video source and save LinkedIn, X, and Contra drafts via save_content_drafts.";
         }
 
         return {
-          businessId,
           steps: {
             hasVoiceProfile,
             hasVoiceRules,
@@ -211,17 +280,45 @@ export const mcp = new McpServer(components.mcp, {
       },
     }),
 
+    get_video_analysis_prompt: tool({
+      title: "Get Gemini Video Prompt",
+      description:
+        "Return a copy-paste prompt for the user's own free-tier Gemini web app (or AI Studio, Qwen Chat, Kimi) to extract exact speech, on-screen text, core tension, and one vivid detail from any video with zero API keys stored in Cutroom.",
+      args: {
+        videoLabel: v.optional(v.string()),
+        targetPlatform: v.optional(v.string()),
+      },
+      annotations: { readOnlyHint: true, openWorldHint: false },
+      scope: "cutroom:read",
+      handler: async (_ctx, args) => {
+        const prompt = buildGeminiVideoPrompt(args.videoLabel, args.targetPlatform);
+        return {
+          prompt,
+          recommendedFreeHosts: [
+            "https://gemini.google.com (free web app, native video + audio)",
+            "https://aistudio.google.com (free tier Gemini Flash-Lite / Flash)",
+          ],
+          userSteps: [
+            "Open Gemini in your signed-in browser tab.",
+            "Upload your .mp4, .mov, or .webm video and paste the prompt above.",
+            "Copy Gemini's structured reply and paste it back into this Claude chat.",
+          ],
+          afterPasteInstruction:
+            "When the user pastes the output back: if MISSING_CONTEXT asks a blocking question, ask it briefly; otherwise call ingest_video_source, extract CORE_TENSION and ONE_VIVID_DETAIL, and call save_content_drafts.",
+        };
+      },
+    }),
+
     get_brand_voice: tool({
       title: "Get Brand Voice",
-      description: "Return this workspace's distilled brand voice profile (rules, tone traits, offers, banned phrases).",
+      description: "Return the distilled brand voice profile (rules, tone traits, offers, banned phrases).",
       args: {},
       annotations: { readOnlyHint: true, openWorldHint: false },
       scope: "cutroom:read",
-      handler: async (ctx, _args, user) => {
-        const businessId = resolveBusinessId(user);
-        const profile = await ctx.runQuery(api.businesses.getByBusinessId, { businessId });
+      handler: async (ctx) => {
+        const profile = await ctx.runQuery(api.businesses.getByBusinessId, { businessId: DEFAULT_BUSINESS_ID });
         if (!profile) {
-          return { exists: false, businessId, message: "No brand voice saved yet. Call save_brand_voice after asking the user about their brand and sample writing." };
+          return { exists: false, message: "No brand voice saved yet. Call save_brand_voice first." };
         }
         return { exists: true, profile };
       },
@@ -230,7 +327,7 @@ export const mcp = new McpServer(components.mcp, {
     save_brand_voice: tool({
       title: "Save Brand Voice",
       description:
-        "Save or update this workspace's distilled brand voice profile. Store distilled traits, rules, and short style examples only; never copy raw private notes, secrets, or tax IDs verbatim.",
+        "Save or update the distilled brand voice profile. Never store raw private notes, API keys, secrets, or tax IDs verbatim.",
       args: {
         name: v.string(),
         domain: v.string(),
@@ -258,38 +355,68 @@ export const mcp = new McpServer(components.mcp, {
       },
       annotations: { destructiveHint: false, openWorldHint: false },
       scope: "cutroom:write",
-      handler: async (ctx, args, user) => {
-        const businessId = resolveBusinessId(user);
-        const id = await ctx.runMutation(api.businesses.upsert, {
-          businessId,
-          slug: businessId,
-          name: args.name.trim(),
-          domain: args.domain.trim(),
-          founderName: args.founderName.trim(),
-          location: args.location?.trim() || "Unspecified",
-          tagline: args.tagline?.trim() || "Cutroom, your written content that made the cut.",
-          coreThesis: args.coreThesis.trim(),
-          toneTraits: args.toneTraits,
-          writingRules: args.writingRules,
-          bannedCliches: args.bannedCliches,
-          prohibitedVerticals: args.prohibitedVerticals,
-          maxAvgSentenceWords: args.maxAvgSentenceWords ?? 14,
-          proofPoints: args.proofPoints,
-          offers: args.offers ?? [],
-          examplePosts: args.examplePosts,
+      handler: async (ctx, args) => {
+        const rate = await ctx.runMutation(internal.notifications.enforceWriteRateLimit, {
+          businessId: DEFAULT_BUSINESS_ID,
+          operation: "save_brand_voice",
         });
-        return { ok: true, id, businessId };
+        if (!rate.allowed) {
+          throw new ConvexError(`Rate limit reached. Retry in ${rate.retryAfterSec} seconds.`);
+        }
+
+        const safeOffers = assertListLimit(args.offers ?? [], 10, "offers").map((o) => ({
+          name: sanitizeText(o.name, MAX_TITLE_CHARS, "offer.name"),
+          price: sanitizeText(o.price, MAX_TITLE_CHARS, "offer.price"),
+          summary: sanitizeText(o.summary, MAX_FIELD_CHARS, "offer.summary"),
+          ctaUrl: o.ctaUrl ? assertSafeHttpUrl(o.ctaUrl) : undefined,
+        }));
+
+        const id = await ctx.runMutation(api.businesses.upsert, {
+          businessId: DEFAULT_BUSINESS_ID,
+          slug: DEFAULT_BUSINESS_ID,
+          name: sanitizeText(args.name, MAX_TITLE_CHARS, "name"),
+          domain: assertSafeHttpUrl(args.domain),
+          founderName: sanitizeText(args.founderName, MAX_TITLE_CHARS, "founderName"),
+          location: sanitizeText(args.location ?? "Unspecified", MAX_TITLE_CHARS, "location"),
+          tagline: sanitizeText(
+            args.tagline ?? "Cutroom, your written content that made the cut.",
+            MAX_FIELD_CHARS,
+            "tagline",
+          ),
+          coreThesis: sanitizeText(args.coreThesis, MAX_FIELD_CHARS, "coreThesis"),
+          toneTraits: assertListLimit(args.toneTraits, MAX_LIST_ITEMS, "toneTraits").map((t) =>
+            sanitizeText(t, MAX_FIELD_CHARS, "toneTrait"),
+          ),
+          writingRules: assertListLimit(args.writingRules, MAX_LIST_ITEMS, "writingRules").map((t) =>
+            sanitizeText(t, MAX_FIELD_CHARS, "writingRule"),
+          ),
+          bannedCliches: assertListLimit(args.bannedCliches, MAX_LIST_ITEMS * 2, "bannedCliches").map((t) =>
+            sanitizeText(t, MAX_TITLE_CHARS, "bannedCliche"),
+          ),
+          prohibitedVerticals: assertListLimit(args.prohibitedVerticals, MAX_LIST_ITEMS * 2, "prohibitedVerticals").map(
+            (t) => sanitizeText(t, MAX_TITLE_CHARS, "prohibitedVertical"),
+          ),
+          maxAvgSentenceWords: Math.min(30, Math.max(6, Math.round(args.maxAvgSentenceWords ?? 14))),
+          proofPoints: assertListLimit(args.proofPoints, MAX_LIST_ITEMS, "proofPoints").map((t) =>
+            sanitizeText(t, MAX_FIELD_CHARS, "proofPoint"),
+          ),
+          offers: safeOffers,
+          examplePosts: assertListLimit(args.examplePosts, 10, "examplePosts").map((t) =>
+            sanitizeText(t, MAX_BODY_CHARS, "examplePost"),
+          ),
+        });
+        return { ok: true, id };
       },
     }),
 
     list_skills: tool({
       title: "List Skill Playbooks",
-      description: "List active Cutroom playbooks (taste_clipping, edit, morning_routine) for this workspace.",
+      description: "List active Cutroom playbooks (taste_clipping, edit, morning_routine).",
       args: {},
       annotations: { readOnlyHint: true, openWorldHint: false },
       scope: "cutroom:read",
-      handler: async (ctx, _args, user) => {
-        return await ctx.runQuery(api.skills.listByBusiness, { businessId: resolveBusinessId(user) });
+      handler: async (ctx) => {
+        return await ctx.runQuery(api.skills.listByBusiness, { businessId: DEFAULT_BUSINESS_ID });
       },
     }),
 
@@ -307,18 +434,29 @@ export const mcp = new McpServer(components.mcp, {
       },
       annotations: { destructiveHint: false, openWorldHint: false },
       scope: "cutroom:write",
-      handler: async (ctx, args, user) => {
-        const businessId = resolveBusinessId(user);
-        const existing = await ctx.runQuery(api.skills.listByBusiness, { businessId });
+      handler: async (ctx, args) => {
+        const rate = await ctx.runMutation(internal.notifications.enforceWriteRateLimit, {
+          businessId: DEFAULT_BUSINESS_ID,
+          operation: "update_skill_playbook",
+        });
+        if (!rate.allowed) {
+          throw new ConvexError(`Rate limit reached. Retry in ${rate.retryAfterSec} seconds.`);
+        }
+
+        const existing = await ctx.runQuery(api.skills.listByBusiness, { businessId: DEFAULT_BUSINESS_ID });
         const current = existing.find((s) => s.skillId === args.skillId);
         const id = await ctx.runMutation(api.skills.upsert, {
-          businessId,
+          businessId: DEFAULT_BUSINESS_ID,
           skillId: args.skillId,
-          title: args.title,
-          summary: args.summary,
-          checklist: args.checklist,
-          instructions: args.instructions,
-          learnings: args.learnings,
+          title: sanitizeText(args.title, MAX_TITLE_CHARS, "title"),
+          summary: sanitizeText(args.summary, MAX_FIELD_CHARS, "summary"),
+          checklist: assertListLimit(args.checklist, MAX_LIST_ITEMS, "checklist").map((c) =>
+            sanitizeText(c, MAX_FIELD_CHARS, "checklistItem"),
+          ),
+          instructions: sanitizeText(args.instructions, MAX_BODY_CHARS, "instructions"),
+          learnings: assertListLimit(args.learnings, MAX_LIST_ITEMS, "learnings").map((l) =>
+            sanitizeText(l, MAX_FIELD_CHARS, "learning"),
+          ),
           version: args.version ?? (current ? current.version + 1 : 1),
         });
         return { ok: true, id, skillId: args.skillId };
@@ -328,10 +466,12 @@ export const mcp = new McpServer(components.mcp, {
     ingest_video_source: tool({
       title: "Ingest Video Source",
       description:
-        "Save a video's transcript, .srt/.vtt captions, story summary, or public URL so drafts can be written from its strongest idea. Strips filler words (um, uh, er, ah).",
+        "Save Gemini's video analysis output, a transcript, .srt/.vtt captions, story notes, or public URL. Strips filler words and caps payload size.",
       args: {
         title: v.string(),
-        type: v.optional(v.union(v.literal("video"), v.literal("audio"), v.literal("image"), v.literal("text"), v.literal("link"))),
+        type: v.optional(
+          v.union(v.literal("video"), v.literal("audio"), v.literal("image"), v.literal("text"), v.literal("link")),
+        ),
         transcript: v.optional(v.string()),
         rawText: v.optional(v.string()),
         sourceUrl: v.optional(v.string()),
@@ -339,19 +479,36 @@ export const mcp = new McpServer(components.mcp, {
       },
       annotations: { destructiveHint: false, openWorldHint: false },
       scope: "cutroom:write",
-      handler: async (ctx, args, user) => {
-        const businessId = resolveBusinessId(user);
-        const sourceText = args.transcript?.trim() || args.rawText?.trim() || "";
-        const { cleaned, removedCount } = stripFillers(sourceText);
+      handler: async (ctx, args) => {
+        const rate = await ctx.runMutation(internal.notifications.enforceWriteRateLimit, {
+          businessId: DEFAULT_BUSINESS_ID,
+          operation: "ingest_video_source",
+        });
+        if (!rate.allowed) {
+          throw new ConvexError(`Rate limit reached. Retry in ${rate.retryAfterSec} seconds.`);
+        }
+
+        const safeTitle = sanitizeText(args.title, MAX_TITLE_CHARS, "title");
+        if (!safeTitle) throw new ConvexError("title must not be empty.");
+        const safeTranscript = args.transcript ? sanitizeText(args.transcript, MAX_TRANSCRIPT_CHARS, "transcript") : "";
+        const safeRaw = args.rawText ? sanitizeText(args.rawText, MAX_TRANSCRIPT_CHARS, "rawText") : "";
+        const safeNotes = args.notes ? sanitizeText(args.notes, MAX_BODY_CHARS, "notes") : undefined;
+        const safeUrl = args.sourceUrl ? assertSafeHttpUrl(args.sourceUrl) : undefined;
+        const combined = safeTranscript || safeRaw;
+        if (!combined && !safeNotes && !safeUrl) {
+          throw new ConvexError("Provide transcript, rawText, notes, or sourceUrl.");
+        }
+
+        const { cleaned, removedCount } = stripFillers(combined);
         const externalId = makeExternalId("media");
         await ctx.runMutation(api.media.upsert, {
           externalId,
-          businessId,
+          businessId: DEFAULT_BUSINESS_ID,
           type: args.type ?? "video",
-          title: args.title.trim(),
-          sourceUrl: args.sourceUrl?.trim() || undefined,
-          rawText: args.rawText?.trim() || undefined,
-          externalLinks: args.sourceUrl?.trim() ? [args.sourceUrl.trim()] : [],
+          title: safeTitle,
+          sourceUrl: safeUrl,
+          rawText: safeRaw || undefined,
+          externalLinks: safeUrl ? [safeUrl] : [],
           linkDossiersJson: "[]",
           transcript: cleaned || undefined,
           wordsJson: "[]",
@@ -359,45 +516,45 @@ export const mcp = new McpServer(components.mcp, {
           keptPausesJson: "[]",
           transcriptionProvider: cleaned ? "local_parser" : "not_applicable",
           status: "needs_analysis",
-          notes: args.notes?.trim() || undefined,
+          notes: safeNotes,
         });
         return {
           ok: true,
           mediaItemId: externalId,
-          title: args.title.trim(),
+          title: safeTitle,
           fillerWordsRemoved: removedCount,
           nextAction:
-            "Read the transcript and notes, pick the single strongest idea or tension (no timeline summary or specs), and call save_content_drafts for linkedin_company, x_company, and contra_community.",
+            "Pick the single strongest idea/tension (no shot logs, timestamps, or export specs), draft distinct posts for linkedin_company, x_company, and contra_community, and call save_content_drafts.",
         };
       },
     }),
 
     list_media: tool({
       title: "List Ingested Sources",
-      description: "List ingested video transcripts, notes, and links saved in this workspace.",
+      description: "List ingested video sources, transcripts, and notes.",
       args: {},
       annotations: { readOnlyHint: true, openWorldHint: false },
       scope: "cutroom:read",
-      handler: async (ctx, _args, user) => {
-        return await ctx.runQuery(api.media.listByBusiness, { businessId: resolveBusinessId(user) });
+      handler: async (ctx) => {
+        return await ctx.runQuery(api.media.listByBusiness, { businessId: DEFAULT_BUSINESS_ID });
       },
     }),
 
     list_drafts: tool({
       title: "List Drafts",
-      description: "List Cutroom drafts (LinkedIn, X, Contra) saved in this workspace.",
+      description: "List Cutroom drafts (LinkedIn, X, Contra).",
       args: {},
       annotations: { readOnlyHint: true, openWorldHint: false },
       scope: "cutroom:read",
-      handler: async (ctx, _args, user) => {
-        return await ctx.runQuery(api.drafts.listByBusiness, { businessId: resolveBusinessId(user) });
+      handler: async (ctx) => {
+        return await ctx.runQuery(api.drafts.listByBusiness, { businessId: DEFAULT_BUSINESS_ID });
       },
     }),
 
     save_content_drafts: tool({
       title: "Save Content Drafts",
       description:
-        "Save LinkedIn, X, and Contra drafts in this workspace. Runs deterministic checks for em dashes, clichés, shot-list timestamps, codec specs, X 280-char limit, LinkedIn mobile fold, and hashtags.",
+        "Save up to 5 LinkedIn, X, or Contra drafts per call. Runs deterministic checks for em dashes, clichés, timestamps, export specs, X 280-char limit, LinkedIn mobile fold, and hashtags.",
       args: {
         drafts: v.array(
           v.object({
@@ -416,24 +573,42 @@ export const mcp = new McpServer(components.mcp, {
       },
       annotations: { destructiveHint: false, openWorldHint: false },
       scope: "cutroom:write",
-      handler: async (ctx, args, user) => {
-        const businessId = resolveBusinessId(user);
-        const profile = await ctx.runQuery(api.businesses.getByBusinessId, { businessId });
+      handler: async (ctx, args) => {
+        const rate = await ctx.runMutation(internal.notifications.enforceWriteRateLimit, {
+          businessId: DEFAULT_BUSINESS_ID,
+          operation: "save_content_drafts",
+        });
+        if (!rate.allowed) {
+          throw new ConvexError(`Rate limit reached. Retry in ${rate.retryAfterSec} seconds.`);
+        }
+
+        const items = assertListLimit(args.drafts, MAX_DRAFTS_PER_CALL, "drafts");
+        const profile = await ctx.runQuery(api.businesses.getByBusinessId, { businessId: DEFAULT_BUSINESS_ID });
         const results = [];
-        for (const item of args.drafts) {
-          const urls = item.urls ?? [];
-          const tags = item.tags ?? [];
-          const voiceLint = lintVoice(`${item.topHook}\n\n${item.body}`, profile);
-          const channelValidation = validateChannel(item.channel, item.body, urls);
-          const externalId = item.externalId?.trim() || makeExternalId(`draft-${item.channel}`);
+        for (const item of items) {
+          const safeTitle = sanitizeText(item.title, MAX_TITLE_CHARS, "draft.title");
+          const safeHook = sanitizeText(item.topHook, MAX_FIELD_CHARS, "draft.topHook");
+          const safeBody = sanitizeText(item.body, MAX_BODY_CHARS, "draft.body");
+          if (!safeBody) throw new ConvexError("draft.body must not be empty.");
+          const urls = assertListLimit(item.urls ?? [], 5, "draft.urls").map(assertSafeHttpUrl);
+          const tags = assertListLimit(item.tags ?? [], 10, "draft.tags").map((t) =>
+            sanitizeText(t, 40, "draft.tag"),
+          );
+
+          const voiceLint = lintVoice(`${safeHook}\n\n${safeBody}`, profile);
+          const channelValidation = validateChannel(item.channel, safeBody, urls);
+          const externalId = item.externalId
+            ? sanitizeText(item.externalId, 100, "draft.externalId")
+            : makeExternalId(`draft-${item.channel}`);
+
           await ctx.runMutation(api.drafts.upsert, {
             externalId,
-            businessId,
+            businessId: DEFAULT_BUSINESS_ID,
             channel: item.channel,
             mediaItemId: item.mediaItemId,
-            title: item.title.trim(),
-            topHook: item.topHook.trim(),
-            body: item.body.trim(),
+            title: safeTitle,
+            topHook: safeHook,
+            body: safeBody,
             urls,
             tags,
             addWorkToProfile: item.addWorkToProfile,
@@ -464,13 +639,25 @@ export const mcp = new McpServer(components.mcp, {
       },
       annotations: { destructiveHint: false, openWorldHint: false },
       scope: "cutroom:write",
-      handler: async (ctx, args, user) => {
-        const businessId = resolveBusinessId(user);
-        const drafts = await ctx.runQuery(api.drafts.listByBusiness, { businessId });
+      handler: async (ctx, args) => {
+        const rate = await ctx.runMutation(internal.notifications.enforceWriteRateLimit, {
+          businessId: DEFAULT_BUSINESS_ID,
+          operation: "update_draft_status",
+        });
+        if (!rate.allowed) {
+          throw new ConvexError(`Rate limit reached. Retry in ${rate.retryAfterSec} seconds.`);
+        }
+
+        const drafts = await ctx.runQuery(api.drafts.listByBusiness, { businessId: DEFAULT_BUSINESS_ID });
         const target = drafts.find((d) => d.externalId === args.externalId);
         if (!target) {
-          throw new ConvexError(`Draft "${args.externalId}" not found in this workspace.`);
+          throw new ConvexError(`Draft "${args.externalId}" not found.`);
         }
+        const safeFeedback = args.humanFeedback
+          ? sanitizeText(args.humanFeedback, MAX_FIELD_CHARS, "humanFeedback")
+          : target.humanFeedback;
+        const safeUrl = args.publishedUrl ? assertSafeHttpUrl(args.publishedUrl) : target.publishedUrl;
+
         await ctx.runMutation(api.drafts.upsert, {
           externalId: target.externalId,
           businessId: target.businessId,
@@ -487,9 +674,9 @@ export const mcp = new McpServer(components.mcp, {
           status: args.status,
           voiceLintJson: target.voiceLintJson,
           channelValidationJson: target.channelValidationJson,
-          humanFeedback: args.humanFeedback ?? target.humanFeedback,
+          humanFeedback: safeFeedback,
           scheduledFor: target.scheduledFor,
-          publishedUrl: args.publishedUrl ?? target.publishedUrl,
+          publishedUrl: safeUrl,
           publishedAt: args.status === "published" ? new Date().toISOString() : target.publishedAt,
         });
         return { ok: true, externalId: target.externalId, status: args.status };
@@ -503,10 +690,15 @@ export const mcp = new McpServer(components.mcp, {
       annotations: { readOnlyHint: true, openWorldHint: true },
       scope: "cutroom:write",
       handler: async (ctx, args) => {
-        if (!args.url.startsWith("https://") && !args.url.startsWith("http://")) {
-          throw new ConvexError("Only http and https URLs are allowed.");
+        const rate = await ctx.runMutation(internal.notifications.enforceWriteRateLimit, {
+          businessId: DEFAULT_BUSINESS_ID,
+          operation: "extract_url_with_anchor",
+        });
+        if (!rate.allowed) {
+          throw new ConvexError(`Rate limit reached. Retry in ${rate.retryAfterSec} seconds.`);
         }
-        return await ctx.runAction(api.anchor.extractPageTitle, { url: args.url });
+        const safeUrl = assertSafeHttpUrl(args.url);
+        return await ctx.runAction(api.anchor.extractPageTitle, { url: safeUrl });
       },
     }),
 
@@ -517,6 +709,13 @@ export const mcp = new McpServer(components.mcp, {
       annotations: { destructiveHint: false, openWorldHint: false },
       scope: "cutroom:write",
       handler: async (ctx) => {
+        const rate = await ctx.runMutation(internal.notifications.enforceWriteRateLimit, {
+          businessId: DEFAULT_BUSINESS_ID,
+          operation: "record_morning_tick",
+        });
+        if (!rate.allowed) {
+          throw new ConvexError(`Rate limit reached. Retry in ${rate.retryAfterSec} seconds.`);
+        }
         await ctx.runMutation(internal.notifications.recordScheduledMorningTick, {});
         return { ok: true };
       },
