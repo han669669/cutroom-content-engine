@@ -1,76 +1,79 @@
 @import "tailwindcss";
 
 :root {
-  /* Claude MCP App host style tokens with matching editorial light-mode defaults */
+  /* Fluid Functionalism surface ladder (light) + Claude MCP App host token defaults */
   --color-background-primary: #ffffff;
-  --color-background-secondary: #f5f4ed;
-  --color-background-tertiary: #faf9f5;
-  --color-background-inverse: #141413;
-  --color-background-info: #dde8f6;
-  --color-background-danger: #f7ecec;
-  --color-background-success: #e9f1dc;
-  --color-background-warning: #f6eedf;
+  --color-background-secondary: #f4f4f4;
+  --color-background-tertiary: #fafafa;
+  --color-background-inverse: #141414;
+  --color-background-info: #f2f2f2;
+  --color-background-danger: #f5f5f5;
+  --color-background-success: #f0f0f0;
+  --color-background-warning: #f5f5f5;
 
-  --color-text-primary: #141413;
-  --color-text-secondary: #3d3d3a;
-  --color-text-tertiary: #66655f;
+  --color-text-primary: #141414;
+  --color-text-secondary: #5c5c5c;
+  --color-text-tertiary: #858585;
   --color-text-inverse: #ffffff;
-  --color-text-info: #1f4f8c;
-  --color-text-danger: #7f2c28;
-  --color-text-success: #215115;
-  --color-text-warning: #524112;
+  --color-text-info: #262626;
+  --color-text-danger: #141414;
+  --color-text-success: #141414;
+  --color-text-warning: #3d3d3d;
 
-  --color-border-primary: rgba(31, 30, 29, 0.28);
-  --color-border-secondary: rgba(31, 30, 29, 0.18);
-  --color-border-tertiary: rgba(31, 30, 29, 0.11);
+  --color-border-primary: rgba(20, 20, 20, 0.18);
+  --color-border-secondary: rgba(20, 20, 20, 0.12);
+  --color-border-tertiary: rgba(20, 20, 20, 0.08);
 
-  --accent-signal: #b52f24;
-  --accent-signal-soft: #faeae8;
+  --accent-signal: #141414;
+  --accent-signal-soft: rgba(20, 20, 20, 0.06);
 
-  --font-sans: "Inter", "Anthropic Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
 
-  --border-radius-xs: 4px;
-  --border-radius-sm: 6px;
-  --border-radius-md: 8px;
-  --border-radius-lg: 10px;
-  --border-radius-xl: 12px;
+  /* Concentric Fluid Functionalism radii */
+  --border-radius-xs: 6px;
+  --border-radius-sm: 8px;
+  --border-radius-md: 10px;
+  --border-radius-lg: 13px;
+  --border-radius-xl: 20px;
   --border-radius-full: 9999px;
 
-  --shadow-hairline: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
-  --shadow-sm: 0 1px 3px 0 rgba(0, 0, 0, 0.08), 0 1px 2px -1px rgba(0, 0, 0, 0.06);
+  --shadow-hairline: 0 1px 2px rgba(0, 0, 0, 0.04), 0 0 0 1px rgba(20, 20, 20, 0.06);
+  --shadow-sm: 0 2px 6px rgba(0, 0, 0, 0.04), 0 12px 28px -12px rgba(0, 0, 0, 0.08);
 
-  /* Emil Kowalski custom easing curves */
-  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
-  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  /* Fluid Functionalism spring tiers */
+  --spring-fast: 80ms cubic-bezier(0.23, 1, 0.32, 1);
+  --spring-moderate: 160ms cubic-bezier(0.23, 1, 0.32, 1);
+  --exit-fast: 60ms ease-in;
+  --exit-moderate: 120ms ease-in;
 }
 
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
-    --color-background-primary: #262624;
-    --color-background-secondary: #1e1e1c;
-    --color-background-tertiary: #141413;
-    --color-background-inverse: #faf9f5;
-    --color-background-info: #253e5f;
-    --color-background-danger: #602a28;
-    --color-background-success: #1b4614;
-    --color-background-warning: #483a0f;
+    --color-background-primary: #1f1f1f;
+    --color-background-secondary: #1b1b1b;
+    --color-background-tertiary: #141414;
+    --color-background-inverse: #fafafa;
+    --color-background-info: #262626;
+    --color-background-danger: #2a2a2a;
+    --color-background-success: #262626;
+    --color-background-warning: #262626;
 
-    --color-text-primary: #faf9f5;
-    --color-text-secondary: #c2c0b6;
-    --color-text-tertiary: #9c9a92;
-    --color-text-inverse: #141413;
-    --color-text-info: #80aadd;
-    --color-text-danger: #ee8884;
-    --color-text-success: #7ab948;
-    --color-text-warning: #d1a041;
+    --color-text-primary: #fafafa;
+    --color-text-secondary: #a8a8a8;
+    --color-text-tertiary: #7a7a7a;
+    --color-text-inverse: #141414;
+    --color-text-info: #e5e5e5;
+    --color-text-danger: #fafafa;
+    --color-text-success: #fafafa;
+    --color-text-warning: #e5e5e5;
 
-    --color-border-primary: rgba(222, 220, 209, 0.32);
-    --color-border-secondary: rgba(222, 220, 209, 0.22);
-    --color-border-tertiary: rgba(222, 220, 209, 0.14);
+    --color-border-primary: rgba(255, 255, 255, 0.22);
+    --color-border-secondary: rgba(255, 255, 255, 0.14);
+    --color-border-tertiary: rgba(255, 255, 255, 0.09);
 
-    --accent-signal: #ff8a7a;
-    --accent-signal-soft: rgba(255, 138, 122, 0.16);
+    --accent-signal: #fafafa;
+    --accent-signal-soft: rgba(255, 255, 255, 0.08);
   }
 }
 
@@ -86,7 +89,7 @@ body {
   color: var(--color-text-primary);
   font-family: var(--font-sans);
   font-size: 14px;
-  line-height: 1.45;
+  line-height: 20px;
   -webkit-font-smoothing: antialiased;
 }
 
@@ -95,7 +98,7 @@ body {
 }
 
 .btn-press {
-  transition: transform 160ms var(--ease-out), background-color 160ms ease, opacity 160ms ease;
+  transition: transform var(--spring-fast), background-color var(--spring-fast), opacity var(--spring-fast);
 }
 
 .btn-press:active:not(:disabled) {
@@ -107,18 +110,18 @@ body {
     background-color: var(--color-background-secondary);
   }
   .hover-inverse:hover:not(:disabled) {
-    opacity: 0.9;
+    opacity: 0.88;
   }
 }
 
 .panel-enter {
-  animation: panelFadeIn 220ms var(--ease-out) both;
+  animation: panelFadeIn 160ms cubic-bezier(0.23, 1, 0.32, 1) both;
 }
 
 @keyframes panelFadeIn {
   from {
     opacity: 0;
-    transform: translateY(6px);
+    transform: translateY(4px);
   }
   to {
     opacity: 1;
@@ -144,10 +147,10 @@ body {
 
 @media (prefers-reduced-motion: reduce) {
   .panel-enter {
-    animation: panelReducedFade 180ms ease both;
+    animation: panelReducedFade 120ms ease both;
   }
   .btn-press {
-    transition: background-color 150ms ease, opacity 150ms ease;
+    transition: background-color 120ms ease, opacity 120ms ease;
   }
   .btn-press:active:not(:disabled) {
     transform: none;

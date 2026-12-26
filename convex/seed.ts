@@ -193,19 +193,19 @@ export const seedCommercialA11 = mutation({
       {
         externalId: "draft-seed-linkedin-1",
         channel: "linkedin_company",
-        title: "Show what changes, not the chat box",
-        topHook: "Your product is not the story.",
-        body: "Most AI launches film a cursor typing in a chat box.\n\nBuyers forget that in ten seconds.\n\nFor Papa., we made a 15-second spot about two firefighters and a cinnamon roll taped to the lens. The product only showed up in the final three seconds.\n\nOne script agreed before you pay. Delivered in about 48 hours.\n\nSend your website. Worst case, you leave with an idea for your next ad.",
+        title: "Make That Two: keeping the app off screen until 00:12",
+        topHook: "I built a 15-second ad for Papa. and kept the app off screen until 00:12.",
+        body: "I built a 15-second ad for Papa. and kept the app off screen until 00:12.\n\nStatic ad tools look identical in screen recordings. So the whole spot sits at a Minnesota diner counter: one symmetrical wide shot, one guy talking while his friend stirs coffee, and one punch-in cut at 00:07.\n\nThree seconds is plenty for a logo and a URL. Spend the other twelve giving people a scene they might watch twice.\n\nWritten, directed, and edited solo in Singapore. Script agreed before payment. $490 founding rate.",
         urls: ["https://commercial.a11studio.pro"],
-        tags: ["BrandStorytelling", "ShortCommercials", "LaunchFilm"],
+        tags: [],
         status: "in_review",
       },
       {
         externalId: "draft-seed-x-1",
         channel: "x_company",
-        title: "Short hook — AI product films",
-        topHook: "Skip the chat box demo.",
-        body: "Most AI launch videos film a prompt box.\n\nFilm the second someone actually needs you instead.\n\nGive your product the last 3 seconds.\n\n$490 founding commercials at a11 Studio.",
+        title: "Make That Two: diner shot",
+        topHook: "Two guys at a diner counter for 12 seconds of a software ad.",
+        body: "Put two guys at a Minnesota diner counter for the first 12 seconds of a software ad.\n\nNo screen recording. One punch-in at 00:07. End card at 00:12.\n\nProduct only needs three seconds if the scene holds.",
         urls: [],
         tags: [],
         status: "approved",
@@ -213,9 +213,9 @@ export const seedCommercialA11 = mutation({
       {
         externalId: "draft-seed-contra-1",
         channel: "contra_community",
-        title: "Case note — Just a Photo (30s for Papa.)",
-        topHook: "One photo. Thirty seconds.",
-        body: "Built a 30-second launch commercial for my own startup, Papa. (heypapa.pro).\n\nStatic ads are hard to film physically. So the spot focused on how a strong photo makes a buyer feel, then earned the end card.\n\nI write, direct, and edit each film myself in Singapore using AI video tools. Zero middlemen.",
+        title: "Make That Two: 15s spot for Papa.",
+        topHook: "15s launch spot for Papa. (heypapa.pro).",
+        body: "15s launch spot for Papa. (heypapa.pro).\n\nBrief: explain an ad-photo tool without recording a browser walkthrough.\n\nCut: symmetrical wide shot at a Minnesota diner counter (00:00 to 00:06), punch-in cut at 00:07, end card at 00:12. Exported 16:9, 1920x1080, 24fps with Remotion and AI video tools.\n\nSolo writer, director, and editor in Singapore. Script agreed before payment.",
         urls: ["https://contra.com/s/gg2eeORl-one-commercial-in-about-48-hours"],
         tags: ["VideoProduction", "Commercials", "AIVideo", "Storytelling"],
         addWorkToProfile: true,
@@ -232,7 +232,7 @@ export const seedCommercialA11 = mutation({
         await ctx.db.insert("drafts", {
           ...draft,
           businessId: DEFAULT_BUSINESS_ID,
-          voiceLintJson: JSON.stringify({ score: 96, avgSentenceWords: 8.5, warnings: [], violations: [], passed: true }),
+          voiceLintJson: JSON.stringify({ score: 100, avgSentenceWords: 9.2, warnings: [], violations: [], passed: true }),
           channelValidationJson: JSON.stringify({
             channel: draft.channel,
             charCount: draft.body.length,
@@ -256,5 +256,53 @@ export const seedCommercialA11 = mutation({
       draftsSeeded,
       businessId: DEFAULT_BUSINESS_ID,
     };
+  },
+});
+
+export const refreshSeedDrafts = mutation({
+  args: {},
+  handler: async (ctx) => {
+    const now = new Date().toISOString();
+    const updates = [
+      {
+        externalId: "draft-seed-linkedin-1",
+        title: "Make That Two: keeping the app off screen until 00:12",
+        topHook: "I built a 15-second ad for Papa. and kept the app off screen until 00:12.",
+        body: "I built a 15-second ad for Papa. and kept the app off screen until 00:12.\n\nStatic ad tools look identical in screen recordings. So the whole spot sits at a Minnesota diner counter: one symmetrical wide shot, one guy talking while his friend stirs coffee, and one punch-in cut at 00:07.\n\nThree seconds is plenty for a logo and a URL. Spend the other twelve giving people a scene they might watch twice.\n\nWritten, directed, and edited solo in Singapore. Script agreed before payment. $490 founding rate.",
+        tags: [] as string[],
+      },
+      {
+        externalId: "draft-seed-x-1",
+        title: "Make That Two: diner shot",
+        topHook: "Two guys at a diner counter for 12 seconds of a software ad.",
+        body: "Put two guys at a Minnesota diner counter for the first 12 seconds of a software ad.\n\nNo screen recording. One punch-in at 00:07. End card at 00:12.\n\nProduct only needs three seconds if the scene holds.",
+        tags: [] as string[],
+      },
+      {
+        externalId: "draft-seed-contra-1",
+        title: "Make That Two: 15s spot for Papa.",
+        topHook: "15s launch spot for Papa. (heypapa.pro).",
+        body: "15s launch spot for Papa. (heypapa.pro).\n\nBrief: explain an ad-photo tool without recording a browser walkthrough.\n\nCut: symmetrical wide shot at a Minnesota diner counter (00:00 to 00:06), punch-in cut at 00:07, end card at 00:12. Exported 16:9, 1920x1080, 24fps with Remotion and AI video tools.\n\nSolo writer, director, and editor in Singapore. Script agreed before payment.",
+        tags: ["VideoProduction", "Commercials", "AIVideo", "Storytelling"],
+      },
+    ];
+    let updated = 0;
+    for (const item of updates) {
+      const existing = await ctx.db
+        .query("drafts")
+        .withIndex("by_externalId", (q) => q.eq("externalId", item.externalId))
+        .first();
+      if (existing) {
+        await ctx.db.patch(existing._id, {
+          title: item.title,
+          topHook: item.topHook,
+          body: item.body,
+          tags: item.tags,
+          updatedAt: now,
+        });
+        updated += 1;
+      }
+    }
+    return { updated };
   },
 });

@@ -1132,7 +1132,7 @@ export function createCutroomMcpServer(store: CutroomStore): McpServer {
             role: "user" as const,
             content: {
               type: "text" as const,
-              text: `Draft 3 posts (linkedin_company, x_company, contra_community) strictly in Han's voice for ${voice.domain}.\nThesis: ${voice.coreThesis}\nRules:\n${voice.writingRules.map((r) => `- ${r}`).join("\n")}\nBanned clichés: ${voice.bannedCliches.join(", ")}\nProhibited verticals: ${voice.prohibitedVerticals.join(", ")}\n\nSave all three via save_content_drafts so Han can review and grab manual posting kits.\n\nSource:\n${sourceSummary}`,
+              text: `Draft 3 platform-native posts for ${voice.domain}. Follow ce-noslop strictly: no em dashes, no setup-reversal copy ("Most X do Y"), no dramatic fragment chains, no "not X, it's Y", no puffery, no clichés.\n\nPlatform rules:\n- linkedin_company: founder craft story (real decision -> problem -> takeaway -> quiet offer). No hashtag stuffing.\n- x_company (<=280 chars): one concrete visual beat + sharp takeaway. No links, no hashtags.\n- contra_community: brief -> execution -> real specs -> solo availability. Include relevant tags and addWorkToProfile=true.\n\nThesis: ${voice.coreThesis}\nAvoid: ${voice.bannedCliches.join(", ")}\nProhibited verticals: ${voice.prohibitedVerticals.join(", ")}\n\nSave all three via save_content_drafts.\n\nSource:\n${sourceSummary}`,
             },
           },
         ],

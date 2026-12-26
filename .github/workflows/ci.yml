@@ -77,6 +77,7 @@ jobs:
             exit 0
           fi
           npx convex run seed:seedCommercialA11 '{}'
+          npx convex run seed:refreshSeedDrafts '{}'
 
       - name: Smoke-check live Convex HTTP endpoints
         run: |
