@@ -132,6 +132,7 @@ a { color: inherit; }
   transition: transform 160ms var(--ease-out), opacity 160ms ease, background-color 160ms ease, border-color 160ms ease;
 }
 .btn:active:not(:disabled) { transform: scale(0.97); }
+.nav-links a.btn-primary,
 .btn-primary {
   background: var(--accent);
   color: var(--accent-ink);
@@ -341,7 +342,7 @@ footer {
   justify-content: space-between;
   gap: 12px;
 }
-footer a { text-decoration: none; margin-right: 14px; display: inline-flex; align-items: center; min-height: 36px; }
+footer a { text-decoration: none; margin-right: 12px; display: inline-flex; align-items: center; min-height: 44px; padding: 0 4px; }
 footer a:hover { color: var(--ink); text-decoration: underline; }
 .dropzone {
   border: 1.5px dashed var(--border);
@@ -401,6 +402,8 @@ video.preview { width: 100%; border-radius: 8px; border: 1px solid var(--border)
 }
 `;
 
+const FAVICON_LINK = `<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23141413'/%3E%3Crect x='7' y='8' width='18' height='16' rx='2' fill='none' stroke='%23faf9f5' stroke-width='2'/%3E%3Ccircle cx='22' cy='10' r='3.2' fill='%23b52f24'/%3E%3C/svg%3E" />`;
+
 export function renderLandingPage(data: LandingContextData): string {
   const safeDomain = escapeHtml(data.domain.replace(/^https?:\/\//, ""));
   const safeThesis = escapeHtml(data.coreThesis);
@@ -410,6 +413,7 @@ export function renderLandingPage(data: LandingContextData): string {
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
+  ${FAVICON_LINK}
   <title>Cutroom: Your written content that made the cut</title>
   <meta name="description" content="Turn videos into LinkedIn, X, and Contra posts in your own voice. Zero external LLM API bills." />
   <style>${SHARED_STYLES}</style>
@@ -422,7 +426,7 @@ export function renderLandingPage(data: LandingContextData): string {
         <a class="nav-text nav-hide-sm" href="#how">How</a>
         <a class="nav-text nav-hide-sm" href="#faq">FAQ</a>
         <a class="nav-text" href="/mcp">MCP</a>
-        <a class="btn btn-primary" href="/demo">Try the demo</a>
+        <a class="btn btn-secondary" href="/demo">Try the demo</a>
       </nav>
     </header>
 
@@ -640,6 +644,7 @@ export function renderDemoPage(data: LandingContextData): string {
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
+  ${FAVICON_LINK}
   <title>Cutroom Demo: Drop a video, get posting kits</title>
   <meta name="description" content="Drop a video locally to inspect keyframes, lint brand voice, and copy LinkedIn, X, and Contra kits." />
   <style>${SHARED_STYLES}</style>
@@ -944,13 +949,19 @@ export function renderDemoPage(data: LandingContextData): string {
         canvas.height = Math.max(160, Math.round(480 * (video.videoHeight / video.videoWidth)));
         var ctx = canvas.getContext("2d");
         var idx = 0;
+        var finished = false;
         function next() {
-          if (idx >= points.length) {
+          if (finished) return;
+          if (idx >= points.length || thumbsEl.children.length >= points.length) {
+            finished = true;
+            video.onseeked = null;
             video.currentTime = 0;
             return;
           }
           var p = points[idx++];
           video.onseeked = function () {
+            if (finished) return;
+            video.onseeked = null;
             try {
               ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
               var url = canvas.toDataURL("image/jpeg", 0.78);
@@ -974,22 +985,34 @@ export function renderDemoPage(data: LandingContextData): string {
         next();
       }
 
+      function cleanFilmTitle(filename) {
+        var stem = filename.replace(/\\.[^.]+$/, "").replace(/_[a-f0-9]{4,}$/i, "");
+        var words = stem
+          .split(/[-_\\s]+/)
+          .filter(Boolean)
+          .filter(function (w) {
+            return !/^(16x9|9x16|1x1|4x5|v\\d+|720p|1080p|4k|final|draft)$/i.test(w);
+          });
+        var cleaned = words.join(" ").trim() || "New film";
+        return cleaned.replace(/\\b\\w/g, function (c) { return c.toUpperCase(); });
+      }
+
       function handleFile(file) {
         if (!file) return;
         if (objectUrl) URL.revokeObjectURL(objectUrl);
         objectUrl = URL.createObjectURL(file);
         var sizeMb = (file.size / (1024 * 1024)).toFixed(1) + " MB";
-        var baseName = file.name.replace(/\\.[^.]+$/, "").replace(/[-_]+/g, " ");
+        var baseName = cleanFilmTitle(file.name);
         inTitle.value = baseName;
         if (!inHook.value) inHook.value = "Show the human moment.";
-        if (!inNotes.value) inNotes.value = "Opens on the main scene from " + file.name + ". Punch-in reframes the tension halfway through. Brand appears on the final end card.";
+        if (!inNotes.value) inNotes.value = "Opens on the main scene from " + baseName + ". Punch-in reframes the tension halfway through. Brand appears on the final end card.";
 
         metaEl.textContent = "";
         addMetaRow("File", file.name + " (" + sizeMb + ")");
         if (file.type.indexOf("video/") === 0) {
           videoArea.classList.remove("hidden");
-          videoEl.src = objectUrl;
           videoEl.onloadedmetadata = function () {
+            videoEl.onloadedmetadata = null;
             videoSpecs = {
               name: file.name,
               durationSec: videoEl.duration,
@@ -1015,6 +1038,7 @@ export function renderDemoPage(data: LandingContextData): string {
             captureKeyframes(videoEl);
             generateDrafts();
           };
+          videoEl.src = objectUrl;
         } else {
           videoArea.classList.add("hidden");
           aspectNote.classList.add("hidden");
