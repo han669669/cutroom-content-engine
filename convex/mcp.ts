@@ -383,6 +383,7 @@ export const mcp: McpServer = new McpServer(components.mcp, {
         "Open the Cutroom page: setup steps and all current LinkedIn, X and Contra drafts in one place. The page updates itself after every save, so call this once, or when the user asks to see their drafts. Leave before out: the page uses it to load older drafts.",
       args: { before: v.optional(v.string()) },
       returns: v.object({
+        workspaceId: v.string(),
         workspaceName: v.union(v.string(), v.null()),
         website: v.string(),
         isOwner: v.boolean(),
@@ -432,6 +433,7 @@ export const mcp: McpServer = new McpServer(components.mcp, {
             .map((externalId) => ctx.runQuery(internal.media.getByExternalId, { businessId, externalId })),
         );
         return {
+          workspaceId: businessId,
           workspaceName: profile?.name ?? null,
           website: profile?.domain ?? "",
           isOwner: isOwner(user.userId),

@@ -77,7 +77,7 @@ ul { padding-left: 18px; color: var(--ink-2); }
   var state = null, snapshot = "", context = {}, step = "voice", followed = "", channel = CHANNELS[0][0], sourceId = null;
   var TONES = ["Plain and direct", "Warm", "Playful", "Expert", "Bold", "Calm"];
   var CHANGES = [["Shorter", "Make it shorter. Keep the strongest point."], ["Stronger opening", "Write a stronger first line. Keep the rest close to the current text."], ["More personal", "Make it sound more personal, as I would say it to one person."], ["Different angle", "Use a different angle from the same video."]];
-  var tones = [], byForm = false, reviewVoice = false, wantsDoc = true, replaced = false, checkOpen = false, checkText = "";
+  var tones = [], byForm = false, reviewVoice = false, wantsDoc = true, replaced = false, checkOpen = false, checkText = "", researching = false, samples = 1;
   var texts = {}, editing = null, busy = false, connected = false, pages = 1, isChatGpt = false;
 
   // Host bridge
@@ -157,15 +157,17 @@ ul { padding-left: 18px; color: var(--ink-2); }
     var changed = next.drafts.filter(function (d) { return before[d.externalId] !== d.updatedAt && d.updatedAt > newest; })[0];
     var newSource = state && next.sources[0] && (!state.sources[0] || state.sources[0].id !== next.sources[0].id);
     var learned = reviewVoice && next.voice && JSON.stringify(next.voice) !== JSON.stringify(state && state.voice);
-    if (learned) { texts.site = ""; texts.samples = ""; texts.voice = ""; }
+    if (learned) { texts.site = ""; texts.voice = ""; for (var n = 1; n <= 3; n++) texts["post" + n] = ""; samples = 1; }
     snapshot = text; state = next; lastChange = Date.now();
     var target = next.nextStep === "capture_brand_voice" ? "voice" : next.nextStep === "add_video" ? "video" : "drafts";
     if (!editing && target !== followed && !(texts[step] || "").trim()) step = target;
     followed = target;
     if (!editing && newSource) sourceId = next.sources[0].id;
-    if (reviewVoice && next.voice) step = "voice";
+    if (learned) { step = "voice"; reviewVoice = false; }
     var isNew = changed && !before[changed.externalId];
     if (!editing && !first && changed) { sourceId = changed.mediaItemId || ""; if (!isNew) channel = changed.channel; }
+    if (first) joinOthers();
+    if (replaced) return;
     if (first) note(""); else if (learned) note("Your voice is saved. Check it below."); else if (changed && !editing) note(isNew ? "New drafts are ready." : "Updated: " + channelName(changed.channel) + " draft.");
     render();
   }
@@ -265,23 +267,24 @@ ul { padding-left: 18px; color: var(--ink-2); }
         });
       })));
     } else add(input("site", "Your website or public profile", "yourbrand.com", 300, "line"));
-    add(input("samples", "Posts that you published (optional)", "Paste up to 3. Your drafts then sound more like you.", 6000, "short"));
+    for (var i = 1; i <= samples; i++) add(input("post" + i, i === 1 ? "A post that you published (optional)" : "Post " + i, "Paste one post. Your drafts then sound more like you.", 3500, "short"));
+    if (samples < 3) card.append(el("div", { className: "row" }, [button("Add another post", function () { samples += 1; render(); })]));
+    var posts = function () { return ["post1", "post2", "post3"].map(typed).filter(Boolean); };
     card.append(el("div", { className: "row" }, [byForm ? button("Save my voice", function () {
       if (!typed("brand") || !typed("sells") || !typed("buyer")) throw new Error("Answer the 3 questions first.");
       if (!tones.length) throw new Error("Pick at least one sound.");
-      var samples = typed("samples"), posts = [];
-      for (var i = 0; i < samples.length; i += 3000) posts.push(samples.slice(i, i + 3000));
       return callTool("save_brand_voice", {
-        name: typed("brand"), toneTraits: tones, examplePosts: posts,
+        name: typed("brand"), toneTraits: tones, examplePosts: posts(),
         writingRules: ["The brand sells: " + typed("sells"), "Write for this reader: " + typed("buyer")]
-      }).then(function () { texts = {}; note("Your voice is saved."); step = "video"; render(); refresh(); });
+      }).then(function () { texts = {}; samples = 1; note("Your voice is saved."); step = "video"; render(); refresh(); });
     }, true) : button("Learn my voice", function () {
       var site = typed("site");
       if (!site) throw new Error("Add an address, or answer the 3 questions.");
       if (!/^https?:\/\//i.test(site)) site = "https://" + site;
-      var samples = typed("samples");
-      return say("Learn my brand voice from " + site + ". Read it with Cutroom read_web_pages, then save it with save_brand_voice straight away. I will check it on the Cutroom card. If you cannot read the page, tell me."
-        + (samples ? " These are posts that I published. Copy how they open and end, and save them as examplePosts:\n\n" + samples : "")).then(function () { reviewVoice = true; });
+      var pasted = posts().join("\n\n---\n\n");
+      if (pasted.length > 7000) throw new Error("These posts are too long for one message. Remove one.");
+      return say("Learn my brand voice from " + site + ". Read it with Cutroom read_web_pages, then save it with save_brand_voice straight away. Set domain to this address. I will check it on the Cutroom card. If you cannot read the page, tell me."
+        + (pasted ? " These are posts that I published. Copy how they open and end, and save each one as an entry in examplePosts:\n\n" + pasted : "")).then(function () { reviewVoice = true; });
     }, true)]));
     return [card].concat(ownerCheck());
   }
@@ -302,7 +305,8 @@ ul { padding-left: 18px; color: var(--ink-2); }
       return callTool("get_web_research", { researchId: id }).then(function (r) {
         var run = data(r);
         if (run.status !== "running") {
-          show((run.summary || run.error || "Research ended: " + run.status) + (run.creditsUsed == null ? "" : "\n\nCredits used: " + run.creditsUsed));
+          var sources = (run.findings || []).map(function (f) { return "\n\n" + f.claim + "\n\"" + f.quote + "\"\n" + f.sourceUrl; }).join("");
+          show((run.summary || run.error || "Research ended: " + run.status) + sources + (run.creditsUsed == null ? "" : "\n\nCredits used: " + run.creditsUsed) + (run.replayUrl ? "\nReplay: " + run.replayUrl : ""));
           return;
         }
         if (!left) { show("The research is still running. Ask the chat for the result later."); return; }
@@ -321,10 +325,13 @@ ul { padding-left: 18px; color: var(--ink-2); }
         return callTool("read_web_pages", { urls: [address()] }).then(function (r) { show(JSON.stringify(data(r).pages, null, 1).slice(0, 1500)); });
       }),
       button("Research it (up to about $0.30)", function () {
-        return callTool("start_web_research", { question: "What does this company offer, and who is it for?", startUrl: address() }).then(function (r) {
+        if (researching) throw new Error("A research run is already in progress.");
+        var start = address();
+        researching = true;
+        return callTool("start_web_research", { question: "What does this company offer, and who is it for?", startUrl: start }).then(function (r) {
           show("The research is running. It can take up to 8 minutes.");
-          return follow(data(r).researchId, 40);
-        });
+          return follow(data(r).researchId, 32);
+        }).then(function () { researching = false; }, function (e) { researching = false; throw e; });
       })
     ]));
     card.append(out);
@@ -468,15 +475,15 @@ ul { padding-left: 18px; color: var(--ink-2); }
   }
 
   function render() {
+    if (!state) return;
     byId("steps").hidden = replaced;
     if (replaced) {
       note("");
-      byId("view").replaceChildren(el("section", { className: "card" }, [el("p", { textContent: "A newer Cutroom card is open. Use that one." }), button("Use this card", function () { replaced = false; started = Date.now() + Math.random(); note(state ? "" : "Loading your workspace."); announce(); render(); refresh(); })]));
+      byId("view").replaceChildren(el("section", { className: "card" }, [el("p", { textContent: "A newer Cutroom card is open. Use that one." }), button("Use this card", function () { replaced = false; started = Date.now() + Math.random(); announce(); render(); refresh(); })]));
       return;
     }
-    if (!state) { byId("view").replaceChildren(); return; }
     byId("name").textContent = state.workspaceName ? state.workspaceName + " drafts" : "Cutroom";
-    tabs(byId("steps"), STEPS, step, function (id) { step = id; render(); });
+    tabs(byId("steps"), STEPS, step, function (id) { reviewVoice = false; step = id; render(); });
     var active = document.activeElement, id = active && (active.tagName === "TEXTAREA" || active.type === "text") ? active.id || "draft" : null;
     var at = id ? [active.selectionStart, active.selectionEnd] : null;
     byId("view").replaceChildren.apply(byId("view"), step === "voice" ? voiceView() : step === "video" ? videoView() : draftsView());
@@ -487,16 +494,19 @@ ul { padding-left: 18px; color: var(--ink-2); }
   // Only the newest card stays active. Older cards stop their updates, unless they hold unsaved text or are open large.
   // The latest start wins, so two cards can never stop each other.
   var others = null, started = Date.now() + Math.random();
-  try {
-    others = new BroadcastChannel("cutroom-card");
-    others.onmessage = function (event) {
-      if (replaced || !(event.data > 0)) return;
-      if (event.data < started) { announce(); return; }
-      var unsaved = editing || Object.keys(texts).some(function (k) { return k !== "check" && typed(k); });
-      if (unsaved || context.displayMode === "fullscreen") return;
-      replaced = true; render();
-    };
-  } catch (e) { /* Some hosts block this. Every card then stays active. */ }
+  function joinOthers() {
+    try {
+      others = new BroadcastChannel("cutroom-card-" + state.workspaceId);
+      others.onmessage = function (event) {
+        if (replaced || !(event.data > 0)) return;
+        if (event.data < started) { announce(); return; }
+        var unsaved = editing || Object.keys(texts).some(function (k) { return k !== "check" && typed(k); });
+        if (unsaved || context.displayMode === "fullscreen") return;
+        replaced = true; render();
+      };
+    } catch (e) { /* Some hosts block this. Every card then stays active. */ }
+    announce();
+  }
   function announce() { if (others) others.postMessage(started); }
 
   byId("expand").addEventListener("click", function () { request("ui/request-display-mode", { mode: "fullscreen" }).catch(function (e) { note(e.message); }); });
@@ -512,7 +522,6 @@ ul { padding-left: 18px; color: var(--ink-2); }
     applyContext(result.hostContext);
     isChatGpt = /chatgpt|openai/i.test((result.hostInfo || {}).name || "");
     connected = true;
-    announce();
     post({ method: "ui/notifications/initialized", params: {} });
     lastPoll = Date.now() - 3000; // The host normally sends the first result. Ask for it only if it does not come.
   }).catch(function (e) { note(e.message); });
