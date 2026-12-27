@@ -13,14 +13,29 @@ function decode(text: string): string {
   });
 }
 
+// One pass with indexOf. A lazy regex rescans the page for each unclosed tag, which a hostile page can use to stall it.
+function withoutCode(html: string): string {
+  const lower = html.toLowerCase();
+  const opener = /<!--|<(script|style|noscript|svg|template)\b/g;
+  let kept = "";
+  let from = 0;
+  for (let open = opener.exec(lower); open; open = opener.exec(lower)) {
+    const closer = open[1] ? `</${open[1]}` : "-->";
+    kept += `${html.slice(from, open.index)} `;
+    const close = lower.indexOf(closer, open.index);
+    const end = close < 0 ? -1 : lower.indexOf(">", close);
+    if (end < 0) return kept;
+    from = end + 1;
+    opener.lastIndex = from;
+  }
+  return kept + html.slice(from);
+}
+
 function toText(html: string): string {
-  const withoutCode = html
-    .replace(/<!--[\s\S]*?-->/g, " ")
-    .replace(/<(script|style|noscript|svg|template)\b[\s\S]*?<\/\1\s*>/gi, " ");
-  const withBreaks = withoutCode
+  const withBreaks = withoutCode(html)
     .replace(/\s+/g, " ")
-    .replace(/<(br|\/?(p|div|section|article|li|ul|ol|h[1-6]|tr|header|footer|nav|main|blockquote))\b[^>]*>/gi, "\n")
-    .replace(/<[^>]+>/g, " ");
+    .replace(/<(br|\/?(p|div|section|article|li|ul|ol|h[1-6]|tr|header|footer|nav|main|blockquote))\b[^<>]*>/gi, "\n")
+    .replace(/<[^<>]+>/g, " ");
   return decode(withBreaks)
     .split("\n")
     .map((line) => line.replace(/\s+/g, " ").trim())
@@ -29,7 +44,7 @@ function toText(html: string): string {
 }
 
 function metaContent(html: string, names: string[]): string {
-  for (const tag of html.match(/<meta\b[^>]*>/gi) ?? []) {
+  for (const tag of html.match(/<meta\b[^<>]*>/gi) ?? []) {
     const name = /\b(?:name|property)\s*=\s*["']([^"']+)["']/i.exec(tag)?.[1].toLowerCase();
     const content = /\bcontent\s*=\s*(?:"([^"]*)"|'([^']*)')/i.exec(tag);
     if (name && names.includes(name) && content) return decode(content[1] ?? content[2] ?? "").trim();
@@ -38,11 +53,15 @@ function metaContent(html: string, names: string[]): string {
 }
 
 export function parsePage(html: string): { title: string; description: string; text: string } {
-  const title = /<title[^>]*>([\s\S]*?)<\/title>/i.exec(html)?.[1] ?? "";
+  const lower = html.toLowerCase();
+  const titleOpen = lower.search(/<title[\s>]/);
+  const titleStart = titleOpen < 0 ? -1 : html.indexOf(">", titleOpen) + 1;
+  const titleEnd = titleStart > 0 ? lower.indexOf("</title", titleStart) : -1;
+  const headEnd = lower.indexOf("</head");
   return {
-    title: decode(title).replace(/\s+/g, " ").trim() || metaContent(html, ["og:title"]),
+    title: titleEnd < 0 ? metaContent(html, ["og:title"]) : decode(html.slice(titleStart, titleEnd)).replace(/\s+/g, " ").trim(),
     description: metaContent(html, ["description", "og:description"]),
-    text: toText(html.replace(/<head\b[\s\S]*?<\/head>/i, " ")),
+    text: toText(headEnd < 0 ? html : html.slice(headEnd)),
   };
 }
 
@@ -50,12 +69,19 @@ function comparable(text: string): string {
   return text.toLowerCase().replace(/https?:\/\/\S+/g, " ").replace(/[^\p{L}\p{N}]+/gu, " ").trim();
 }
 
+type Comparison = { match: "same" | "different" | "not_found"; missingLines: string[]; linksNotSeen: string[] };
+
 // Compares line by line, because sites add their own words around a post.
-export function comparePost(draftBody: string, html: string): { match: "same" | "different" | "not_found"; missingLines: string[] } {
+// Links are reported apart: LinkedIn and X replace them with short links of their own.
+export function comparePost(draftBody: string, html: string): Comparison {
   const page = parsePage(html);
   const haystack = ` ${comparable(`${page.title}\n${page.description}\n${page.text}`)} `;
   const lines = draftBody.split(/\n+|(?<=[.!?])\s+/).map((line) => line.trim()).filter((line) => comparable(line));
   const missingLines = lines.filter((line) => !haystack.includes(` ${comparable(line)} `));
-  const match = missingLines.length === 0 ? "same" : missingLines.length === lines.length ? "not_found" : "different";
-  return { match, missingLines: match === "different" ? missingLines : [] };
+  const links = (draftBody.match(/https?:\/\/[^\s)]+/g) ?? []).map((link) => link.replace(/[.,!?]+$/, ""));
+  const decoded = decode(html);
+  const linksNotSeen = links.filter((link) => !decoded.includes(link.replace(/^https?:\/\//, "")));
+  const missing = lines.length ? missingLines.length : linksNotSeen.length;
+  const match = missing === 0 ? "same" : missing === (lines.length || links.length) ? "not_found" : "different";
+  return { match, missingLines: match === "different" ? missingLines : [], linksNotSeen };
 }

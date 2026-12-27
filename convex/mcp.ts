@@ -5,6 +5,7 @@ import { components, internal } from "./_generated/api";
 import { internalAction } from "./_generated/server";
 import { DEFAULT_BUSINESS_ID, isOwner, ownerId, requireOwner, workspaceFor } from "./owner";
 import { DRAFTS_APP_URI } from "./draftsApp";
+import { assertSafeExternalUrl } from "../server/src/domain/public-url";
 
 const MAX_TRANSCRIPT_CHARS = 40_000;
 const MAX_BODY_CHARS = 3_500;
@@ -67,6 +68,15 @@ function assertSafeHttpUrl(raw: string): string {
   return trimmed;
 }
 
+// For addresses that Anchor Browser opens. Checked before a guest's page allowance is used.
+function assertPublicUrl(raw: string): string {
+  try {
+    return assertSafeExternalUrl(raw.trim()).toString();
+  } catch {
+    throw new ConvexError(`Use a public http or https address: "${raw.slice(0, 200)}".`);
+  }
+}
+
 function byteLength(value: unknown): number {
   return new TextEncoder().encode(JSON.stringify(value)).length;
 }
@@ -77,8 +87,7 @@ async function limitWrites(ctx: ToolCtx, businessId: string, operation: string):
 }
 
 async function reservePages(ctx: ToolCtx, businessId: string, operation: string, pages: number): Promise<void> {
-  await limitWrites(ctx, businessId, operation);
-  if (businessId === DEFAULT_BUSINESS_ID) return;
+  if (businessId === DEFAULT_BUSINESS_ID) return await limitWrites(ctx, businessId, operation);
   if (!(await ctx.runMutation(internal.research.reserveGuestPages, { workspaceId: businessId, pages }))) {
     throw new ConvexError("The daily limit for web pages is reached. Ask the user to paste the text here.");
   }
@@ -908,7 +917,7 @@ export const mcp: McpServer = new McpServer(components.mcp, {
       scope: "cutroom:read",
       handler: async (ctx, args, user) => {
         const businessId = workspaceFor(user.userId);
-        const urls = [...new Set(assertListLimit(args.urls, MAX_PAGES_PER_CALL, "urls").map((url) => assertSafeHttpUrl(url)))].filter(Boolean);
+        const urls = [...new Set(assertListLimit(args.urls, MAX_PAGES_PER_CALL, "urls").map(assertPublicUrl))];
         if (urls.length === 0) throw new ConvexError("Give at least one address.");
         await reservePages(ctx, businessId, "read_web_pages", urls.length);
         return { pages: await ctx.runAction(internal.anchor.readPages, { urls }) };
@@ -918,7 +927,7 @@ export const mcp: McpServer = new McpServer(components.mcp, {
     check_published_post: tool({
       title: "Check Published Post",
       description:
-        "Open the public address of a published draft with Anchor Browser and compare it with the saved text. Call it after update_draft_status saves a publishedUrl. not_found can also mean that the site shows the post only to signed-in people, so do not say that the post is missing.",
+        "Open the public address of a published draft with Anchor Browser and compare it with the saved text. Call it after update_draft_status saves a publishedUrl. not_found can also mean that the site shows the post only to signed-in people, so do not say that the post is missing. Sites often shorten links, so linksNotSeen is only a reminder to check them.",
       args: { externalId: v.string() },
       annotations: { readOnlyHint: true, openWorldHint: true },
       scope: "cutroom:read",
@@ -927,8 +936,9 @@ export const mcp: McpServer = new McpServer(components.mcp, {
         const draft = await ctx.runQuery(internal.drafts.getByExternalId, { businessId, externalId: args.externalId });
         if (!draft) throw new ConvexError("Draft not found.");
         if (!draft.publishedUrl) throw new ConvexError("This draft has no publishedUrl. Save it with update_draft_status first.");
+        const url = assertPublicUrl(draft.publishedUrl);
         await reservePages(ctx, businessId, "check_published_post", 1);
-        const result = await ctx.runAction(internal.anchor.checkPost, { url: draft.publishedUrl, body: draft.body });
+        const result = await ctx.runAction(internal.anchor.checkPost, { url, body: draft.body });
         return { publishedUrl: draft.publishedUrl, ...result };
       },
     }),
@@ -944,7 +954,7 @@ export const mcp: McpServer = new McpServer(components.mcp, {
         requireOwner(user.userId);
         const question = sanitizeText(args.question, MAX_FIELD_CHARS, "question");
         if (!question) throw new ConvexError("question must not be empty.");
-        const startUrl = args.startUrl ? assertSafeHttpUrl(args.startUrl) : undefined;
+        const startUrl = args.startUrl ? assertPublicUrl(args.startUrl) : undefined;
         const researchId = makeExternalId("research");
         await ctx.runMutation(internal.research.begin, { externalId: researchId, businessId: DEFAULT_BUSINESS_ID, question });
         const { liveViewUrl } = await ctx.runAction(internal.anchor.startResearch, { externalId: researchId, question, startUrl });
@@ -986,7 +996,7 @@ export const mcp: McpServer = new McpServer(components.mcp, {
         requireOwner(user.userId);
         await limitWrites(ctx, DEFAULT_BUSINESS_ID, "capture_page_image");
         return await ctx.runAction(internal.anchor.capturePage, {
-          url: assertSafeHttpUrl(args.url),
+          url: assertPublicUrl(args.url),
           fullPage: args.fullPage ?? false,
         });
       },

@@ -74,7 +74,7 @@ const END = "DELETE /v1/sessions/s1";
 
 function readyForResearch() {
   replies["GET /v1/billing"] = data({ credits: 4.2, credits_used: 0.8, included_credits: 5, tier: "free", billing_period: "2026-12" });
-  replies[START] = data({ id: "s1", cdp_url: "wss://secret", live_view_url: "https://live.example/s1" });
+  replies[START] = data({ id: "s1", cdp_url: "wss://secret", live_view_url: "https://live.example/control", live_view_read_only_url: "https://live.example/s1" });
   replies[TASK] = data({ status: "running", workflow_id: "w1" });
   replies[END] = data({ status: "completed" });
   replies["GET /v1/sessions/s1"] = data({ credits_used: 0.09, exit_reason: null });
@@ -96,11 +96,14 @@ it("reads pages for a guest and keeps a failed page separate", async () => {
 
 it("refuses private addresses and files before or after the fetch", async () => {
   const client = await connect(OWNER);
-  for (const url of ["http://127.0.0.1/", "http://[fd00::1]/", "http://metadata.google.internal/"]) {
+  for (const url of ["http://127.0.0.1/", "http://100.64.0.1/", "http://[fd00::1]/", "http://[::]/", "http://[fe90::1]/", "http://foo.local./", "http://metadata.google.internal./"]) {
     await expect(call(client, "read_web_pages", { urls: [url] })).rejects.toThrow("public http or https address");
   }
   expect(calls).toEqual([]);
   expect(assertSafeExternalUrl("https://fda.gov/").hostname).toBe("fda.gov");
+  const outsider = await connect(guest("c"));
+  await expect(call(outsider, "read_web_pages", { urls: ["https://a.example", "http://foo.internal./"] })).rejects.toThrow("public http");
+  expect(await t.run((ctx) => ctx.db.query("guestPageReads").collect())).toEqual([]);
   replies[UNLOCK] = () => new Response("%PDF", { headers: { "Content-Type": "application/pdf" } });
   expect((await call(client, "read_web_pages", { urls: ["https://a.example/x.pdf"] })).pages[0]).toMatchObject({ ok: false });
 });
@@ -116,6 +119,7 @@ it("stops guests at the daily page limits, but not the owner", async () => {
   await expect(call(clients[0], "read_web_pages", { urls: urls(1) })).rejects.toThrow("daily limit");
   await expect(call(clients[5], "read_web_pages", { urls: urls(1) })).rejects.toThrow("daily limit");
   expect(calls).toHaveLength(50);
+  expect(await t.run((ctx) => ctx.db.query("guestUsage").collect())).toEqual([]);
   await call(await connect(OWNER), "read_web_pages", { urls: urls(1) });
 
   await t.run(async (ctx) => {
@@ -245,4 +249,16 @@ it("turns HTML into readable text", () => {
   expect(parsePage("<title>A</title><ul><li>One</li><li>Two &#8217;n&#x27; <b>three</b></li></ul><!-- no -->").text).toContain("One\nTwo \u2019n' three");
   expect(parsePage('<meta property="og:title" content="It\'s on"><p>x</p>').title).toBe("It's on");
   expect(comparePost("We\u2019re live! https://t.example/1", "<p>We're live!</p>").match).toBe("same");
+});
+
+it("reports links apart, and never calls an unseen link-only post the same", () => {
+  expect(comparePost("https://t.example/1", "<p>Sign in</p>")).toMatchObject({ match: "not_found", linksNotSeen: ["https://t.example/1"] });
+  expect(comparePost("https://t.example/1", '<a href="https://t.example/1">x</a>').match).toBe("same");
+  expect(comparePost("Out now. https://t.example/1", "<p>Out now.</p>")).toMatchObject({ match: "same", linksNotSeen: ["https://t.example/1"] });
+});
+
+it("reads a hostile page of unclosed tags in linear time", () => {
+  const started = performance.now();
+  for (const piece of ["<script ", "<!--", "<", "<title ", "<head ", "<meta "]) parsePage(piece.repeat(Math.floor(2_000_000 / piece.length)));
+  expect(performance.now() - started).toBeLessThan(5_000);
 });
