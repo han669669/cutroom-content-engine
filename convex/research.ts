@@ -57,8 +57,11 @@ export const latest = internalQuery({
 const ALL_GUESTS = "all";
 const GUEST_WORKSPACE_DAY_PAGES = 10;
 const GUEST_DAY_PAGES = 50;
+// Anchor's pages give 0.00095 and 0.005 credits for one page. At the higher price this is 1.50 credits a month,
+// which is the most that the owner approved.
+const GUEST_MONTH_PAGES = 300;
 
-// Each page costs 0.00095 of the owner's Anchor credits, so all guests together have one daily limit.
+// Guests read pages on the owner's Anchor credits, so all guests together have one limit.
 export const reserveGuestPages = internalMutation({
   args: { workspaceId: v.string(), pages: v.number() },
   handler: async (ctx, { workspaceId, pages }) => {
@@ -68,7 +71,9 @@ export const reserveGuestPages = internalMutation({
       const row = await ctx.db.query("guestPageReads").withIndex("by_scope", (q) => q.eq("scope", scope)).unique();
       const count = (row?.day === day ? row.count : 0) + pages;
       if (count > max) return false;
-      changes.push({ id: row?._id, value: { scope, day, count } });
+      const monthCount = (row?.day.slice(0, 7) === day.slice(0, 7) ? row.monthCount : 0) + pages;
+      if (scope === ALL_GUESTS && monthCount > GUEST_MONTH_PAGES) return false;
+      changes.push({ id: row?._id, value: { scope, day, count, monthCount } });
     }
     for (const { id, value } of changes) {
       if (id) await ctx.db.patch(id, value);

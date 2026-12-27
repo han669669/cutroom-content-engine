@@ -33,10 +33,13 @@ export function assertSafeExternalUrl(rawUrl: string): URL {
     throw new Error(`Unsupported URL scheme "${parsed.protocol}". Only http and https are allowed.`);
   }
 
+  if (parsed.username || parsed.password) throw new Error("Addresses with a user name or password are not allowed.");
+
   // A final dot names the same host. No public site needs an IPv6 address in its link.
   const host = parsed.hostname.toLowerCase().replace(/\.+$/, "");
   if (
     BLOCKED_HOSTNAMES.has(host) ||
+    host.endsWith(".localhost") ||
     host.endsWith(".local") ||
     host.endsWith(".internal") ||
     isPrivateIpv4(host) ||

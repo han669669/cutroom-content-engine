@@ -42,6 +42,7 @@ export default defineSchema({
     scope: v.string(),
     day: v.string(),
     count: v.number(),
+    monthCount: v.number(),
   }).index("by_scope", ["scope"]),
 
   webResearch: defineTable({

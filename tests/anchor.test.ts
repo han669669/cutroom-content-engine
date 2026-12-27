@@ -96,7 +96,7 @@ it("reads pages for a guest and keeps a failed page separate", async () => {
 
 it("refuses private addresses and files before or after the fetch", async () => {
   const client = await connect(OWNER);
-  for (const url of ["http://127.0.0.1/", "http://100.64.0.1/", "http://[fd00::1]/", "http://[::]/", "http://[fe90::1]/", "http://foo.local./", "http://metadata.google.internal./"]) {
+  for (const url of ["http://127.0.0.1/", "http://100.64.0.1/", "http://[fd00::1]/", "http://[::]/", "http://[fe90::1]/", "http://foo.local./", "http://localhost./", "http://a.localhost/", "https://user:pass@a.example/", "http://metadata.google.internal./"]) {
     await expect(call(client, "read_web_pages", { urls: [url] })).rejects.toThrow("public http or https address");
   }
   expect(calls).toEqual([]);
@@ -116,8 +116,8 @@ it("stops guests at the daily page limits, but not the owner", async () => {
     await call(client, "read_web_pages", { urls: urls(5) });
     await call(client, "read_web_pages", { urls: urls(5) });
   }
-  await expect(call(clients[0], "read_web_pages", { urls: urls(1) })).rejects.toThrow("daily limit");
-  await expect(call(clients[5], "read_web_pages", { urls: urls(1) })).rejects.toThrow("daily limit");
+  await expect(call(clients[0], "read_web_pages", { urls: urls(1) })).rejects.toThrow("limit for web pages");
+  await expect(call(clients[5], "read_web_pages", { urls: urls(1) })).rejects.toThrow("limit for web pages");
   expect(calls).toHaveLength(50);
   expect(await t.run((ctx) => ctx.db.query("guestUsage").collect())).toEqual([]);
   await call(await connect(OWNER), "read_web_pages", { urls: urls(1) });
@@ -125,6 +125,18 @@ it("stops guests at the daily page limits, but not the owner", async () => {
   await t.run(async (ctx) => {
     for (const row of await ctx.db.query("guestPageReads").collect()) await ctx.db.patch(row._id, { day: "2020-01-01" });
   });
+  expect((await call(clients[5], "read_web_pages", { urls: urls(1) })).pages).toHaveLength(1);
+
+  const setAll = (value: object) =>
+    t.run(async (ctx) => {
+      const all = (await ctx.db.query("guestPageReads").collect()).find((row) => row.scope === "all")!;
+      await ctx.db.patch(all._id, value);
+    });
+  const today = new Date().toISOString().slice(0, 10);
+  await setAll({ day: today, count: 0, monthCount: 299 });
+  await call(clients[5], "read_web_pages", { urls: urls(1) });
+  await expect(call(clients[5], "read_web_pages", { urls: urls(1) })).rejects.toThrow("limit for web pages");
+  await setAll({ day: "2020-01-31" });
   expect((await call(clients[5], "read_web_pages", { urls: urls(1) })).pages).toHaveLength(1);
 });
 
@@ -257,8 +269,19 @@ it("reports links apart, and never calls an unseen link-only post the same", () 
   expect(comparePost("Out now. https://t.example/1", "<p>Out now.</p>")).toMatchObject({ match: "same", linksNotSeen: ["https://t.example/1"] });
 });
 
+it("stops reading a page that does not end", async () => {
+  let sentBytes = 0;
+  const chunk = new TextEncoder().encode("a".repeat(100_000));
+  replies[UNLOCK] = () =>
+    new Response(new ReadableStream({ pull: (c) => { sentBytes += chunk.length; c.enqueue(chunk); } }), { headers: { "Content-Type": "text/plain" } });
+  const { pages } = await call(await connect(OWNER), "read_web_pages", { urls: ["https://a.example"] });
+  expect(pages[0]).toMatchObject({ ok: true, truncated: true });
+  expect(sentBytes).toBeLessThan(2_500_000);
+});
+
 it("reads a hostile page of unclosed tags in linear time", () => {
   const started = performance.now();
   for (const piece of ["<script ", "<!--", "<", "<title ", "<head ", "<meta "]) parsePage(piece.repeat(Math.floor(2_000_000 / piece.length)));
   expect(performance.now() - started).toBeLessThan(5_000);
+  expect(comparePost("a. b.", "<".repeat(200_000)).match).toBe("not_found");
 });
