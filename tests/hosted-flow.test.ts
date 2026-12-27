@@ -726,6 +726,22 @@ it("serves every photo from this deployment", async () => {
   expect((await t.fetch("/images/constructor")).status).toBe(404);
 });
 
+it("gives every public page the same link preview picture", async () => {
+  for (const path of ["/", "/connect", "/pricing", "/subprocessors"]) {
+    const html = await (await t.fetch(path)).text();
+    const tag = (name: string) => html.match(new RegExp(`<meta (?:property|name)="${name}" content="([^"]*)"`))?.[1] ?? "";
+    expect(tag("twitter:card")).toBe("summary_large_image");
+    expect(tag("og:image:alt")).toContain("Three drafts");
+    expect(tag("twitter:image:alt")).toBe(tag("og:image:alt"));
+    const picture = new URL(tag("og:image"));
+    expect(picture.protocol).toBe("https:");
+    const bytes = Buffer.from(await (await t.fetch(picture.pathname)).arrayBuffer());
+    // The start-of-frame marker of a progressive JPEG holds the height, then the width.
+    const frame = bytes.indexOf(Buffer.from([0xff, 0xc2]));
+    expect([bytes.readUInt16BE(frame + 7), bytes.readUInt16BE(frame + 5)].map(String)).toEqual([tag("og:image:width"), tag("og:image:height")]);
+  }
+});
+
 it("connects when a person presses Enter in the key field", async () => {
   const start = await startSignIn("https://claude.ai/api/mcp/auth_callback");
   const html = await (await t.fetch(start.consent.pathname + start.consent.search)).text();

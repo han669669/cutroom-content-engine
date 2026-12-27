@@ -131,5 +131,8 @@ Brought the README, agent rules, handover and local `llms.txt` up to date. Tests
 ### 2026-12-27 - no text overlap on the sample card (#20)
 A longer post no longer covers the line below it while the sample card grows. Measured frame by frame in a browser at phone and desktop widths. Real phones are not tested. Evidence: `convex/pages.ts`.
 
+### 2026-12-27 - a link preview picture (#23)
+A shared Cutroom link now shows the logo, the name and the headline on a green and blue gradient drawn for Cutroom. All public pages use it. A test checks the tags and the size of the picture. Evidence: `convex/pages.ts`, `convex/imageData.ts` and `tests/hosted-flow.test.ts`.
+
 ### 2026-12-27 - a complete log in time order (#24)
 Compared this log with the git history. On 26 December one entry had been replaced again and again, so its earlier steps were missing. Restored them, added the missing pull requests, and put all entries in time order with a commit or pull request number. Evidence: `tests/docs.test.ts`.
