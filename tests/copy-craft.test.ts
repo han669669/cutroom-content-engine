@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { COPY_GUIDE, checkCopy } from "../server/src/domain/copy-craft.js";
+import { buildSeedDatabase } from "../server/src/domain/seed-data.js";
 
 describe("copy checks", () => {
   it.each([
@@ -37,6 +38,21 @@ describe("copy checks", () => {
   it("stays quiet on plain copy", () => {
     const body = 'For 41 years, he ordered the same breakfast. Then he saw a photo of the jam.\n\nIt was not on the menu when he started. His friend looked over and said, "Make that two."';
     expect(checkCopy(body)).toEqual([]);
+  });
+
+  it("warns about a post that is too long for its channel, and never blocks it", () => {
+    const words = (n: number) => Array(n).fill("jam").join(" ");
+    expect(checkCopy(words(120), undefined, "linkedin_company")).toEqual([]);
+    expect(checkCopy(words(121), undefined, "linkedin_company")).toEqual([expect.stringContaining("121 words")]);
+    expect(checkCopy(words(60), undefined, "contra_community")).toEqual([]);
+    expect(checkCopy(words(61), undefined, "contra_community")).toEqual([expect.stringContaining("61 words")]);
+    expect(checkCopy(words(200))).toEqual([]);
+  });
+
+  it("gives no warnings for the sample drafts", () => {
+    const samples = buildSeedDatabase().drafts;
+    expect(samples).toHaveLength(3);
+    for (const d of samples) expect(checkCopy(d.body, undefined, d.channel)).toEqual([]);
   });
 
   it("keeps the guide inside the rules that it teaches", () => {

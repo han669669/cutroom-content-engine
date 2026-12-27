@@ -30,6 +30,7 @@ The saved brand voice leads. The rules on truth always apply.
 
 - **Negative words.** They raised clicks on news headlines by 2.3% for each word ([Nature Human Behaviour, 2023](https://www.nature.com/articles/s41562-023-01538-4)). They went with lower engagement on LinkedIn (traxy), and Ogilvy and Caples advise against them. Cutroom allows a real problem from the video and refuses invented alarm.
 - **Hype words.** Ogilvy liked "amazing" and "revolutionary". Cutroom's voice rules ban them.
-- **LinkedIn length.** Two studies favour about 900 to 2,000 characters. The guide asks for 150 to 250 words, and less when the facts do not support it.
+- **LinkedIn length.** Two studies favour about 900 to 2,000 characters. Cutroom prefers shorter posts, so the guide asks for 80 to 120 words (about 500 to 700 characters). That is a choice of taste, not a finding. A brand voice or a user can ask for more.
+- **Contra length.** We found no study. The guide asks for 40 to 60 words, by the same choice.
 
 The LinkedIn studies come from companies that sell LinkedIn tools. They show links, not causes. No study here measured Cutroom's own drafts.

@@ -87,7 +87,7 @@ export function validateChannelDraft(input: {
   const detectedUrls = [...new Set([...input.urls, ...extractUrls(input.body)])];
   const hasUrl = detectedUrls.length > 0;
   const charCount = input.body.length;
-  const warnings = checkCopy(input.body, input.sourceText);
+  const warnings = checkCopy(input.body, input.sourceText, input.channel);
   const violations: string[] = [];
 
   if (charCount === 0) {
