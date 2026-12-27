@@ -11,7 +11,7 @@ import { LocalFileStore } from "./data/local-store.js";
 import { extractUrls, validateChannelDraft } from "./domain/channels.js";
 import { evaluateAndFixClipQa } from "./domain/edit-qa.js";
 import { DEFAULT_BUSINESS_ID, PRODUCT_TAGLINE } from "./domain/seed-data.js";
-import { isSameOriginOrNoneFetchSite, safeTokenEquals } from "./domain/security.js";
+import { isSameOriginOrNoneFetchSite } from "./domain/security.js";
 import { parseLocalTranscript } from "./domain/transcript-parser.js";
 import type { ContentDraft, MediaType, SkillId } from "./domain/types.js";
 import { lintBrandVoice } from "./domain/voice-linter.js";
@@ -21,20 +21,13 @@ import { createCutroomMcpServer } from "./mcp/create-server.js";
 const MODULE_DIR = path.dirname(fileURLToPath(import.meta.url));
 const WEB_DIST_DIR = path.resolve(MODULE_DIR, "../web");
 
-function extractBearerToken(req: Request): string | undefined {
-  const header = req.headers.authorization;
-  if (!header) return undefined;
-  const match = header.match(/^Bearer\s+(.+)$/i);
-  return match?.[1]?.trim();
-}
-
 async function start(): Promise<void> {
   const store = new LocalFileStore();
   const port = Number(process.env.PORT ?? "4317");
+  // No access key: loopback binding keeps other machines out, and the Host and
+  // Origin checks below stop websites in the user's browser reaching this server.
   const host = "127.0.0.1";
   const baseUrl = `http://${host}:${port}`;
-  const key = process.env.CUTROOM_API_KEY?.trim();
-  if (!key || key.length < 32) throw new Error("Set a local CUTROOM_API_KEY of at least 32 characters");
 
   const app = express();
   app.disable("x-powered-by");
@@ -58,7 +51,7 @@ async function start(): Promise<void> {
       tagline: PRODUCT_TAGLINE,
       mcpSpec: "2026-07-28",
       backend: store.backend,
-      authMode: "static_token",
+      authMode: "none",
     });
   });
 
@@ -75,12 +68,8 @@ async function start(): Promise<void> {
     legacy: "stateless",
   });
 
-  app.use(["/api", "/mcp"], (req, res, next) => {
+  app.use(["/api", "/mcp"], (_req, res, next) => {
     res.set("Cache-Control", "no-store");
-    if (!safeTokenEquals(extractBearerToken(req), key)) {
-      res.status(401).set("WWW-Authenticate", "Bearer").json({ error: "Local access key required" });
-      return;
-    }
     next();
   });
 
@@ -125,7 +114,7 @@ async function start(): Promise<void> {
     res.json({
       tagline: PRODUCT_TAGLINE,
       backend: store.backend,
-      authMode: "static_token",
+      authMode: "none",
       snapshot: await store.getSnapshot(),
       integrations: getIntegrationStatuses(),
     });
@@ -394,7 +383,7 @@ async function start(): Promise<void> {
       url: `http://${host}:${port}`,
       mcpEndpoint: `http://${host}:${port}/mcp`,
       backend: store.backend,
-      authMode: "static_token",
+      authMode: "none",
     });
   });
 }

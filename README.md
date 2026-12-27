@@ -51,14 +51,14 @@ npm run test:mcp-e2e
 
 ## Local Studio and access
 
-Use Node 24. Inject a unique random local `CUTROOM_API_KEY` of at least 32 characters through a secret manager before starting HTTP. Enter it only in the loopback Studio form. HTTP MCP clients use the same local bearer key. The server binds to 127.0.0.1 and ignores legacy `HOST` and `CUTROOM_AUTH_MODE` overrides. Use SSH forwarding for remote work. Stdio uses local process access.
+Use Node 24. Run `npm start` and open `http://127.0.0.1:4317`. No access key is needed. The server binds to 127.0.0.1, so other machines cannot reach it, and it refuses requests from other websites. Other programs and user accounts on the same computer can reach it, so do not run it on a shared machine. It ignores legacy `HOST`, `CUTROOM_AUTH_MODE` and `CUTROOM_API_KEY` values. Use SSH forwarding for remote work. Stdio uses local process access.
 
 Local data stays in the local file store even if `CONVEX_URL` is present. Keep production keys out of development. Enable a hosted MCP connection explicitly in your client only when needed. All hosted tools require the verified owner identity, defaulting to the original CLI owner ID `owner-han`. Set `CUTROOM_OWNER_ID` on Convex to change it. Browser consent requires a configured identity provider. The public site is a demonstration and grants no workspace permissions.
 
 Optional local checks
 
 ```bash
-PORT=4317 HOST=127.0.0.1 npm start
+npm start
 npx @modelcontextprotocol/inspector@2.20.0 --cli node dist/server/stdio.js --method tools/list
 npx @modelcontextprotocol/inspector@2.20.0 --cli node dist/server/stdio.js --method tools/call --tool-name build_manual_post_kit --tool-arg draftId=draft-seed-x-1
 ```

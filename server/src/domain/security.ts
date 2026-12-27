@@ -1,4 +1,4 @@
-import { createHash, timingSafeEqual } from "node:crypto";
+import { createHash } from "node:crypto";
 
 const BLOCKED_HOSTNAMES = new Set([
   "localhost",
@@ -55,14 +55,6 @@ export function isSameOriginOrNoneFetchSite(headerValue: string | undefined): bo
   if (!headerValue) return true;
   const normalized = headerValue.trim().toLowerCase();
   return normalized === "same-origin" || normalized === "none";
-}
-
-export function safeTokenEquals(actual: string | undefined, expected: string | undefined): boolean {
-  if (!actual || !expected) return false;
-  const a = Buffer.from(actual, "utf8");
-  const b = Buffer.from(expected, "utf8");
-  if (a.length !== b.length) return false;
-  return timingSafeEqual(a, b);
 }
 
 export function computeClaudeUiDomain(serverUrl: string): string {

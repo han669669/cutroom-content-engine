@@ -10,10 +10,10 @@
 - **Components:** @convex-dev/mcp
 - **Partner stack:** convex, anchorbrowser
 - **Convex features:** schema, tables, indexes, full-text search, queries, mutations, internal mutations, actions, HTTP actions, crons, file storage, registered component
-- **Auth:** Owner-scoped MCP credentials, local HTTP bearer authentication
+- **Auth:** Owner-scoped MCP credentials, loopback-only local Studio
 - **AI models:** none
 - **Started:** 2026-12-25T08:24:18Z
-- **Last updated:** 2026-12-27T02:02:00Z
+- **Last updated:** 2026-12-27T02:45:00Z
 
 ## Partner evidence
 
@@ -40,3 +40,6 @@ Production run 52041366044 deployed the owner restrictions and verified the publ
 
 ### 2026-12-27 - working tree
 Updated the desktop key helper to follow the configured owner. Studio drops private state when access expires. Local file storage now checks older workspace permissions before reading data and preserves unreadable records. See `convex/mcp.ts`, `web/src/App.tsx`, `server/src/data/local-store.ts` and `tests/security.test.ts`.
+
+### 2026-12-27 - working tree
+Removed the access key from the local Studio. It opens directly on 127.0.0.1 and still refuses other websites, foreign host names and other machines. Tests cover each refusal. Checked the live landing and connect pages and the local Studio on a throttled connection; the highest load layout shift was 0.0016. See `server/src/http.ts`, `web/src/App.tsx` and `tests/mcp-e2e.ts`.

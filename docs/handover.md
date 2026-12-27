@@ -12,7 +12,7 @@ Read AGENTS.md, README.md, and docs/handover.md. Check git status, run npm run c
 
 ## Security changes on 27 December
 
-Use the README for local access and CI. Studio uses a local-only store and requires a local key. Hosted tools require the verified workspace owner. Connect clients manually. Production seeding is disabled in CI. Keep the Build Break log at the repository root. Check the latest main workflow before making deployment claims.
+Use the README for local access and CI. Studio uses a local-only store and binds to 127.0.0.1. It needs no access key. Hosted tools require the verified workspace owner. Connect clients manually. Production seeding is disabled in CI. Keep the Build Break log at the repository root. Check the latest main workflow before making deployment claims.
 
 ## Previous live snapshot
 
@@ -31,13 +31,13 @@ Use the README for local access and CI. Studio uses a local-only store and requi
 
 ## Pending Verification Checklist (Do These First)
 
-1. **Confirm `SITE_URL` in Convex production env:** set `SITE_URL=https://colorless-dodo-671.convex.site` if missing; otherwise `convex/mcp.ts` falls back to `http://127.0.0.1:4317/connect` for `consentUrl`.
-2. **Run the AFTER slow-3G no-cache Playwright CLS check (previously aborted):**
-   - Check `/` at `1280x800`, `768x1024`, and `390x844` (confirm load/interaction CLS near `0`, live `<video>` autoplay playback, zero tab-switch jump, zero `Copy post` width jump).
-   - Check `/connect` at `1280x800` and `390x844` (confirm load CLS `0` down from `0.02281`, no top buttons, `Add to Claude` inside card, copy-icon -> tick toggle).
-   - Check local `http://127.0.0.1:4317` `StudioSkeleton` pixel alignment against loaded Review tab.
-   - Save comparison `.webm` videos if needed (BEFORE videos lived in `/opt/cursor/artifacts/cls-before-*.webm` on the prior VM).
-3. **End-to-end Claude connector smoke test:** click `Add to Claude` on `/connect`, say `"Set up Cutroom"`, request `get_video_analysis_prompt`, run with a real video in free-tier Gemini web app (`gemini.google.com`), paste output back, and confirm `ingest_video_source` -> `save_content_drafts`.
+1. **`SITE_URL` in Convex production env:** not confirmed, because it needs Convex access. The guided-drafts work on `convex/` plans to remove this dependency.
+2. **Slow-3G no-cache layout check: done on 27 December 2026.** Throttle was 400 ms latency and 50 KB/s.
+   - Live `/`: load CLS `0.0006` at `1280x800`, `0` at `768x1024`, `0.0016` at `390x844`. `Copy post` stays `96px` wide at `1280x800`.
+   - Live `/connect`: load CLS `0` at `1280x800` and `390x844`. Both copy icons change to a tick.
+   - Local Studio: load CLS `0` from skeleton to loaded view at `1280x800` and `390x844`.
+   - The video autoplays on a normal connection. Under the throttle it had loaded but was still paused 3 seconds after page load. Autoplay on a slow connection is not verified.
+3. **End-to-end Claude connector test: blocked.** Browser sign-in cannot finish. There is no `convex/auth.config.ts`, the live `/connect` page has no approval form, and every hosted tool accepts only the owner. This needs the guided-drafts change first.
 4. **Build Break Week 2 submission check:** closes **Monday, 28 Dec 2026, 15:59 SGT**. Review `hackathon.md` before submitting.
 
 ## Key Decisions and Caveats

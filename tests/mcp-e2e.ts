@@ -1,7 +1,7 @@
-import { randomBytes } from "node:crypto";
+import { request } from "node:http";
 import { spawn } from "node:child_process";
 import { mkdtemp, rm } from "node:fs/promises";
-import { tmpdir } from "node:os";
+import { networkInterfaces, tmpdir } from "node:os";
 import path from "node:path";
 import { Client, StreamableHTTPClientTransport } from "@modelcontextprotocol/client";
 import { StdioClientTransport } from "@modelcontextprotocol/client/stdio";
@@ -110,17 +110,13 @@ async function verifyStdio(dataDir: string): Promise<void> {
 }
 
 async function verifyHttp(dataDir: string): Promise<void> {
-  const key = randomBytes(32).toString("hex");
-  const headers = { Authorization: `Bearer ${key}` };
   const port = 4392;
   const child = spawn(process.execPath, [path.resolve("dist/server/http.js")], {
     env: {
       ...process.env,
       PORT: String(port),
       HOST: "0.0.0.0",
-      CUTROOM_API_KEY: key,
       CUTROOM_DATA_DIR: dataDir,
-      CUTROOM_AUTH_MODE: "none",
     },
     stdio: ["ignore", "pipe", "pipe"],
   });
@@ -149,17 +145,30 @@ async function verifyHttp(dataDir: string): Promise<void> {
     });
     assert(csrfRes.status === 403, `Expected 403 for cross-site POST, got ${csrfRes.status}`);
 
-    for (const [route, method] of [["/api/studio", "GET"], ["/API/studio", "GET"], ["/api/ingest", "POST"], ["/mcp", "POST"]]) {
-      const res = await fetch(base + route, { method });
-      assert(res.status === 401, `Access not denied for ${method} ${route}`);
+    // Without an access key, these checks are what keep websites out.
+    for (const [route, method] of [["/api/studio", "GET"], ["/api/ingest", "POST"], ["/mcp", "POST"]]) {
+      for (const origin of ["https://example.org", "null"]) {
+        const res = await fetch(base + route, { method, headers: { Origin: origin } });
+        assert(res.status === 403, `Origin ${origin} accepted for ${method} ${route}`);
+      }
+      // DNS rebinding: a foreign hostname that resolves to 127.0.0.1.
+      const status = await new Promise((resolve, reject) => {
+        request(base + route, { method, headers: { Host: `example.org:${port}` } }, (res) => {
+          res.resume();
+          resolve(res.statusCode);
+        }).on("error", reject).end();
+      });
+      assert(status === 403, `Foreign Host accepted for ${method} ${route}`);
     }
-    const studio = base + "/api/studio";
-    assert((await fetch(studio, { headers: { Authorization: "Bearer incorrect" } })).status === 401, "Invalid key accepted");
-    assert((await fetch(studio, { headers: { ...headers, Origin: "https://example.org" } })).status === 403, "Foreign origin accepted");
-    assert((await fetch(studio, { headers })).ok, "Local Studio access failed");
+    for (const address of Object.values(networkInterfaces()).flat()) {
+      if (!address || address.internal || address.family !== "IPv4") continue;
+      const reachable = await fetch(`http://${address.address}:${port}/api/health`).then(() => true, () => false);
+      assert(!reachable, "Studio is reachable from the network");
+    }
+    assert((await fetch(`${base}/api/studio`)).ok, "Local Studio access failed");
 
     const httpClient = new Client({ name: "cutroom-e2e-http", version: "1.0.0" });
-    await httpClient.connect(new StreamableHTTPClientTransport(new URL(`${base}/mcp`), { requestInit: { headers } }));
+    await httpClient.connect(new StreamableHTTPClientTransport(new URL(`${base}/mcp`)));
     const listed = await httpClient.listTools();
     assert(listed.tools.length === 16, `Expected 16 tools over HTTP, got ${listed.tools.length}`);
     await httpClient.close();
