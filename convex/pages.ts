@@ -52,13 +52,16 @@ function siteNav(current?: "home" | "connect" | "pricing"): string {
   </div>`;
 }
 
-const SITE_FOOTER = `<footer>
-        <div>Cutroom</div>
+const SITE_FOOTER = `<footer class="site-foot">
+        <div class="foot-brand">
+          <a class="foot-name" href="/"><span class="brand-mark" aria-hidden="true"></span>Cutroom</a>
+          <p>Your written content that made the cut.</p>
+        </div>
         <nav aria-label="Footer">
           <a href="/connect">Connect</a>
           <a href="/pricing">Pricing</a>
-          <a href="/subprocessors">Sub-processors</a>
           <a href="/connect/settings">Workspace settings</a>
+          <a href="/subprocessors">Sub-processors</a>
           <a href="${GITHUB_URL}" target="_blank" rel="noreferrer">GitHub</a>
           <a href="/llms.txt">llms.txt</a>
         </nav>
@@ -262,7 +265,11 @@ a { color: inherit; }
 .hero-band {
   position: relative;
   width: 100%;
-  min-height: 588px;
+  min-height: 540px;
+  /* The card covers the last --lap pixels. The text sits in the middle of the photo that stays visible. */
+  --lap: 56px;
+  display: grid;
+  align-items: center;
   overflow: hidden;
   background: linear-gradient(180deg, #eef0f2 0%, #dfe3e6 52%, #b9bfc2 100%);
   background-repeat: no-repeat;
@@ -284,8 +291,8 @@ a { color: inherit; }
   background: linear-gradient(
     180deg,
     rgba(250, 250, 250, 0.90) 0%,
-    rgba(250, 250, 250, 0.78) 40%,
-    rgba(250, 250, 250, 0.24) 70%,
+    rgba(250, 250, 250, 0.76) 52%,
+    rgba(250, 250, 250, 0.24) 76%,
     rgba(250, 250, 250, 0.04) 100%
   );
   pointer-events: none;
@@ -293,7 +300,7 @@ a { color: inherit; }
 /* Clear at the sides and below, pale only behind the headline. */
 .hero-scrim-clear {
   background:
-    radial-gradient(ellipse 900px 330px at 50% 150px, rgba(250, 250, 250, 0.72) 0%, rgba(250, 250, 250, 0.52) 50%, rgba(250, 250, 250, 0) 100%),
+    radial-gradient(ellipse 900px 330px at 50% calc(50% - var(--lap) / 2), rgba(250, 250, 250, 0.72) 0%, rgba(250, 250, 250, 0.52) 50%, rgba(250, 250, 250, 0) 100%),
     linear-gradient(180deg, rgba(250, 250, 250, 0.5) 0%, rgba(250, 250, 250, 0) 65%);
 }
 @media (prefers-color-scheme: dark) {
@@ -313,7 +320,7 @@ a { color: inherit; }
   }
   .hero-scrim-clear {
     background:
-      radial-gradient(ellipse 900px 330px at 50% 150px, rgba(20, 20, 20, 0.74) 0%, rgba(20, 20, 20, 0.6) 50%, rgba(20, 20, 20, 0) 100%),
+      radial-gradient(ellipse 900px 330px at 50% calc(50% - var(--lap) / 2), rgba(20, 20, 20, 0.74) 0%, rgba(20, 20, 20, 0.6) 50%, rgba(20, 20, 20, 0) 100%),
       linear-gradient(180deg, rgba(20, 20, 20, 0.5) 0%, rgba(20, 20, 20, 0.12) 60%);
   }
 }
@@ -321,9 +328,11 @@ a { color: inherit; }
   position: relative;
   z-index: 1;
   text-align: center;
-  padding: 68px 24px 190px;
+  box-sizing: border-box;
+  width: 100%;
   max-width: 760px;
   margin: 0 auto;
+  padding: 48px 24px calc(48px + var(--lap));
 }
 .hero h1 {
   margin: 0;
@@ -334,6 +343,7 @@ a { color: inherit; }
   text-wrap: balance;
   color: var(--ink);
 }
+.hero-title h1 { font-size: clamp(42px, 8vw, 84px); }
 .hero-price {
   margin: 0 0 6px;
   font-size: clamp(88px, 17vw, 152px);
@@ -551,8 +561,8 @@ a { color: inherit; }
   .post-card { min-height: 410px; }
 }
 @media (max-width: 640px) {
-  .hero-band { min-height: 480px; }
-  .hero { padding: 48px 20px 110px; }
+  .hero-band { min-height: 440px; --lap: 36px; }
+  .hero { padding: 40px 20px calc(40px + var(--lap)); }
   .shell { margin-top: -36px; padding: 5px; }
   .artifact-bar { padding: 12px 16px; }
   .tab-group { width: 100%; justify-content: space-between; }
@@ -561,8 +571,8 @@ a { color: inherit; }
 }
 /* A phone on its side is wide but short. */
 @media (max-height: 480px) and (orientation: landscape) {
-  .hero-band { min-height: 364px; }
-  .hero { padding: 28px 24px 84px; }
+  .hero-band { min-height: 356px; }
+  .hero { padding: 24px 24px calc(24px + var(--lap)); }
   .hero-price { font-size: 80px; }
 }
 @media (pointer: coarse) {
@@ -574,7 +584,7 @@ a { color: inherit; }
   .nav-text.nav-wide { display: none; }
 }
 @media (max-width: 359px) {
-  .hero-band { min-height: 532px; }
+  .hero-band { min-height: 500px; }
   .nav .nav-text { padding: 8px; }
   .nav .btn { padding: 0 12px; }
   .tab-btn { padding: 0 8px; }
@@ -682,9 +692,9 @@ a { color: inherit; }
 .bill dl > div:last-child { border-bottom: none; font-size: 22px; font-weight: 600; letter-spacing: -0.02em; padding-top: 18px; }
 .bill dl > div:last-child > * { color: var(--ink); font-weight: 600; }
 .bill-why { padding: 32px; background: var(--floor); border-left: 1px solid var(--ring); }
-.bill-why { display: flex; flex-direction: column; justify-content: space-between; gap: 20px; }
+.bill-why { display: flex; flex-direction: column; justify-content: center; }
 .bill-why h2 { margin: 0; font-size: 16px; font-weight: 500; color: var(--ink-2); }
-.bill-why p { margin: 0; font-size: clamp(40px, 5vw, 60px); font-weight: 600; line-height: 1.08; letter-spacing: -0.035em; text-wrap: balance; }
+.bill-why p { margin: 6px 0 28px; font-size: clamp(40px, 5vw, 60px); font-weight: 600; line-height: 1.08; letter-spacing: -0.035em; text-wrap: balance; }
 .bill-why ul { display: flex; gap: 20px; margin: 0; padding: 0; list-style: none; }
 .bill-why .logo { width: 36px; height: 36px; }
 
@@ -838,27 +848,34 @@ a { color: inherit; }
 .copy-icon-btn:hover { background: var(--hover); color: var(--ink); }
 .copy-icon-btn:active { transform: translateY(-50%) scale(0.92); }
 .copy-icon-btn[data-copied="true"] { color: var(--ink); }
-footer {
-  border-top: 1px solid var(--ring);
-  padding: 16px 0 max(32px, env(safe-area-inset-bottom));
-  display: flex;
-  justify-content: space-between;
+.site-foot {
+  --foot-ink: #fafafa;
+  --foot-ink-2: #b5b5b5;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
   align-items: center;
-  gap: 16px;
-  flex-wrap: wrap;
-  font-size: 13px;
-  color: var(--ink-3);
+  gap: 32px 64px;
+  margin: 0 0 max(24px, env(safe-area-inset-bottom));
+  padding: 40px 44px;
+  border-radius: var(--r-outer);
+  background: #141414;
+  color: var(--foot-ink);
 }
-footer nav { display: flex; flex-wrap: wrap; gap: 0 20px; }
-footer a {
-  display: inline-flex;
-  align-items: center;
-  min-height: 44px;
-  text-decoration: none;
-  color: var(--ink-3);
-  transition: color var(--spring-fast);
+.foot-name { display: inline-flex; align-items: center; gap: 12px; min-height: 44px; font-size: 20px; font-weight: 600; letter-spacing: -0.02em; color: var(--foot-ink); text-decoration: none; }
+.site-foot .brand-mark { background: #fafafa; }
+.site-foot .brand-mark::after { border-color: #141414; }
+.foot-brand p { margin: 10px 0 0; max-width: 11em; font-size: clamp(30px, 4.4vw, 46px); font-weight: 600; line-height: 1.06; letter-spacing: -0.04em; text-wrap: balance; }
+.site-foot nav { display: grid; grid-template-columns: auto auto; grid-template-rows: repeat(3, auto); grid-auto-flow: column; gap: 0 44px; }
+.site-foot nav a { display: inline-flex; align-items: center; min-height: 44px; font-size: 15px; color: var(--foot-ink-2); text-decoration: none; transition: color var(--spring-fast); }
+.site-foot nav a:hover { color: var(--foot-ink); }
+.site-foot :focus-visible { outline-color: var(--foot-ink); }
+@media (max-width: 760px) {
+  .site-foot { grid-template-columns: minmax(0, 1fr); gap: 20px; padding: 28px 24px 20px; }
+  .site-foot nav { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 16px; }
 }
-footer a:hover { color: var(--ink); }
+@media (prefers-color-scheme: dark) {
+  .site-foot { background: var(--surface); }
+}
 
 @media (prefers-reduced-motion: reduce) {
   .btn, .tab-btn, .tab-pill, .post-card, .copy-icon-btn { transition: none; }
@@ -1092,7 +1109,7 @@ export function renderConnectPage(mcpUrl: string): string {
   <main>
     <section class="hero-band">
       ${heroPhoto("mist-wide", "center 52%")}
-      <div class="hero">
+      <div class="hero hero-title">
         <h1>Connect Cutroom.</h1>
         <p class="sub">Pick your app. No email, no account.</p>
       </div>
