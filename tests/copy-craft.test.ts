@@ -19,6 +19,8 @@ describe("copy checks", () => {
     expect(checkCopy("The same breakfast for 41 years.\n\n15 seconds, $1800.", source)).toEqual([]);
     expect(checkCopy("Sales rose 37% after 41 years.", source)).toEqual([expect.stringContaining("Check 37:")]);
     expect(checkCopy("Sales rose 37%.")).toEqual([]);
+    expect(checkCopy("Twenty clients switched after one ad.", source)).toEqual([expect.stringContaining("Check 20:")]);
+    expect(checkCopy("7 clients switched.", "00:07.000 --> 00:09.000\nMake that two.")).toEqual([expect.stringContaining("Check 7:")]);
     expect(checkCopy("Read it: https://example.com/2026/99", source)).toEqual([]);
   });
 

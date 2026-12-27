@@ -5,7 +5,7 @@ import { components, internal } from "./_generated/api";
 import { internalAction } from "./_generated/server";
 import { DEFAULT_BUSINESS_ID, isOwner, ownerId, requireOwner, workspaceFor } from "./owner";
 import { DRAFTS_APP_URI } from "./draftsApp";
-import { COPY_GUIDE, checkCopy, openingLine } from "../server/src/domain/copy-craft";
+import { COPY_GUIDE, checkCopy, openingLine, voiceFacts } from "../server/src/domain/copy-craft";
 import { assertSafeExternalUrl } from "../server/src/domain/public-url";
 
 const MAX_TRANSCRIPT_CHARS = 40_000;
@@ -808,8 +808,9 @@ export const mcp: McpServer = new McpServer(components.mcp, {
             ? await ctx.runQuery(internal.media.getByExternalId, { businessId, externalId: sourceId })
             : null;
           // Without a source, a number can come from the chat, so there is nothing to compare it with.
+          if (item.mediaItemId && !source) throw new ConvexError("Source not found. Call list_media for the right mediaItemId.");
           const sourceText = source
-            ? [source.title, source.transcript, source.rawText, source.notes, ...(profile?.proofPoints ?? []), ...(profile?.offers ?? []).flatMap((o) => [o.name, o.price, o.summary])].join("\n")
+            ? [source.title, source.transcript, source.rawText, source.notes, ...voiceFacts(profile)].join("\n")
             : undefined;
           const channelValidation = validateChannel(item.channel, safeBody, urls, sourceText);
           // Changed text needs a new review, but a posted draft stays posted.

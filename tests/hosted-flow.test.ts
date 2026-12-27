@@ -147,6 +147,8 @@ it("gives the copy guide before writing and asks for one correction of weak copy
   expect(weak.nextAction).toContain("same externalId");
   expect(weak.nextAction).toContain("Claude Docs");
 
+  await expect(call(client, "save_content_drafts", { drafts: [draft("x_company", "Hello", { mediaItemId: "media-unknown" })] })).rejects.toThrow("Source not found");
+
   const { externalId } = weak.results[0];
   const again = await call(client, "save_content_drafts", { drafts: [draft("x_company", "Sales rose 38%.", { externalId })] });
   expect(again.results[0].channelValidation.warnings).toEqual([expect.stringContaining("Check 38:")]);

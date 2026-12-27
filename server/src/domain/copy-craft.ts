@@ -1,3 +1,5 @@
+import type { VoiceProfile } from "./types.js";
+
 // How a draft is written. The person's own assistant reads this just before it writes.
 // Sources and the reason for each rule: docs/copywriting.md.
 export const COPY_GUIDE = [
@@ -54,12 +56,30 @@ const UNITS = "zero one two three four five six seven eight nine ten eleven twel
 const TENS = "twenty thirty forty fifty sixty seventy eighty ninety".split(" ");
 const NUMBER_WORDS = new RegExp(`\\b(?:(${TENS.join("|")})(?:[- ](${UNITS.slice(1, 10).join("|")}))?|(${UNITS.join("|")}))\\b`, "gi");
 
-function numbersIn(text: string): Set<string> {
-  const digits = (text.match(/\d+(?:[.,]\d+)*/g) ?? []).map((n) => n.replace(/,/g, ""));
-  const words = [...text.toLowerCase().matchAll(NUMBER_WORDS)].map(([, ten, unit, small]) =>
+function digitNumbers(text: string): string[] {
+  return (text.match(/\d+(?:[.,]\d+)*/g) ?? []).map((n) => n.replace(/,/g, ""));
+}
+
+function wordNumbers(text: string): string[] {
+  return [...text.toLowerCase().matchAll(NUMBER_WORDS)].map(([, ten, unit, small]) =>
     String(ten ? (TENS.indexOf(ten) + 2) * 10 + (unit ? UNITS.indexOf(unit) : 0) : UNITS.indexOf(small!)),
   );
-  return new Set([...digits, ...words]);
+}
+
+/** The parts of a brand voice that can support a fact in a draft. */
+export function voiceFacts(
+  voice: Pick<VoiceProfile, "tagline" | "coreThesis" | "location" | "writingRules" | "proofPoints" | "examplePosts" | "offers"> | null,
+): string[] {
+  if (!voice) return [];
+  return [
+    voice.tagline,
+    voice.coreThesis,
+    voice.location,
+    ...voice.writingRules,
+    ...voice.proofPoints,
+    ...voice.examplePosts,
+    ...voice.offers.flatMap((offer) => [offer.name, offer.price, offer.summary]),
+  ];
 }
 
 export function openingLine(body: string): string {
@@ -87,11 +107,15 @@ export function checkCopy(body: string, sourceText?: string): string[] {
     warnings.push("The ending asks for reactions. End on the most useful line, or ask something specific.");
   }
   if (sourceText) {
-    const known = numbersIn(sourceText);
+    // Caption times are not facts.
+    const facts = sourceText.replace(/\b\d{1,2}(?::\d{2}){1,2}(?:[.,]\d{3})?\b/g, " ");
+    const known = new Set([...digitNumbers(facts), ...wordNumbers(facts)]);
     const postText = body.replace(/https?:\/\/\S+|^\s*\d+[.)]\s|\b24\/7\b/gm, "");
-    const unknown = [...new Set((postText.match(/\d+(?:[.,]\d+)*/g) ?? []).map((n) => n.replace(/,/g, "")))].filter((n) => !known.has(n));
+    // Small number words such as "one" are mostly not claims.
+    const used = [...digitNumbers(postText), ...wordNumbers(postText).filter((n) => Number(n) > 12)];
+    const unknown = [...new Set(used)].filter((n) => !known.has(n));
     if (unknown.length) {
-      warnings.push(`Check ${unknown.join(", ")}: not found in the video notes or the brand voice.`);
+      warnings.push(`Check ${unknown.join(", ")}: not found in the video notes or the brand voice. Keep it only if you know where it comes from.`);
     }
   }
   return warnings;

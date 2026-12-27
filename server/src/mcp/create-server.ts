@@ -14,7 +14,7 @@ import { buildManualDeliveryKit } from "../adapters/channels.js";
 import { getIntegrationStatuses } from "../adapters/status.js";
 import type { CutroomStore } from "../data/store.js";
 import { CHANNEL_PLAYBOOKS, extractUrls, validateChannelDraft } from "../domain/channels.js";
-import { COPY_GUIDE } from "../domain/copy-craft.js";
+import { COPY_GUIDE, voiceFacts } from "../domain/copy-craft.js";
 import { evaluateAndFixClipQa } from "../domain/edit-qa.js";
 import { DEFAULT_BUSINESS_ID, PRODUCT_TAGLINE } from "../domain/seed-data.js";
 import { assertSafeExternalUrl, computeClaudeUiDomain } from "../domain/security.js";
@@ -693,6 +693,7 @@ export function createCutroomMcpServer(store: CutroomStore): McpServer {
         const now = new Date().toISOString();
         const saved: ContentDraft[] = [];
         for (const item of args.drafts) {
+          const source = item.mediaItemId ? await store.getMediaItem(item.mediaItemId) : undefined;
           const detectedUrls = [...new Set([...item.urls, ...extractUrls(item.body)])];
           const draft: ContentDraft = {
             id: item.id ?? `draft-${randomUUID().slice(0, 8)}`,
@@ -714,6 +715,9 @@ export function createCutroomMcpServer(store: CutroomStore): McpServer {
               body: item.body,
               urls: detectedUrls,
               tags: item.tags,
+              sourceText: source
+                ? [source.title, source.transcript, source.rawText, source.notes, ...voiceFacts(voice)].join("\n")
+                : undefined,
             }),
             createdAt: now,
             updatedAt: now,
@@ -1134,7 +1138,7 @@ export function createCutroomMcpServer(store: CutroomStore): McpServer {
             role: "user" as const,
             content: {
               type: "text" as const,
-              text: `Draft 3 platform-native posts for ${voice.domain} from the video's transcript and story.\n\n${COPY_GUIDE}\n\nHARD RULES\n- Never summarize the video chronologically.\n- Never dump timestamps (00:07), shot lists, camera moves, aspect ratios, frame rates (24fps), or export resolutions (1920x1080) into social posts.\n- Zero em dashes. Zero hashtags on LinkedIn or X. Never copy private notes verbatim.\n\nBRAND VOICE\nTone traits: ${voice.toneTraits.join("; ")}.\nWriting rules: ${voice.writingRules.join(" ")}\nThesis: ${voice.coreThesis}\nAvoid: ${voice.bannedCliches.join(", ")}\nProhibited verticals: ${voice.prohibitedVerticals.join(", ")}\n\nSave all three via save_content_drafts.\n\nSource:\n${sourceSummary}`,
+              text: `Draft 3 platform-native posts for ${voice.domain} from the video's transcript and story.\n\n${COPY_GUIDE}\n\nHARD RULES\n- Never summarize the video chronologically.\n- Never dump timestamps (00:07), shot lists, camera moves, aspect ratios, frame rates (24fps), or export resolutions (1920x1080) into social posts.\n- Zero em dashes. Zero hashtags on LinkedIn or X. Never copy private notes verbatim.\n\nBRAND VOICE\nTone traits: ${voice.toneTraits.join("; ")}.\nWriting rules: ${voice.writingRules.join(" ")}\nProof points: ${voice.proofPoints.join("; ")}\nSaved offers: ${voice.offers.map((o) => `${o.name}, ${o.price}: ${o.summary}`).join("; ") || "none"}\nThesis: ${voice.coreThesis}\nAvoid: ${voice.bannedCliches.join(", ")}\nProhibited verticals: ${voice.prohibitedVerticals.join(", ")}\n\nSave all three via save_content_drafts.\n\nSource:\n${sourceSummary}`,
             },
           },
         ],
