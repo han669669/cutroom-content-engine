@@ -1,5 +1,5 @@
 import { appData, COST_QUESTIONS, DRAFT_QUESTIONS, faqData, GITHUB_URL, siteUrl, type PricingLimits, type Question } from "./site";
-import { LOGOS } from "./logos";
+import { BRAND_MARK, LOGOS } from "./logos";
 
 export function escapeHtml(value: string): string {
   return value
@@ -10,14 +10,15 @@ export function escapeHtml(value: string): string {
     .replace(/'/g, "&#39;");
 }
 
-export const FAVICON_LINK = `<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23141414'/%3E%3Crect x='7' y='9' width='18' height='14' rx='2.5' fill='none' stroke='%23fafafa' stroke-width='2'/%3E%3Ccircle cx='22' cy='10' r='2.8' fill='%23fafafa'/%3E%3C/svg%3E" />`;
+// The browser icon has a wider cut than BRAND_MARK, so that it stays clear at 16 pixels.
+export const FAVICON_LINK = `<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='15' fill='%23141414'/%3E%3Cg transform='translate(32 32) scale(.78) translate(-32 -32)'%3E%3Cpath fill='%23fafafa' d='M47.87 11.41A26 26 0 1 0 29.11 57.84L35.07 43.08A11.5 11.5 0 1 1 41.91 26.16Z'/%3E%3Cpath fill='%237fd64a' d='M53.19 16.93A26 26 0 0 1 36.77 57.56Z'/%3E%3C/g%3E%3C/svg%3E" />`;
 
 const COPY_ICON_SVG = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>`;
 const TICK_ICON_SVG = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>`;
 
-export const BRAND_LINK = `<a class="brand" href="/"><span class="brand-mark" aria-hidden="true"></span>Cutroom</a>`;
+export const BRAND_LINK = `<a class="brand" href="/">${BRAND_MARK}Cutroom</a>`;
 
-const SHARE_ALT = "Cutroom. One video in. Three drafts you’d actually post.";
+const SHARE_ALT = "Cutroom. One video in. Three drafts you’d actually post. Connects to Claude, ChatGPT, Grok Bot and Muse over MCP.";
 
 function siteHead(path: string, title: string, description: string): string {
   return `<meta charset="utf-8" />
@@ -32,7 +33,7 @@ function siteHead(path: string, title: string, description: string): string {
   <meta property="og:url" content="${siteUrl(path)}" />
   <meta property="og:title" content="${title}" />
   <meta property="og:description" content="${description}" />
-  <meta property="og:image" content="${siteUrl("/images/share-river.jpg")}" />
+  <meta property="og:image" content="${siteUrl("/images/share-cut.jpg")}" />
   <meta property="og:image:width" content="1200" />
   <meta property="og:image:height" content="630" />
   <meta property="og:image:alt" content="${SHARE_ALT}" />
@@ -60,7 +61,7 @@ function siteNav(current?: "home" | "connect" | "pricing"): string {
 
 const SITE_FOOTER = `<footer class="site-foot">
         <div class="foot-brand">
-          <a class="foot-name" href="/"><span class="brand-mark" aria-hidden="true"></span>Cutroom</a>
+          <a class="foot-name" href="/">${BRAND_MARK}Cutroom</a>
           <p>Your written content that made the cut.</p>
         </div>
         <nav aria-label="Footer">
@@ -133,6 +134,7 @@ export const SHARED_STYLES = `
   --ink: #141414;
   --ink-2: #525252;
   --ink-3: #595959;
+  --cut: #3c9a22;
   --cta-bg: #141414;
   --cta-ink: #ffffff;
   --shadow-1: 0 1px 2px rgba(0, 0, 0, 0.04), 0 0 0 1px var(--ring);
@@ -154,6 +156,7 @@ export const SHARED_STYLES = `
     --ink: #fafafa;
     --ink-2: #b5b5b5;
     --ink-3: #a3a3a3;
+    --cut: #7fd64a;
     --cta-bg: #fafafa;
     --cta-ink: #141414;
     --shadow-1: 0 1px 2px rgba(0, 0, 0, 0.25), 0 0 0 1px var(--ring);
@@ -204,22 +207,7 @@ a { color: inherit; }
   letter-spacing: -0.02em;
   white-space: nowrap;
 }
-.brand-mark {
-  width: 24px;
-  height: 24px;
-  border-radius: 7px;
-  background: var(--cta-bg);
-  position: relative;
-  display: inline-block;
-  flex: none;
-}
-.brand-mark::after {
-  content: "";
-  position: absolute;
-  inset: 6px 5px;
-  border: 1.6px solid var(--cta-ink);
-  border-radius: 2px;
-}
+.brand-mark { width: 26px; height: 26px; flex: none; }
 .nav-links {
   display: flex;
   align-items: center;
@@ -947,8 +935,7 @@ a:hover > .out, a:focus-visible > .out { transform: translate(2px, -2px); }
   color: var(--foot-ink);
 }
 .foot-name { display: inline-flex; align-items: center; gap: 12px; min-height: 44px; font-size: 20px; font-weight: 600; letter-spacing: -0.02em; color: var(--foot-ink); text-decoration: none; }
-.site-foot .brand-mark { background: #fafafa; }
-.site-foot .brand-mark::after { border-color: #141414; }
+.site-foot .brand-mark { --cut: #7fd64a; width: 30px; height: 30px; }
 .foot-brand p { margin: 10px 0 0; max-width: 11em; font-size: clamp(30px, 4.4vw, 46px); font-weight: 600; line-height: 1.06; letter-spacing: -0.04em; text-wrap: balance; }
 .site-foot nav { display: grid; grid-template-columns: auto auto; grid-template-rows: repeat(3, auto); grid-auto-flow: column; gap: 0 44px; }
 .site-foot nav a { display: inline-flex; align-items: center; min-height: 44px; font-size: 15px; color: var(--foot-ink-2); text-decoration: none; transition: color var(--spring-fast); }

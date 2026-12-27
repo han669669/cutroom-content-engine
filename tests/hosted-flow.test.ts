@@ -732,6 +732,7 @@ it("gives every public page the same link preview picture", async () => {
     const tag = (name: string) => html.match(new RegExp(`<meta (?:property|name)="${name}" content="([^"]*)"`))?.[1] ?? "";
     expect(tag("twitter:card")).toBe("summary_large_image");
     expect(tag("og:image:alt")).toContain("Three drafts");
+    expect(html.match(/class="brand-mark"/g)).toHaveLength(2);
     expect(tag("twitter:image:alt")).toBe(tag("og:image:alt"));
     const picture = new URL(tag("og:image"));
     expect(picture.protocol).toBe("https:");

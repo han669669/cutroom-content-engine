@@ -322,20 +322,10 @@ export function StudioShell({
           style={{ borderColor: "var(--color-border-tertiary)" }}
         >
           <div className="flex min-w-0 items-center gap-3">
-            <div
-              className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl"
-              style={{
-                backgroundColor: "var(--color-background-inverse)",
-                color: "var(--color-text-inverse)",
-              }}
-            >
-              <div className="relative h-5 w-5 rounded-[3px] border border-current">
-                <span
-                  className="absolute -right-1 -top-1 h-2.5 w-2.5 rounded-full"
-                  style={{ backgroundColor: "var(--accent-signal)" }}
-                />
-              </div>
-            </div>
+            <svg className="h-8 w-8 shrink-0" viewBox="0 0 64 64" aria-hidden="true">
+              <path fill="currentColor" d="M47.87 11.41A26 26 0 1 0 29.11 57.84L35.07 43.08A11.5 11.5 0 1 1 41.91 26.16Z" />
+              <path fill="var(--brand-cut)" d="M52.49 15.99A26 26 0 0 1 35.62 57.75Z" />
+            </svg>
             <div className="min-w-0">
               <div className="flex flex-wrap items-center gap-2">
                 <h1 className="truncate text-base font-semibold tracking-tight sm:text-lg">

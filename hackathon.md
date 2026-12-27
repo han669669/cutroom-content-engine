@@ -136,3 +136,6 @@ A shared Cutroom link now shows the logo, the name and the headline on a green a
 
 ### 2026-12-27 - a complete log in time order (#24)
 Compared this log with the git history. On 26 December one entry had been replaced again and again, so its earlier steps were missing. Restored them, added the missing pull requests, and put all entries in time order with a commit or pull request number. Evidence: `tests/docs.test.ts`.
+
+### 2026-12-27 - the cut C logo (#25)
+Han chose a new logo, "the cut C". It is now in the site header and footer, the sign-in pages, the browser icon, the card in the chat and the local Studio. The link preview shows it too, with the Claude, ChatGPT, Grok Bot and Muse logos and the line "Connects over MCP". Evidence: `convex/logos.ts`, `convex/pages.ts`, `convex/draftsApp.ts`, `convex/imageData.ts` and `web/src/StudioShell.tsx`.
