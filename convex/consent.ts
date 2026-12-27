@@ -2,8 +2,8 @@ import type { ActionCtx } from "./_generated/server";
 import { components, internal } from "./_generated/api";
 import { mcp } from "./mcp";
 import { FAVICON_LINK, SHARED_STYLES, escapeHtml, renderConnectPage } from "./pages";
-import { ownerId } from "./owner";
-import { isWorkspaceKey, newWorkspaceKey, randomHex, sha256Hex } from "./workspace";
+import { isOwner } from "./owner";
+import { appIdentities, identity, isWorkspaceKey, newWorkspaceKey, randomHex, sha256Hex } from "./workspace";
 
 const COOKIE = "__Host-cutroom_workspace";
 const COOKIE_MAX_AGE_SEC = 365 * 24 * 60 * 60;
@@ -76,6 +76,7 @@ function cookieKey(req: Request): string | null {
   return null;
 }
 
+// Returns the workspace's current app identity.
 async function workspaceForKey(ctx: ActionCtx, key: string | null): Promise<string | null> {
   if (!key || !isWorkspaceKey(key)) return null;
   return await ctx.runQuery(internal.workspace.findByKeyHash, { keyHash: await sha256Hex(key) });
@@ -175,9 +176,10 @@ export async function decideConnect(ctx: ActionCtx, req: Request): Promise<Respo
     if (choice === "new") {
       if (!keepsCurrent(null)) return problem(replaceWarning, 409);
       key = newWorkspaceKey();
-      userId = `ws_${randomHex(16)}`;
+      const workspace = { workspaceId: `ws_${randomHex(16)}`, access: randomHex(16) };
+      userId = identity(workspace);
       const created = await ctx.runMutation(internal.workspace.create, {
-        workspaceId: userId,
+        ...workspace,
         keyHash: await sha256Hex(key),
       });
       if (!created) return problem("Too many new workspaces were created from your network or on Cutroom today. Try again later, or use a workspace key that you already have.", 429);
@@ -247,10 +249,11 @@ const day = (ms: number) => new Date(ms).toISOString().slice(0, 10);
 
 export async function showSettings(ctx: ActionCtx, req: Request): Promise<Response> {
   const key = cookieKey(req);
-  const workspaceId = await workspaceForKey(ctx, key);
-  if (!key || !workspaceId) return noWorkspace();
+  const userId = await workspaceForKey(ctx, key);
+  if (!key || !userId) return noWorkspace();
 
-  const apps = await ctx.runQuery(components.mcp.grants.list, { userId: workspaceId });
+  const lists = appIdentities(userId).map((id) => ctx.runQuery(components.mcp.grants.list, { userId: id }));
+  const apps = (await Promise.all(lists)).flat();
   const rows = apps
     .map(
       (app) => `<li>
@@ -288,7 +291,7 @@ export async function showSettings(ctx: ActionCtx, req: Request): Promise<Respon
     </details>
 
     ${
-      workspaceId === ownerId()
+      isOwner(userId)
         ? ""
         : `<h2>Delete workspace</h2>
     <details><summary>Delete this workspace</summary>
@@ -313,32 +316,41 @@ export async function changeSettings(ctx: ActionCtx, req: Request): Promise<Resp
   const back = (done: string) =>
     new Response(null, { status: 303, headers: { "Cache-Control": "no-store", Location: `/connect/settings?done=${done}` } });
 
-  const workspaceId = await workspaceForKey(ctx, cookieKey(req));
-  if (!workspaceId) {
+  const key = cookieKey(req);
+  const userId = await workspaceForKey(ctx, key);
+  if (!key || !userId) {
     // A second click arrives after the first one replaced the key.
     if (action === "replace" && (await workspaceForKey(ctx, nextKey))) return setCookie(back("replaced"), nextKey);
     return noWorkspace();
   }
+  const keyHash = await sha256Hex(key);
 
   if (action === "disconnect") {
-    await ctx.runMutation(components.mcp.grants.revoke, { userId: workspaceId, grantId: form.get("app") ?? "" });
+    for (const id of appIdentities(userId)) {
+      await ctx.runMutation(components.mcp.grants.revoke, { userId: id, grantId: form.get("app") ?? "" });
+    }
     return back("disconnected");
   }
   if (action === "replace") {
     if (!isWorkspaceKey(nextKey) || (await workspaceForKey(ctx, nextKey))) {
       return settingsProblem("That new key cannot be used. Open the settings page again.");
     }
-    await ctx.runMutation(internal.workspace.replaceKey, {
-      workspaceId,
+    const replaced = await ctx.runMutation(internal.workspace.replaceKey, {
+      oldKeyHash: keyHash,
       keyHash: await sha256Hex(nextKey),
+      access: randomHex(16),
       disconnect: form.get("disconnect") === "yes",
     });
+    // Another request replaced the key first. It was this person's second click only if the new key works.
+    if (!replaced && !(await workspaceForKey(ctx, nextKey))) {
+      return settingsProblem("Another person or browser replaced this key a moment ago. Your new key does not work.", 409);
+    }
     return setCookie(back("replaced"), nextKey);
   }
   if (action === "delete") {
-    if (workspaceId === ownerId()) return settingsProblem("The owner workspace cannot be deleted here.", 403);
+    if (isOwner(userId)) return settingsProblem("The owner workspace cannot be deleted here.", 403);
     if (form.get("confirm") !== "DELETE") return settingsProblem("Type DELETE to confirm. Nothing was deleted.");
-    await ctx.runMutation(internal.workspace.remove, { workspaceId });
+    await ctx.runMutation(internal.workspace.remove, { keyHash });
     return setCookie(
       page(
         "Workspace deleted",

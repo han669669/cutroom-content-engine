@@ -27,6 +27,9 @@ export default defineSchema({
   workspaces: defineTable({
     workspaceId: v.string(),
     keyHash: v.string(),
+    // Part of every app connection's identity. A new value ends all older connections and sign-ins.
+    // Missing on workspaces from before 27 December 2026 until their key is replaced.
+    access: v.optional(v.string()),
   })
     .index("by_keyHash", ["keyHash"])
     .index("by_workspaceId", ["workspaceId"]),

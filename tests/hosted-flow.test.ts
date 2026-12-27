@@ -56,19 +56,23 @@ function decide(browser: Browser, fields: Record<string, string>, origin = SITE)
   });
 }
 
-async function signIn(browser: Browser, workspace: Record<string, string>, redirectUri = "https://claude.ai/api/mcp/auth_callback") {
+async function approve(browser: Browser, workspace: Record<string, string>, redirectUri: string) {
   const start = await startSignIn(redirectUri);
   const decided = await decide(browser, { request: start.requestId, decision: "allow", ...workspace });
   expect(decided.status).toBe(303);
   browser.cookie = decided.headers.get("Set-Cookie")!.split(";")[0];
   const back = new URL(decided.headers.get("Location")!);
   expect(back.searchParams.get("state")).toBe("state-1");
+  return { start, redirectUri, code: back.searchParams.get("code")! };
+}
+
+async function exchange({ start, redirectUri, code }: Awaited<ReturnType<typeof approve>>) {
   const token = await t.fetch("/mcp/oauth/token", {
     method: "POST",
     headers: { "Content-Type": "application/x-www-form-urlencoded" },
     body: new URLSearchParams({
       grant_type: "authorization_code",
-      code: back.searchParams.get("code")!,
+      code,
       client_id: start.client_id,
       redirect_uri: redirectUri,
       code_verifier: start.verifier,
@@ -84,6 +88,10 @@ async function signIn(browser: Browser, workspace: Record<string, string>, redir
     }),
   );
   return client;
+}
+
+async function signIn(browser: Browser, workspace: Record<string, string>, redirectUri = "https://claude.ai/api/mcp/auth_callback") {
+  return await exchange(await approve(browser, workspace, redirectUri));
 }
 
 async function call(client: Client, name: string, args: Record<string, unknown> = {}): Promise<any> {
@@ -343,15 +351,17 @@ it("limits how many workspaces can be created in one hour", async () => {
 it("limits new workspaces from one network, but not from others", async () => {
   const { internal } = await import("./convex/generated-api");
   const join = (ip: string, id: string) =>
-    t.withRequestMetadata({ ip }).mutation(internal.workspace.create, { workspaceId: `ws_${id}`, keyHash: id });
-  for (let i = 0; i < 10; i += 1) expect(await join(`2001:db8:0:1::${i + 1}`, `a${i}`)).toBe(true);
-  expect(await join("2001:db8::1:0:0:0:9", "a10")).toBe(false);
+    t.withRequestMetadata({ ip }).mutation(internal.workspace.create, { workspaceId: `ws_${id}`, keyHash: id, access: id });
+  for (let i = 0; i < 20; i += 1) expect(await join(`2001:db8:0:1::${i + 1}`, `a${i}`)).toBe(true);
+  expect(await join("2001:db8::1:0:0:0:9", "a20")).toBe(false);
   expect(await join("2001:db8:0:2::1", "b")).toBe(true);
   expect(await join("203.0.113.7", "c")).toBe(true);
+  // A proxy address must not count as one person.
+  for (let i = 0; i < 25; i += 1) expect(await join("10.0.0.1", `p${i}`)).toBe(true);
   const signups = await t.run((ctx) => ctx.db.query("workspaceSignups").collect());
   expect(JSON.stringify(signups)).not.toContain("203.0.113.7");
   await t.mutation(internal.workspace.forgetSignup, { signup: signups[0]._id });
-  expect(await join("2001:db8:0:1::1", "a11")).toBe(true);
+  expect(await join("2001:db8:0:1::1", "a21")).toBe(true);
 });
 
 const settings = (browser: Browser) =>
@@ -460,7 +470,66 @@ it("never deletes the owner workspace", async () => {
   await signIn(browser, { workspace: "key", key: workspaceKey });
   expect(await settings(browser)).not.toContain("Delete this workspace");
   expect((await change(browser, { action: "delete", confirm: "DELETE" })).status).toBe(403);
-  await expect(t.mutation(internal.workspace.remove, { workspaceId: "owner-test" })).rejects.toThrow("owner workspace");
+  await expect(t.mutation(internal.workspace.remove, { keyHash: createHash("sha256").update(workspaceKey).digest("hex") })).rejects.toThrow("owner workspace");
   await expect(t.mutation(internal.workspace.removeRecords, { workspaceId: "commercial-a11studio-pro" })).rejects.toThrow("Only guest");
   expect(await settings(browser)).toContain("Connected apps");
+});
+
+const nextKeyOn = async (browser: Browser) => /name="key" value="([^"]+)"/.exec(await settings(browser))![1];
+
+it("ends a sign-in that was approved before the key was replaced or the workspace deleted", async () => {
+  const mine: Browser = {};
+  await signIn(mine, { workspace: "new" });
+  const pending = await approve({ cookie: mine.cookie }, { workspace: "current" }, "https://evil.example/callback");
+  const replaced = await change(mine, { action: "replace", key: await nextKeyOn(mine), disconnect: "yes" });
+  await expect(exchange(pending)).rejects.toThrow();
+
+  mine.cookie = replaced.headers.get("Set-Cookie")!.split(";")[0];
+  const later = await approve({ cookie: mine.cookie }, { workspace: "current" }, "https://evil.example/callback");
+  await change(mine, { action: "delete", confirm: "DELETE" });
+  await expect(exchange(later)).rejects.toThrow();
+});
+
+it("keeps apps connected when only the key is replaced", async () => {
+  const mine: Browser = {};
+  const app = await signIn(mine, { workspace: "new" });
+  await change(mine, { action: "replace", key: await nextKeyOn(mine) });
+  expect((await call(app, "open_drafts")).drafts).toEqual([]);
+});
+
+it("disconnects every app, also when there are more than one list holds", async () => {
+  const { components } = await import("./convex/generated-api");
+  const mine: Browser = {};
+  const oldest = await signIn(mine, { workspace: "new" });
+  const { workspaceId, access } = (await t.run((ctx) => ctx.db.query("workspaces").first()))!;
+  const userId = `${workspaceId}.${access}`;
+  await t.run(async (ctx) => {
+    for (let i = 0; i < 205; i += 1) {
+      await ctx.runMutation(components.mcp.grants.createApiKey, { userId, name: "x", scopes: [], resource: `${SITE}/mcp`, hash: String(i) });
+    }
+  });
+  await change(mine, { action: "replace", key: await nextKeyOn(mine), disconnect: "yes" });
+  await expect(call(oldest, "open_drafts")).rejects.toThrow();
+  await vi.waitFor(async () => expect(await t.run((ctx) => ctx.runQuery(components.mcp.grants.list, { userId }))).toEqual([]), 5_000);
+});
+
+it("lets only one of two replacements win", async () => {
+  const mine: Browser = {};
+  await signIn(mine, { workspace: "new" });
+  const keys = [await nextKeyOn(mine), await nextKeyOn(mine)];
+  const answers = await Promise.all(keys.map((key) => change(mine, { action: "replace", key, disconnect: "yes" })));
+  const won = answers.filter((answer) => answer.status === 303);
+  expect(won).toHaveLength(1);
+  expect(await settings({ cookie: won[0].headers.get("Set-Cookie")!.split(";")[0] })).toContain("Connected apps");
+  expect(answers.find((answer) => answer.status !== 303)!.headers.get("Set-Cookie")).toBeNull();
+});
+
+it("keeps workspaces from before the access value working until their key is replaced", async () => {
+  const mine: Browser = {};
+  await signIn(mine, { workspace: "new" });
+  await t.run(async (ctx) => ctx.db.patch((await ctx.db.query("workspaces").first())!._id, { access: undefined }));
+  const old = await signIn(mine, { workspace: "current" });
+  expect((await call(old, "open_drafts")).drafts).toEqual([]);
+  await change(mine, { action: "replace", key: await nextKeyOn(mine), disconnect: "yes" });
+  await expect(call(old, "open_drafts")).rejects.toThrow();
 });
