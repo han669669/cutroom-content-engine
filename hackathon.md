@@ -31,6 +31,9 @@ Added `/connect` OAuth consent page wired to `mcp.api()` (`web/src/ConnectConsen
 ### 2026-12-26 - working tree
 Added agent-agnostic handover docs (`docs/handover.md`), refreshed `AGENTS.md` and `README.md` to match the live 13-tool zero-BYOK Convex architecture (no AWS, no Render, `/demo` deleted, `/connect` with `Add to Claude` and inline copy icons), and added `npm run check:public` (`scripts/check-public.mjs`) to catch secrets, tokens, emails, UEN patterns, `/demo` links, and em dashes before pushes.
 
+### 2026-12-27 - a link preview picture
+A shared Cutroom link now shows the logo, the name and the headline on a green and blue gradient drawn for Cutroom. All public pages use it. A test checks the tags and the size of the picture. Evidence: `convex/pages.ts`, `convex/imageData.ts` and `tests/hosted-flow.test.ts`.
+
 ### 2026-12-27 - documents that are checked against the code
 Brought the README, agent rules, handover and local `llms.txt` up to date. Tests now compare addresses, pages, apps, limits, tool lists and file paths in the documents with the code. Evidence: `tests/docs.test.ts` and `tests/mcp-e2e.ts`.
 
