@@ -155,6 +155,55 @@ it("keeps every workspace private", async () => {
   expect((await call(ana, "open_drafts")).drafts[0]).toMatchObject({ body: "Ana wrote this", status: "in_review" });
 });
 
+it("keeps a posted draft posted after an edit and sends other edits back to review", async () => {
+  const client = await signIn({}, { workspace: "new" });
+  const { results } = await call(client, "save_content_drafts", { drafts: [draft("x_company", "One"), draft("linkedin_company", "Two")] });
+  const [posted, approved] = results.map((r: any) => r.externalId);
+  await call(client, "update_draft_status", { externalId: posted, status: "published" });
+  await call(client, "update_draft_status", { externalId: approved, status: "approved" });
+  const edited = await call(client, "save_content_drafts", {
+    drafts: [draft("x_company", "One b", { externalId: posted }), draft("linkedin_company", "Two b", { externalId: approved })],
+  });
+  expect(edited.results.map((r: any) => r.status)).toEqual(["published", "in_review"]);
+});
+
+it("reaches records older than the newest 100", async () => {
+  const [ana, ben] = [await signIn({}, { workspace: "new" }), await signIn({}, { workspace: "new" })];
+  const { mediaItemId } = await call(ana, "ingest_video_source", { title: "Oldest", rawText: "first video" });
+  const { results } = await call(ana, "save_content_drafts", { drafts: [draft("contra_community", "Oldest", { mediaItemId, tags: ["video"] })] });
+  const externalId = results[0].externalId;
+  await t.run(async (ctx) => {
+    const { _id: _d, _creationTime: _dt, ...oldDraft } = (await ctx.db.query("drafts").first())!;
+    const { _id: _m, _creationTime: _mt, ...oldSource } = (await ctx.db.query("mediaItems").first())!;
+    for (let i = 0; i < 100; i += 1) {
+      await ctx.db.insert("drafts", { ...oldDraft, externalId: `draft-${i}` });
+      await ctx.db.insert("mediaItems", { ...oldSource, externalId: `media-${i}` });
+    }
+  });
+
+  expect((await call(ana, "list_media", { mediaItemId })).transcript).toBe("first video");
+  await call(ana, "save_content_drafts", { drafts: [draft("contra_community", "Edited", { externalId })] });
+  await call(ana, "update_draft_status", { externalId, status: "approved" });
+
+  const newest = await call(ana, "list_drafts");
+  const older = await call(ana, "list_drafts", { before: newest.at(-1).externalId });
+  expect(older).toHaveLength(1);
+  expect(older[0]).toMatchObject({ externalId, body: "Edited", status: "approved", tags: ["video"], mediaItemId });
+  let sources = await call(ana, "list_media");
+  while (sources.length === 30) sources = await call(ana, "list_media", { before: sources.at(-1).mediaItemId });
+  expect(sources.at(-1)).toMatchObject({ mediaItemId });
+
+  const page = await call(ana, "open_drafts");
+  expect(page).toMatchObject({ hasOlder: true });
+  expect(page.drafts).toHaveLength(30);
+  let last = page;
+  while (last.hasOlder) last = await call(ana, "open_drafts", { before: last.drafts.at(-1).externalId });
+  expect(last.drafts.at(-1).externalId).toBe(externalId);
+  expect(last.sources).toMatchObject([{ id: mediaItemId, title: "Oldest" }]);
+  await expect(call(ben, "open_drafts", { before: externalId })).rejects.toThrow("not found");
+  await expect(call(ben, "list_drafts", { before: externalId })).rejects.toThrow("not found");
+});
+
 it("opens the same workspace from Claude, ChatGPT and another browser", async () => {
   const browser: Browser = {};
   const claude = await signIn(browser, { workspace: "new" });
@@ -167,6 +216,43 @@ it("opens the same workspace from Claude, ChatGPT and another browser", async ()
   const key = /cutroom_ws_[0-9a-f]{64}/.exec(keyPage)![0];
   const elsewhere = await signIn({}, { workspace: "key", key });
   expect((await call(elsewhere, "open_drafts")).drafts[0].body).toBe("Shared");
+});
+
+it("does not replace the only copy of a workspace key without a confirmation", async () => {
+  const [mine, other]: Browser[] = [{}, {}];
+  await signIn(mine, { workspace: "new" });
+  await signIn(other, { workspace: "new" });
+  const key = other.cookie!.split("=")[1];
+  const start = await startSignIn("https://claude.ai/api/mcp/auth_callback");
+  const allow = { request: start.requestId, decision: "allow" };
+  for (const choice of [{ workspace: "key", key }, { workspace: "new" }]) {
+    const refused = await decide(mine, { ...allow, ...choice });
+    expect(refused.status).toBe(409);
+    expect(refused.headers.get("Set-Cookie")).toBeNull();
+  }
+  const replaced = await decide(mine, { ...allow, workspace: "key", key, replace: "yes" });
+  expect(replaced.headers.get("Set-Cookie")).toContain(key);
+});
+
+it("stops guests from filling the database, but never the owner", async () => {
+  const { internal } = await import("./convex/generated-api");
+  const [ana, ben] = [await signIn({}, { workspace: "new" }), await signIn({}, { workspace: "new" })];
+  const big = { title: "Big", rawText: "\u6f6e".repeat(40_000) };
+  for (let i = 0; i < 8; i += 1) await call(ana, "ingest_video_source", big);
+  await expect(call(ana, "ingest_video_source", big)).rejects.toThrow("Rate limit reached");
+  await call(ben, "ingest_video_source", big);
+  const stored = await t.run((ctx) => ctx.db.query("mediaItems").first());
+  expect(stored).toMatchObject({ transcript: big.rawText });
+  expect(stored).not.toHaveProperty("rawText");
+
+  await t.run(async (ctx) => {
+    const all = (await ctx.db.query("guestUsage").collect()).find((row) => row.scope === "all")!;
+    await ctx.db.patch(all._id, { day: "2020-01-01", totalBytes: 250_000_000 });
+  });
+  await expect(call(ben, "save_content_drafts", { drafts: [draft("x_company", "No room")] })).rejects.toThrow("Rate limit reached");
+  const { workspaceKey } = await t.action(internal.workspace.createOwnerWorkspaceKey, {});
+  const owner = await signIn({}, { workspace: "key", key: workspaceKey });
+  expect((await call(owner, "save_content_drafts", { drafts: [draft("x_company", "Owner")] })).saved).toBe(1);
 });
 
 it("opens the owner's original records only with an owner workspace key", async () => {
@@ -229,4 +315,6 @@ it("limits how many workspaces can be created in one hour", async () => {
   });
   const start = await startSignIn("https://claude.ai/api/mcp/auth_callback");
   expect((await decide({}, { request: start.requestId, decision: "allow", workspace: "new" })).status).toBe(429);
+  const { internal } = await import("./convex/generated-api");
+  expect(await t.action(internal.workspace.createOwnerWorkspaceKey, {})).toHaveProperty("workspaceKey");
 });

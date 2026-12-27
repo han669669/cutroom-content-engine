@@ -1,5 +1,6 @@
-import { internalQuery, internalMutation } from "./_generated/server";
+import { internalQuery, internalMutation, type MutationCtx } from "./_generated/server";
 import { v } from "convex/values";
+import { DEFAULT_BUSINESS_ID } from "./owner";
 
 export const enqueue = internalMutation({
   args: {
@@ -93,10 +94,41 @@ export const logPublish = internalMutation({
 const WRITE_LIMIT_WINDOW_MS = 60_000;
 const WRITE_LIMIT_MAX_PER_WINDOW = 30;
 
+// Guests share one database with the owner. These limits keep them from filling it.
+const MB = 1_000_000;
+const ALL_GUESTS = "all";
+const GUEST_WORKSPACE_DAY_BYTES = 2 * MB;
+const GUEST_DAY_BYTES = 25 * MB;
+const GUEST_TOTAL_BYTES = 250 * MB;
+
+async function reserveGuestStorage(ctx: MutationCtx, workspaceId: string, bytes: number, nowMs: number): Promise<boolean> {
+  const day = new Date(nowMs).toISOString().slice(0, 10);
+  const changes = [];
+  for (const [scope, maxDay, maxTotal] of [
+    [workspaceId, GUEST_WORKSPACE_DAY_BYTES, GUEST_TOTAL_BYTES],
+    [ALL_GUESTS, GUEST_DAY_BYTES, GUEST_TOTAL_BYTES],
+  ] as const) {
+    const row = await ctx.db
+      .query("guestUsage")
+      .withIndex("by_scope", (q) => q.eq("scope", scope))
+      .unique();
+    const dayBytes = (row?.day === day ? row.dayBytes : 0) + bytes;
+    const totalBytes = (row?.totalBytes ?? 0) + bytes;
+    if (dayBytes > maxDay || totalBytes > maxTotal) return false;
+    changes.push({ id: row?._id, value: { scope, day, dayBytes, totalBytes } });
+  }
+  for (const { id, value } of changes) {
+    if (id) await ctx.db.patch(id, value);
+    else await ctx.db.insert("guestUsage", value);
+  }
+  return true;
+}
+
 export const enforceWriteRateLimit = internalMutation({
   args: {
     businessId: v.string(),
     operation: v.string(),
+    bytes: v.number(),
   },
   handler: async (ctx, args) => {
     const nowMs = Date.now();
@@ -116,6 +148,13 @@ export const enforceWriteRateLimit = internalMutation({
         retryAfterSec: 60,
         count: recentWrites.length,
       };
+    }
+    // Count the text twice, because the search indexes also store it, and add the log row below.
+    if (
+      args.businessId !== DEFAULT_BUSINESS_ID &&
+      !(await reserveGuestStorage(ctx, args.businessId, args.bytes * 2 + 1_000, nowMs))
+    ) {
+      return { allowed: false, retryAfterSec: 86_400, count: recentWrites.length };
     }
 
     await ctx.db.insert("agentRuns", {

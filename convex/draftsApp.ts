@@ -67,7 +67,7 @@ ul { padding-left: 18px; color: var(--ink-2); }
   var STEPS = [["voice", "1. Voice"], ["video", "2. Video"], ["drafts", "3. Drafts"]];
   var STATUS = { draft: "Draft", in_review: "To review", approved: "Approved", scheduled: "Scheduled", published: "Posted", rejected: "Rejected", needs_changes: "Changes asked" };
   var state = null, snapshot = "", context = {}, step = "voice", followed = "", channel = CHANNELS[0][0], sourceId = null;
-  var texts = {}, editing = null, busy = false, connected = false;
+  var texts = {}, editing = null, busy = false, connected = false, pages = 1;
 
   // Host bridge
   var nextId = 1, waiting = {};
@@ -88,7 +88,7 @@ ul { padding-left: 18px; color: var(--ink-2); }
     var m = event.data;
     if (!m || m.jsonrpc !== "2.0") return;
     if (!m.method) { var done = waiting[m.id]; if (done) { delete waiting[m.id]; done(m); } return; }
-    if (m.method === "ui/notifications/tool-result") { if (m.params && !m.params.isError) accept(m.params.structuredContent); }
+    if (m.method === "ui/notifications/tool-result") { if (m.params && !m.params.isError) { if (pages > 1) refresh(); else accept(m.params.structuredContent); } }
     else if (m.method === "ui/notifications/host-context-changed") applyContext(m.params);
     else if (m.id !== undefined) {
       if (m.method === "ui/resource-teardown") connected = false;
@@ -125,7 +125,8 @@ ul { padding-left: 18px; color: var(--ink-2); }
     var first = !state;
     var before = {};
     if (state) state.drafts.forEach(function (d) { before[d.externalId] = d.updatedAt; });
-    var changed = next.drafts.filter(function (d) { return before[d.externalId] !== d.updatedAt; })[0];
+    var newest = state ? state.drafts.reduce(function (at, d) { return d.updatedAt > at ? d.updatedAt : at; }, "") : "";
+    var changed = next.drafts.filter(function (d) { return before[d.externalId] !== d.updatedAt && d.updatedAt > newest; })[0];
     var newSource = state && next.sources[0] && (!state.sources[0] || state.sources[0].id !== next.sources[0].id);
     snapshot = text; state = next; lastChange = Date.now();
     var target = next.nextStep === "capture_brand_voice" ? "voice" : next.nextStep === "add_video" ? "video" : "drafts";
@@ -138,10 +139,23 @@ ul { padding-left: 18px; color: var(--ink-2); }
     render();
   }
   var lastChange = Date.now(), lastPoll = 0;
+  function load(before, left) {
+    return callTool("open_drafts", before ? { before: before } : {}).then(function (r) {
+      var page = r.structuredContent;
+      if (left < 2 || !page.hasOlder) return page;
+      return load(page.drafts[page.drafts.length - 1].externalId, left - 1).then(function (older) {
+        var known = page.sources.map(function (s) { return s.id; });
+        page.sources = page.sources.concat(older.sources.filter(function (s) { return known.indexOf(s.id) < 0; }));
+        page.drafts = page.drafts.concat(older.drafts);
+        page.hasOlder = older.hasOlder;
+        return page;
+      });
+    });
+  }
   function refresh() {
     if (busy || !connected || document.hidden) return;
     busy = true; lastPoll = Date.now();
-    callTool("open_drafts", {}).then(function (r) { accept(r.structuredContent); }).catch(function (e) {
+    load("", pages).then(accept).catch(function (e) {
       note(state ? "Updates paused: " + e.message : "Could not load: " + e.message);
     }).then(function () { busy = false; });
   }
@@ -290,14 +304,17 @@ ul { padding-left: 18px; color: var(--ink-2); }
     tabs(bar, CHANNELS, channel, function (id) { channel = id; render(); });
     out.push(bar);
     var shown = state.drafts.filter(function (d) { return groupOf(d) === sourceId && d.channel === channel; });
-    if (shown.length) return out.concat(shown.map(draftCard));
+    var older = state.hasOlder ? [button("Show older drafts", function () {
+      return load("", pages + 1).then(function (page) { pages += 1; accept(page); });
+    })] : [];
+    if (shown.length) return out.concat(shown.map(draftCard), older);
     var title = sources.filter(function (s) { return s[0] === sourceId; })[0][1];
     out.push(el("section", { className: "card" }, [
       el("h2", { textContent: "No " + channelName(channel) + " draft yet" }),
       el("p", { textContent: "It appears here when your assistant saves it." }),
       button("Write my drafts", function () { return say(sourceId ? draftRequest(sourceId, title) : "Write a " + channelName(channel) + " draft and save it to Cutroom."); }, true)
     ]));
-    return out;
+    return out.concat(older);
   }
 
   function render() {

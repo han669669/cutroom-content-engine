@@ -121,6 +121,11 @@ export async function showConnect(ctx: ActionCtx, req: Request): Promise<Respons
       }
       <label><input type="radio" name="workspace" value="key" /> Use a workspace key from another browser</label>
       <input type="password" name="key" aria-label="Workspace key" placeholder="cutroom_ws_..." autocomplete="off" spellcheck="false" />
+      ${
+        known
+          ? `<label><input type="checkbox" name="replace" value="yes" /><span>Another key replaces the workspace in this browser. I saved <a href="/connect/key" target="_blank">my current key</a> first.</span></label>`
+          : ""
+      }
       <div class="actions">
         <button class="btn btn-primary" type="submit" name="decision" value="allow">Connect</button>
         <button class="btn" type="submit" name="decision" value="deny" formnovalidate>Cancel</button>
@@ -148,7 +153,12 @@ export async function decideConnect(ctx: ActionCtx, req: Request): Promise<Respo
       return problem("Confirm that the code matches your assistant first.");
     }
     const choice = form.get("workspace");
+    const current = await workspaceForKey(ctx, cookieKey(req));
+    const keepsCurrent = (next: string | null) => !current || current === next || form.get("replace") === "yes";
+    const replaceWarning =
+      "This browser holds the only copy of another workspace key. Go back, save your current key, and tick the box to replace it.";
     if (choice === "new") {
+      if (!keepsCurrent(null)) return problem(replaceWarning, 409);
       key = newWorkspaceKey();
       userId = `ws_${randomHex(16)}`;
       const created = await ctx.runMutation(internal.workspace.create, {
@@ -160,6 +170,7 @@ export async function decideConnect(ctx: ActionCtx, req: Request): Promise<Respo
       key = choice === "current" ? cookieKey(req) : (form.get("key") ?? "").trim();
       const found = await workspaceForKey(ctx, key);
       if (!found) return problem("That workspace key is not valid. Go back and check it.");
+      if (!keepsCurrent(found)) return problem(replaceWarning, 409);
       userId = found;
     }
   }

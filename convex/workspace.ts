@@ -1,4 +1,4 @@
-import { ConvexError, v } from "convex/values";
+import { v } from "convex/values";
 import { internal } from "./_generated/api";
 import { internalAction, internalMutation, internalQuery } from "./_generated/server";
 import { ownerId } from "./owner";
@@ -38,6 +38,11 @@ export const findByKeyHash = internalQuery({
 export const create = internalMutation({
   args: { workspaceId: v.string(), keyHash: v.string() },
   handler: async (ctx, args) => {
+    // Public sign-ups must not lock the owner out.
+    if (args.workspaceId === ownerId()) {
+      await ctx.db.insert("workspaces", args);
+      return true;
+    }
     const recent = await ctx.db
       .query("workspaces")
       .withIndex("by_creation_time", (q) => q.gt("_creationTime", Date.now() - HOUR_MS))
@@ -53,11 +58,10 @@ export const createOwnerWorkspaceKey = internalAction({
   args: {},
   handler: async (ctx): Promise<{ workspaceKey: string }> => {
     const workspaceKey = newWorkspaceKey();
-    const created: boolean = await ctx.runMutation(internal.workspace.create, {
+    await ctx.runMutation(internal.workspace.create, {
       workspaceId: ownerId(),
       keyHash: await sha256Hex(workspaceKey),
     });
-    if (!created) throw new ConvexError("Too many new workspaces. Try again in one hour.");
     return { workspaceKey };
   },
 });

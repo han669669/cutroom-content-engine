@@ -69,6 +69,8 @@ npx @modelcontextprotocol/inspector@2.20.0 --cli node dist/server/stdio.js --met
 3. The browser keeps a workspace key in a secure cookie. The database keeps only its hash. Claude and ChatGPT in the same browser open the same workspace.
 4. `/connect/key` shows the key for use in another browser. A lost key cannot be recovered.
 
+Guests share the database with the owner, so their saved text has limits: 2 MB each day for one workspace, 25 MB each day for all guests, and 250 MB in total. The owner has no such limit. When the total is reached, guests can still read but not save (`convex/notifications.ts`).
+
 The server gets the workspace from the verified connection, never from a tool argument. The owner identity is `CUTROOM_OWNER_ID`, or `owner-han` by default, and keeps the original records. To open those records from a browser sign-in, a deployment administrator runs `npx convex run workspace:createOwnerWorkspaceKey --prod` and enters the key on the consent page.
 
 ## Guided flow

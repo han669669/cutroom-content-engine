@@ -12,6 +12,7 @@ const MAX_TITLE_CHARS = 160;
 const MAX_FIELD_CHARS = 500;
 const MAX_LIST_ITEMS = 20;
 const MAX_DRAFTS_PER_CALL = 5;
+const MAX_DRAFTS_ON_PAGE = 30;
 
 const channelValidator = v.union(
   v.literal("linkedin_company"),
@@ -65,13 +66,17 @@ function assertSafeHttpUrl(raw: string): string {
   return trimmed;
 }
 
+function byteLength(value: unknown): number {
+  return new TextEncoder().encode(JSON.stringify(value)).length;
+}
+
 function makeExternalId(prefix: string): string {
   return `${prefix}-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`;
 }
 
 function stripFillers(raw: string): { cleaned: string; removedCount: number } {
   const matches = raw.match(/\b(um|uh|er|erm|ah)\b[,.]?\s*/gi) ?? [];
-  const cleaned = raw.replace(/\b(um|uh|er|erm|ah)\b[,.]?\s*/gi, "").replace(/\s{2,}/g, " ").trim();
+  const cleaned = raw.replace(/\b(um|uh|er|erm|ah)\b[,.]?[^\S\n]*/gi, "").replace(/[^\S\n]{2,}/g, " ").trim();
   return { cleaned, removedCount: matches.length };
 }
 
@@ -320,8 +325,8 @@ export const mcp: McpServer = new McpServer(components.mcp, {
     open_drafts: tool({
       title: "Cutroom Drafts",
       description:
-        "Open the Cutroom page: setup steps and all current LinkedIn, X and Contra drafts in one place. The page updates itself after every save, so call this once, or when the user asks to see their drafts.",
-      args: {},
+        "Open the Cutroom page: setup steps and all current LinkedIn, X and Contra drafts in one place. The page updates itself after every save, so call this once, or when the user asks to see their drafts. Leave before out: the page uses it to load older drafts.",
+      args: { before: v.optional(v.string()) },
       returns: v.object({
         workspaceName: v.union(v.string(), v.null()),
         voice: v.union(v.null(), v.object({ toneTraits: v.array(v.string()), writingRules: v.array(v.string()) })),
@@ -340,6 +345,7 @@ export const mcp: McpServer = new McpServer(components.mcp, {
             updatedAt: v.string(),
           }),
         ),
+        hasOlder: v.boolean(),
         nextStep: v.string(),
         videoPrompt: v.string(),
       }),
@@ -349,20 +355,31 @@ export const mcp: McpServer = new McpServer(components.mcp, {
         ui: { resourceUri: DRAFTS_APP_URI },
         "openai/ui": { entrypoints: [{ type: "global" }] },
       },
-      handler: async (ctx, _args, user) => {
+      handler: async (ctx, args, user) => {
         const businessId = workspaceFor(user.userId);
         const [profile, media, drafts] = await Promise.all([
           ctx.runQuery(internal.businesses.getByBusinessId, { businessId }),
           ctx.runQuery(internal.media.listByBusiness, { businessId }),
-          ctx.runQuery(internal.drafts.listByBusiness, { businessId }),
+          ctx.runQuery(internal.drafts.listByBusiness, { businessId, before: args.before }),
         ]);
         const hasVoiceRules = Boolean(profile && profile.toneTraits.length > 0 && profile.writingRules.length > 0);
+        // Claude stops sending a result to the page above about 150,000 characters.
+        const shown = drafts.slice(0, MAX_DRAFTS_ON_PAGE);
+        const used = new Set(shown.flatMap((d) => (d.mediaItemId ? [d.mediaItemId] : [])));
+        const listed = new Set(media.map((m) => m.externalId));
+        const olderMedia = await Promise.all(
+          [...used]
+            .filter((id) => !listed.has(id))
+            .map((externalId) => ctx.runQuery(internal.media.getByExternalId, { businessId, externalId })),
+        );
         return {
           workspaceName: profile?.name ?? null,
           voice: profile ? { toneTraits: profile.toneTraits, writingRules: profile.writingRules } : null,
-          sources: media.slice(0, 20).map((m) => ({ id: m.externalId, title: m.title, createdAt: m.createdAt })),
-          // Claude stops sending a result to the page above about 150,000 characters.
-          drafts: drafts.slice(0, 30).map((d) => ({
+          sources: [
+            ...media.filter((m, i) => (!args.before && i < 20) || used.has(m.externalId)),
+            ...olderMedia.filter((m) => m !== null),
+          ].map((m) => ({ id: m.externalId, title: m.title, createdAt: m.createdAt })),
+          drafts: shown.map((d) => ({
             externalId: d.externalId,
             channel: d.channel,
             mediaItemId: d.mediaItemId ?? null,
@@ -374,6 +391,7 @@ export const mcp: McpServer = new McpServer(components.mcp, {
             issues: savedIssues(d.voiceLintJson, d.channelValidationJson),
             updatedAt: d.updatedAt,
           })),
+          hasOlder: drafts.length > shown.length,
           nextStep: nextStepFor({ hasVoiceRules, media, drafts }).nextStep,
           videoPrompt: buildGeminiVideoPrompt(),
         };
@@ -462,6 +480,7 @@ export const mcp: McpServer = new McpServer(components.mcp, {
         const rate = await ctx.runMutation(internal.notifications.enforceWriteRateLimit, {
           businessId,
           operation: "save_brand_voice",
+          bytes: byteLength(args),
         });
         if (!rate.allowed) {
           throw new ConvexError(`Rate limit reached. Retry in ${rate.retryAfterSec} seconds.`);
@@ -544,6 +563,7 @@ export const mcp: McpServer = new McpServer(components.mcp, {
         const rate = await ctx.runMutation(internal.notifications.enforceWriteRateLimit, {
           businessId,
           operation: "update_skill_playbook",
+          bytes: byteLength(args),
         });
         if (!rate.allowed) {
           throw new ConvexError(`Rate limit reached. Retry in ${rate.retryAfterSec} seconds.`);
@@ -590,6 +610,7 @@ export const mcp: McpServer = new McpServer(components.mcp, {
         const rate = await ctx.runMutation(internal.notifications.enforceWriteRateLimit, {
           businessId,
           operation: "ingest_video_source",
+          bytes: byteLength(args),
         });
         if (!rate.allowed) {
           throw new ConvexError(`Rate limit reached. Retry in ${rate.retryAfterSec} seconds.`);
@@ -614,7 +635,8 @@ export const mcp: McpServer = new McpServer(components.mcp, {
           type: args.type ?? "video",
           title: safeTitle,
           sourceUrl: safeUrl,
-          rawText: safeRaw || undefined,
+          // Without a separate transcript, the cleaned text below already holds it.
+          rawText: safeTranscript && safeRaw !== safeTranscript ? safeRaw || undefined : undefined,
           externalLinks: safeUrl ? [safeUrl] : [],
           linkDossiersJson: "[]",
           transcript: cleaned || undefined,
@@ -639,18 +661,18 @@ export const mcp: McpServer = new McpServer(components.mcp, {
     list_media: tool({
       title: "List Ingested Sources",
       description:
-        "List ingested video sources. Pass mediaItemId to read the full transcript and notes of one source.",
-      args: { mediaItemId: v.optional(v.string()) },
+        "List ingested video sources. Pass mediaItemId to read the full transcript and notes of one source. Returns the newest 30; pass the last mediaItemId as before to list older ones.",
+      args: { mediaItemId: v.optional(v.string()), before: v.optional(v.string()) },
       annotations: { readOnlyHint: true, openWorldHint: false },
       scope: "cutroom:read",
       handler: async (ctx, args, user) => {
         const businessId = workspaceFor(user.userId);
-        const media = await ctx.runQuery(internal.media.listByBusiness, { businessId });
         if (args.mediaItemId) {
-          const source = media.find((m) => m.externalId === args.mediaItemId);
+          const source = await ctx.runQuery(internal.media.getByExternalId, { businessId, externalId: args.mediaItemId });
           if (!source) throw new ConvexError("Source not found.");
           return source;
         }
+        const media = await ctx.runQuery(internal.media.listByBusiness, { businessId, before: args.before });
         return media.map((m) => ({
           mediaItemId: m.externalId,
           title: m.title,
@@ -663,13 +685,13 @@ export const mcp: McpServer = new McpServer(components.mcp, {
 
     list_drafts: tool({
       title: "List Drafts",
-      description: "List Cutroom drafts (LinkedIn, X, Contra).",
-      args: {},
+      description: "List Cutroom drafts (LinkedIn, X, Contra). Returns the newest 100; pass the last externalId as before to list older ones.",
+      args: { before: v.optional(v.string()) },
       annotations: { readOnlyHint: true, openWorldHint: false },
       scope: "cutroom:read",
-      handler: async (ctx, _args, user) => {
+      handler: async (ctx, args, user) => {
         const businessId = workspaceFor(user.userId);
-        return await ctx.runQuery(internal.drafts.listByBusiness, { businessId });
+        return await ctx.runQuery(internal.drafts.listByBusiness, { businessId, before: args.before });
       },
     }),
 
@@ -700,6 +722,7 @@ export const mcp: McpServer = new McpServer(components.mcp, {
         const rate = await ctx.runMutation(internal.notifications.enforceWriteRateLimit, {
           businessId,
           operation: "save_content_drafts",
+          bytes: byteLength(args),
         });
         if (!rate.allowed) {
           throw new ConvexError(`Rate limit reached. Retry in ${rate.retryAfterSec} seconds.`);
@@ -707,14 +730,15 @@ export const mcp: McpServer = new McpServer(components.mcp, {
 
         const items = assertListLimit(args.drafts, MAX_DRAFTS_PER_CALL, "drafts");
         const profile = await ctx.runQuery(internal.businesses.getByBusinessId, { businessId });
-        const existing = await ctx.runQuery(internal.drafts.listByBusiness, { businessId });
         const results = [];
         for (const item of items) {
           const safeTitle = sanitizeText(item.title, MAX_TITLE_CHARS, "draft.title");
           const safeHook = sanitizeText(item.topHook, MAX_FIELD_CHARS, "draft.topHook");
           const safeBody = sanitizeText(item.body, MAX_BODY_CHARS, "draft.body");
           if (!safeBody) throw new ConvexError("draft.body must not be empty.");
-          const previous = existing.find((d) => d.externalId === item.externalId);
+          const previous = item.externalId
+            ? await ctx.runQuery(internal.drafts.getByExternalId, { businessId, externalId: item.externalId })
+            : null;
           const urls = assertListLimit(item.urls ?? previous?.urls ?? [], 5, "draft.urls").map(assertSafeHttpUrl);
           const tags = assertListLimit(item.tags ?? previous?.tags ?? [], 10, "draft.tags").map((t) =>
             sanitizeText(t, 40, "draft.tag"),
@@ -722,6 +746,8 @@ export const mcp: McpServer = new McpServer(components.mcp, {
 
           const voiceLint = lintVoice(`${safeHook}\n\n${safeBody}`, profile);
           const channelValidation = validateChannel(item.channel, safeBody, urls);
+          // Changed text needs a new review, but a posted draft stays posted.
+          const status = item.status ?? (previous?.status === "published" ? "published" : "in_review");
           const externalId = item.externalId
             ? sanitizeText(item.externalId, 100, "draft.externalId")
             : makeExternalId(`draft-${item.channel}`);
@@ -737,14 +763,14 @@ export const mcp: McpServer = new McpServer(components.mcp, {
             urls,
             tags,
             addWorkToProfile: item.addWorkToProfile,
-            status: item.status ?? "in_review",
+            status,
             voiceLintJson: JSON.stringify(voiceLint),
             channelValidationJson: JSON.stringify(channelValidation),
           });
           results.push({
             externalId,
             channel: item.channel,
-            status: item.status ?? "in_review",
+            status,
             voiceLint,
             channelValidation,
           });
@@ -769,13 +795,13 @@ export const mcp: McpServer = new McpServer(components.mcp, {
         const rate = await ctx.runMutation(internal.notifications.enforceWriteRateLimit, {
           businessId,
           operation: "update_draft_status",
+          bytes: byteLength(args),
         });
         if (!rate.allowed) {
           throw new ConvexError(`Rate limit reached. Retry in ${rate.retryAfterSec} seconds.`);
         }
 
-        const drafts = await ctx.runQuery(internal.drafts.listByBusiness, { businessId });
-        const target = drafts.find((d) => d.externalId === args.externalId);
+        const target = await ctx.runQuery(internal.drafts.getByExternalId, { businessId, externalId: args.externalId });
         if (!target) {
           throw new ConvexError(`Draft "${args.externalId}" not found.`);
         }
@@ -820,6 +846,7 @@ export const mcp: McpServer = new McpServer(components.mcp, {
         const rate = await ctx.runMutation(internal.notifications.enforceWriteRateLimit, {
           businessId: DEFAULT_BUSINESS_ID,
           operation: "extract_url_with_anchor",
+          bytes: 0,
         });
         if (!rate.allowed) {
           throw new ConvexError(`Rate limit reached. Retry in ${rate.retryAfterSec} seconds.`);
@@ -840,6 +867,7 @@ export const mcp: McpServer = new McpServer(components.mcp, {
         const rate = await ctx.runMutation(internal.notifications.enforceWriteRateLimit, {
           businessId: DEFAULT_BUSINESS_ID,
           operation: "record_morning_tick",
+          bytes: 0,
         });
         if (!rate.allowed) {
           throw new ConvexError(`Rate limit reached. Retry in ${rate.retryAfterSec} seconds.`);
