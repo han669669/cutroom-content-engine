@@ -715,6 +715,8 @@ a { color: inherit; }
 .need-apps li { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 26px 8px 22px; border-radius: 12px; background: var(--sunken); text-align: center; font-size: 14px; color: var(--ink-2); }
 .need-apps .logo { width: 44px; height: 44px; margin-bottom: 12px; color: var(--ink); }
 .need-apps strong { font-size: 17px; font-weight: 600; letter-spacing: -0.015em; color: var(--ink); }
+.need-more { margin: 6px 0 -10px; font-size: 15px; color: var(--ink-2); }
+.need-more a { display: inline-flex; align-items: center; justify-content: center; min-width: 44px; min-height: 44px; color: var(--ink); }
 .need-plus { align-self: center; font-size: 32px; font-weight: 300; color: var(--ink-3); }
 .stats { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 .stats > div { display: flex; flex-direction: column-reverse; justify-content: flex-end; gap: 4px; }
@@ -1148,11 +1150,11 @@ export function renderConnectPage(mcpUrl: string): string {
             </div>
             <ol class="steps setup-steps">
               <li><h3>Add it</h3>
-                <p>Grok Bot: in Connect apps, select Add a custom connector, then Remote HTTPS. Paste the address and select Add plugin.</p>
-                <p style="margin-top:14px">Grok Build app: add this to <code>~/.cursor/mcp.json</code>, then restart.</p>${copyBox("grok-json", `{"mcpServers":{"cutroom":{"url":"${mcpUrl}"}}}`, "Copy Grok Build app settings")}
+                <p>Grok Bot: in Connect apps, select Add a custom connector, then Remote HTTPS. Name it Cutroom, paste the address and select Add plugin.</p>
+                <p style="margin-top:14px">Grok Build app: add this to <code>~/.cursor/mcp.json</code>, then restart. If the file already has servers, add only the cutroom part.</p>${copyBox("grok-json", `{"mcpServers":{"cutroom":{"url":"${mcpUrl}"}}}`, "Copy Grok Build app settings")}
                 <p style="margin-top:14px">Grok Build terminal</p>${copyBox("grok-cmd", `grok mcp add --transport http cutroom ${mcpUrl}`, "Copy Grok Build command")}
               </li>
-              <li><h3>Approve once</h3><p>Select Connect in Grok Bot, sign in from the Grok Build app, or use <code>/mcps</code> in the terminal.</p></li>
+              <li><h3>Approve once</h3><p>Select Connect in Grok Bot, sign in from the Grok Build app, or open <code>/mcps</code> in the terminal and press <code>i</code>.</p></li>
               <li><h3>Send this</h3>${copyBox("say-grok", "Set up Cutroom", "Copy message")}</li>
             </ol>
           </div>
@@ -1303,6 +1305,7 @@ export function renderPricingPage(limits: PricingLimits): string {
               <li><span class="logo">${LOGOS.chatgpt}</span><strong>ChatGPT</strong><span>Business, Enterprise, Edu</span></li>
               <li><span class="logo">${LOGOS.grokBuild}</span><strong>Grok Build</strong><span>One command</span></li>
             </ul>
+            <p class="need-more">Or use <a href="/connect#grok">Grok Bot</a> or <a href="/connect#muse">Muse</a>.</p>
           </div>
           <div class="need-plus" aria-hidden="true">+</div>
           <div class="need-box">
@@ -1390,7 +1393,7 @@ export function renderSubprocessorsPage(): string {
       <section class="section">
         <h2>Apps that you choose</h2>
         <div class="trio">
-          <div><h3>Your assistant</h3><p>Claude, ChatGPT or Grok Build sees the chat, your voice and your notes. Your account, their terms.</p></div>
+          <div><h3>Your assistant</h3><p>Claude, ChatGPT, Grok or Muse sees the chat, your voice and your notes. Your account, their terms.</p></div>
           <div><h3>Gemini</h3><p>Your video goes to your own Google account. We never get the file.</p></div>
           <div><h3>LinkedIn, X and Contra</h3><p>You post there yourself. We never connect to them.</p></div>
         </div>

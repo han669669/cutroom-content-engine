@@ -10,7 +10,7 @@ export function siteUrl(path = "/"): string {
 }
 
 export const WHAT_IT_IS =
-  "Cutroom is a free MCP server that turns one video into a LinkedIn post, an X post and a Contra post in your own voice. It works inside Claude, ChatGPT or Grok Build.";
+  "Cutroom is a free MCP server that turns one video into a LinkedIn post, an X post and a Contra post in your own voice. It connects to Claude, ChatGPT, Grok or Muse.";
 export const WHO_IT_IS_FOR =
   "It is for solo creators, founders and small studios who make videos and also have to write the posts.";
 
