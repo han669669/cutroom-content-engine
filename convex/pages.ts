@@ -7,12 +7,12 @@ export function escapeHtml(value: string): string {
     .replace(/'/g, "&#39;");
 }
 
-const FAVICON_LINK = `<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23141414'/%3E%3Crect x='7' y='9' width='18' height='14' rx='2.5' fill='none' stroke='%23fafafa' stroke-width='2'/%3E%3Ccircle cx='22' cy='10' r='2.8' fill='%23fafafa'/%3E%3C/svg%3E" />`;
+export const FAVICON_LINK = `<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23141414'/%3E%3Crect x='7' y='9' width='18' height='14' rx='2.5' fill='none' stroke='%23fafafa' stroke-width='2'/%3E%3Ccircle cx='22' cy='10' r='2.8' fill='%23fafafa'/%3E%3C/svg%3E" />`;
 
 const COPY_ICON_SVG = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>`;
 const TICK_ICON_SVG = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>`;
 
-const SHARED_STYLES = `
+export const SHARED_STYLES = `
 :root {
   --floor: #fafafa;
   --sunken: #f4f4f4;
@@ -534,6 +534,7 @@ a { color: inherit; }
   color: var(--ink);
 }
 .tools-list span { color: var(--ink-2); }
+.tools-list.steps li { grid-template-columns: 24px 1fr; }
 .connect-meta {
   font-size: 12px;
   color: var(--ink-3);
@@ -542,7 +543,7 @@ a { color: inherit; }
 .connect-meta a { color: var(--ink); text-underline-offset: 3px; }
 @media (max-width: 780px) {
   .connect-grid { grid-template-columns: 1fr; }
-  .tools-list li { grid-template-columns: 1fr; gap: 4px; }
+  .tools-list:not(.steps) li { grid-template-columns: 1fr; gap: 4px; }
 }
 
 footer {
@@ -797,7 +798,7 @@ export function renderConnectPage(mcpUrl: string): string {
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   ${FAVICON_LINK}
   <title>Connect Cutroom MCP</title>
-  <meta name="description" content="Connect Claude or Grok Build to Cutroom over MCP." />
+  <meta name="description" content="Connect Claude or ChatGPT to Cutroom." />
   <style>${SHARED_STYLES}</style>
 </head>
 <body>
@@ -812,61 +813,62 @@ export function renderConnectPage(mcpUrl: string): string {
 
     <main>
       <div class="connect-head">
-        <h1>Connect Claude or Grok Build.</h1>
+        <h1>Connect Claude or ChatGPT.</h1>
       </div>
 
       <div class="connect-grid">
         <div class="panel">
-          <h2>claude.ai, ChatGPT, or Grok Build</h2>
-          <div class="code-wrap">
-            <pre class="code-box" id="mcp-url">${safeMcpUrl}</pre>
-            <button class="copy-icon-btn" type="button" data-copy="mcp-url" aria-label="Copy MCP URL">${COPY_ICON_SVG}</button>
-          </div>
+          <h2>Claude</h2>
+          <ul class="tools-list steps">
+            <li><code>1</code><span>Select Add to Claude, then confirm the name and address.</span></li>
+            <li><code>2</code><span>Select Connect and create your private workspace.</span></li>
+            <li><code>3</code><span>Start a chat and say &ldquo;Set up Cutroom&rdquo;.</span></li>
+          </ul>
           <div class="cta-row">
             <a class="btn btn-primary btn-sm" href="${safeAddToClaudeUrl}" target="_blank" rel="noreferrer">Add to Claude</a>
           </div>
         </div>
 
         <div class="panel">
-          <h2>Claude Code</h2>
-          <div class="code-wrap">
-            <pre class="code-box" id="cli-cmd">${safeCliCmd}</pre>
-            <button class="copy-icon-btn" type="button" data-copy="cli-cmd" aria-label="Copy command">${COPY_ICON_SVG}</button>
+          <h2>ChatGPT on the web</h2>
+          <ul class="tools-list steps">
+            <li><code>1</code><span>Select Add to ChatGPT. It copies the address and opens Plugins.</span></li>
+            <li><code>2</code><span>Select plus, then Add custom MCP server. Paste the address and select OAuth.</span></li>
+            <li><code>3</code><span>Select Create as a plugin, install it, and connect your workspace.</span></li>
+            <li><code>4</code><span>Start a chat, type @, select Cutroom and say &ldquo;Set up Cutroom&rdquo;.</span></li>
+          </ul>
+          <div class="cta-row">
+            <a class="btn btn-primary btn-sm" id="add-chatgpt" href="https://chatgpt.com/plugins" target="_blank" rel="noreferrer">Add to ChatGPT</a>
           </div>
+          <p class="connect-meta" id="chatgpt-note" role="status">Your ChatGPT plan or workspace must allow custom MCP servers.</p>
         </div>
       </div>
 
       <div class="panel" style="margin-bottom:20px;">
-        <h2>Flow</h2>
-        <ul class="tools-list">
-          <li><code>1</code><span>Say &ldquo;Set up Cutroom&rdquo; in Claude.</span></li>
-          <li><code>2</code><span>Share 3 to 5 writing samples to save distilled voice rules.</span></li>
-          <li><code>3</code><span>Ask for the Gemini video prompt, run it with your video in your own browser, then paste the result back.</span></li>
-          <li><code>4</code><span>Review LinkedIn, X, and Contra drafts and post manually.</span></li>
-        </ul>
+        <h2>Server address</h2>
+        <div class="code-wrap">
+          <pre class="code-box" id="mcp-url">${safeMcpUrl}</pre>
+          <button class="copy-icon-btn" type="button" data-copy="mcp-url" aria-label="Copy MCP URL">${COPY_ICON_SVG}</button>
+        </div>
+        <h2>Claude Code</h2>
+        <div class="code-wrap">
+          <pre class="code-box" id="cli-cmd">${safeCliCmd}</pre>
+          <button class="copy-icon-btn" type="button" data-copy="cli-cmd" aria-label="Copy command">${COPY_ICON_SVG}</button>
+        </div>
       </div>
 
       <div class="panel">
-        <h2>Tools (13)</h2>
-        <ul class="tools-list">
-          <li><code>get_onboarding_status</code><span>Setup checklist and next step.</span></li>
-          <li><code>get_video_analysis_prompt</code><span>Prompt for free-tier Gemini web app to extract speech, text, and story tension.</span></li>
-          <li><code>ingest_video_source</code><span>Saves video analysis, transcript, or notes and strips fillers.</span></li>
-          <li><code>get_brand_voice</code><span>Reads voice rules and banned phrases.</span></li>
-          <li><code>save_brand_voice</code><span>Saves distilled brand voice profile.</span></li>
-          <li><code>list_skills</code><span>Lists taste, edit, and morning playbooks.</span></li>
-          <li><code>update_skill_playbook</code><span>Updates playbook checklists and learnings.</span></li>
-          <li><code>list_media</code><span>Lists ingested video sources.</span></li>
-          <li><code>list_drafts</code><span>Lists LinkedIn, X, and Contra drafts.</span></li>
-          <li><code>save_content_drafts</code><span>Saves drafts with em-dash, timestamp, codec, and length checks.</span></li>
-          <li><code>update_draft_status</code><span>Approves, requests edits, or logs manual publish URL.</span></li>
-          <li><code>extract_url_with_anchor</code><span>Reads a public page via Anchor Browser.</span></li>
-          <li><code>record_morning_tick</code><span>Writes a morning check entry.</span></li>
+        <h2>What happens next</h2>
+        <ul class="tools-list steps">
+          <li><code>1</code><span>Your assistant asks about your brand and 3 to 5 things you wrote. It saves your writing rules.</span></li>
+          <li><code>2</code><span>You add a video. ChatGPT can watch an attached video on supported plans. Claude cannot, so Cutroom gives you a prompt for your own Gemini tab.</span></li>
+          <li><code>3</code><span>Your LinkedIn, X and Contra drafts appear on one Cutroom page. The page updates itself, so you do not search the chat.</span></li>
+          <li><code>4</code><span>You copy each post and publish it yourself.</span></li>
         </ul>
       </div>
 
       <p class="connect-meta">
-        Zero API keys stored. Raw spec: <a href="/mcp">/mcp</a> · <a href="/llms.txt">/llms.txt</a>
+        Same drafts in another browser: <a href="/connect/key">workspace key</a>. Raw spec: <a href="/mcp">/mcp</a> · <a href="/llms.txt">/llms.txt</a>
       </p>
     </main>
 
@@ -885,6 +887,12 @@ export function renderConnectPage(mcpUrl: string): string {
     (function () {
       var copySvg = ${JSON.stringify(COPY_ICON_SVG)};
       var tickSvg = ${JSON.stringify(TICK_ICON_SVG)};
+      document.getElementById("add-chatgpt").addEventListener("click", function () {
+        if (!navigator.clipboard) return;
+        navigator.clipboard.writeText(document.getElementById("mcp-url").textContent || "").then(function () {
+          document.getElementById("chatgpt-note").textContent = "Address copied. Paste it as the Server URL in ChatGPT.";
+        });
+      });
       Array.prototype.slice.call(document.querySelectorAll("[data-copy]")).forEach(function (btn) {
         var timer = null;
         btn.addEventListener("click", function () {

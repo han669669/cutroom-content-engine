@@ -9,7 +9,7 @@ Cutroom turns one video into LinkedIn, X, and Contra drafts in your own voice, p
 | Surface | URL | Notes |
 |---|---|---|
 | Landing page | `https://colorless-dodo-671.convex.site/` | Pexels hero, autoplaying 15s `Make That Two` spot, interactive channel preview |
-| Connect page | `https://colorless-dodo-671.convex.site/connect` | One-click `Add to Claude`, inline copy icons, 4-step flow, 13 tools |
+| Connect page | `https://colorless-dodo-671.convex.site/connect` | `Add to Claude` link, `Add to ChatGPT` steps, and the consent page that opens a private workspace |
 | MCP endpoint | `https://colorless-dodo-671.convex.site/mcp` | `@convex-dev/mcp` Streamable HTTP (2026-07-28 + OAuth 2.1) |
 | Voice JSON | `https://colorless-dodo-671.convex.site/api/voice` | Fixed public sample, independent of private data |
 | Index | `https://colorless-dodo-671.convex.site/llms.txt` | Machine-readable overview |
@@ -21,7 +21,7 @@ Cutroom turns one video into LinkedIn, X, and Contra drafts in your own voice, p
 
 | Part | Path | Deployed? | Details |
 |---|---|---|---|
-| Convex backend + MCP | `convex/` | Yes | `13` tools, single-workspace guardrails (`30`/min write limit, payload caps), `get_video_analysis_prompt` free-tier Gemini web handoff, Anchor Browser REST helper |
+| Convex backend + MCP | `convex/` | Yes | `14` tools (`2` for the owner only), one private workspace for each person, `30`/min write limit for each workspace, live drafts page `ui://cutroom/drafts.html`, free-tier Gemini handoff, Anchor Browser REST helper |
 | Node MCP server | `server/` | No (local only) | `16` tools, `8` resources, `5` prompts, `ui://cutroom/studio.html` Artifacts app, stdio + Streamable HTTP |
 | React Studio UI | `web/` | No (local only) | Human review UI served by `server/` on `127.0.0.1:4317` |
 
@@ -36,7 +36,6 @@ No AWS CLI or Render account is needed.
 | Convex CLI (`npx convex`) | Local auth or `CONVEX_DEPLOY_KEY` | Deploy `convex/`, inspect logs/data (`cutroom-content-engine`) |
 | `CONVEX_DEPLOY_KEY` | GitHub Actions secret | Used by `.github/workflows/ci.yml` (`deploy-convex`) |
 | `ANCHORBROWSER_API_KEY` | Convex production env | Used by `convex/anchor.ts` (Free plan, empty `{}` body) |
-| `SITE_URL` | Convex production env | Set to `https://colorless-dodo-671.convex.site` so OAuth `consentUrl` does not default to `127.0.0.1:4317` |
 
 ## Run and Verify Locally
 
@@ -53,7 +52,7 @@ npm run test:mcp-e2e
 
 Use Node 24. Run `npm start` and open `http://127.0.0.1:4317`. No access key is needed. The server binds to 127.0.0.1, so other machines cannot reach it, and it refuses requests from other websites. Other programs and user accounts on the same computer can reach it, so do not run it on a shared machine. It ignores legacy `HOST`, `CUTROOM_AUTH_MODE` and `CUTROOM_API_KEY` values. Use SSH forwarding for remote work. Stdio uses local process access.
 
-Local data stays in the local file store even if `CONVEX_URL` is present. Keep production keys out of development. Enable a hosted MCP connection explicitly in your client only when needed. All hosted tools require the verified owner identity, defaulting to the original CLI owner ID `owner-han`. Set `CUTROOM_OWNER_ID` on Convex to change it. Browser consent requires a configured identity provider. The public site is a demonstration and grants no workspace permissions.
+Local data stays in the local file store even if `CONVEX_URL` is present. Keep production keys out of development. Enable a hosted MCP connection explicitly in your client only when needed. See Hosted workspaces for access to the live server.
 
 Optional local checks
 
@@ -63,14 +62,27 @@ npx @modelcontextprotocol/inspector@2.20.0 --cli node dist/server/stdio.js --met
 npx @modelcontextprotocol/inspector@2.20.0 --cli node dist/server/stdio.js --method tools/call --tool-name build_manual_post_kit --tool-arg draftId=draft-seed-x-1
 ```
 
-## Video Flow (Zero BYOK)
+## Hosted workspaces
 
-Claude chat does not accept `.mp4`/`.mov` uploads natively. Instead of storing third-party video API keys in Cutroom:
+1. A person adds `/mcp` to Claude or ChatGPT. The client opens `/connect?request=...`.
+2. The person approves. Cutroom creates a private workspace. No account, password or email is necessary.
+3. The browser keeps a workspace key in a secure cookie. The database keeps only its hash. Claude and ChatGPT in the same browser open the same workspace.
+4. `/connect/key` shows the key for use in another browser. A lost key cannot be recovered.
 
-1. Connect Claude via `/connect` (`Add to Claude` button).
-2. Say `"Set up Cutroom"`; Claude calls `get_onboarding_status`.
-3. Ask for `get_video_analysis_prompt`, run it with your video in your own free-tier Gemini web app (`gemini.google.com`) or AI Studio, and paste the reply back into Claude.
-4. Claude calls `ingest_video_source` and `save_content_drafts` to produce LinkedIn, X, and Contra drafts for manual posting.
+Guests share the database with the owner, so their saved text has limits: 2 MB each day for one workspace, 25 MB each day for all guests, and 250 MB in total. The owner has no such limit. When the total is reached, guests can still read but not save (`convex/notifications.ts`).
+
+The server gets the workspace from the verified connection, never from a tool argument. The owner identity is `CUTROOM_OWNER_ID`, or `owner-han` by default, and keeps the original records. To open those records from a browser sign-in, a deployment administrator runs `npx convex run workspace:createOwnerWorkspaceKey --prod` and enters the key on the consent page.
+
+## Guided flow
+
+1. Say "Set up Cutroom". The assistant asks about the brand and 3 to 5 writing samples, then saves the voice rules.
+2. Add a video. ChatGPT can read an attached video on supported plans. Claude does not accept video files, so Cutroom gives a prompt for your own Gemini tab. A transcript or captions also work.
+3. The assistant saves LinkedIn, X and Contra drafts.
+4. `open_drafts` shows one Cutroom page with the steps and all current drafts. The page checks for changes every 5 seconds while you work, and every 20 seconds when nothing changes. You can copy, edit, or ask for another version there.
+
+An outside MCP server cannot write to Claude Docs. On request, Claude can copy the drafts to a document with its own document tool. ChatGPT has no documented link that fills in a custom server, so `Add to ChatGPT` copies the address and opens the Plugins page.
+
+`tests/hosted-flow.test.ts` runs sign-in, the guided flow and the privacy checks with the official MCP client.
 
 ## CI and deployment
 

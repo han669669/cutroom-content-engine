@@ -4,7 +4,7 @@ import { chmod, mkdir, mkdtemp, readFile, rm, stat, writeFile } from "node:fs/pr
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { LocalFileStore } from "../server/src/data/local-store";
-import { ownerId, requireOwner } from "../convex/owner";
+import { DEFAULT_BUSINESS_ID, ownerId, requireOwner, workspaceFor } from "../convex/owner";
 import { extractExternalLink } from "../server/src/adapters/anchorbrowser";
 
 afterEach(() => {
@@ -19,14 +19,20 @@ it("rejects absent, unrelated and superseded owner identities", () => {
   }
   expect(ownerId()).toBe("configured-owner");
   expect(() => requireOwner(ownerId())).not.toThrow();
+  expect(workspaceFor(ownerId())).toBe(DEFAULT_BUSINESS_ID);
+  const guest = `ws_${"a".repeat(32)}`;
+  expect(workspaceFor(guest)).toBe(guest);
+  for (const id of [undefined, "", "other", DEFAULT_BUSINESS_ID, "ws_short"]) {
+    expect(() => workspaceFor(id)).toThrow("Workspace access required");
+  }
 });
 
 it("checks the component identity before every tool operation", () => {
   const source = readFileSync("convex/mcp.ts", "utf8");
   const tools = source.split(/\w+: tool\(\{/).slice(1);
-  expect(tools).toHaveLength(13);
+  expect(tools).toHaveLength(14);
   for (const tool of tools) {
-    expect(tool).toMatch(/handler: async \(\w+, \w+, user\) => \{\s*requireOwner\(user.userId\);/);
+    expect(tool).toMatch(/handler: async \(\w+, \w+, user\) => \{\s*(const businessId = workspaceFor|workspaceFor|requireOwner)\(user.userId\);/);
   }
 });
 

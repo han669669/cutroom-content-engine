@@ -24,6 +24,19 @@ const skillIdValidator = v.union(
 );
 
 export default defineSchema({
+  workspaces: defineTable({
+    workspaceId: v.string(),
+    keyHash: v.string(),
+  }).index("by_keyHash", ["keyHash"]),
+
+  // Text saved by guests, in bytes. One row for each workspace and one row for all guests together.
+  guestUsage: defineTable({
+    scope: v.string(),
+    day: v.string(),
+    dayBytes: v.number(),
+    totalBytes: v.number(),
+  }).index("by_scope", ["scope"]),
+
   voiceProfiles: defineTable({
     businessId: v.string(),
     slug: v.string(),

@@ -10,7 +10,7 @@
 - **Components:** @convex-dev/mcp
 - **Partner stack:** convex, anchorbrowser
 - **Convex features:** schema, tables, indexes, full-text search, queries, mutations, internal mutations, actions, HTTP actions, crons, file storage, registered component
-- **Auth:** Owner-scoped MCP credentials, loopback-only local Studio
+- **Auth:** OAuth 2.1 consent with private workspaces and hashed workspace keys, loopback-only local Studio
 - **AI models:** none
 - **Started:** 2026-12-25T08:24:18Z
 - **Last updated:** 2026-12-27T02:45:00Z
@@ -43,3 +43,6 @@ Updated the desktop key helper to follow the configured owner. Studio drops priv
 
 ### 2026-12-27 - working tree
 Removed the access key from the local Studio. It opens directly on 127.0.0.1 and still refuses other websites, foreign host names and other machines. Tests cover each refusal. Checked the live landing and connect pages and the local Studio on a throttled connection; the highest load layout shift was 0.0016. See `server/src/http.ts`, `web/src/App.tsx` and `tests/mcp-e2e.ts`.
+
+### 2026-12-27 - private workspaces and live drafts page
+Opened hosted Cutroom to any person through OAuth consent, with one private workspace each. Added guided setup for brand voice, video and drafts, and one MCP Apps page for Claude and ChatGPT that updates in place. Kept Anchor Browser calls for the owner. Evidence: `convex/workspace.ts`, `convex/consent.ts`, `convex/mcpHttp.ts`, `convex/draftsApp.ts` and `tests/hosted-flow.test.ts`. The real Claude and ChatGPT apps are not yet verified.

@@ -4,13 +4,15 @@ Tagline: **Cutroom, your written content that made the cut.**
 
 ## Architecture Split (Do Not Confuse)
 - **Production (live):** `convex/` deployed to `cutroom-content-engine` (`https://colorless-dodo-671.convex.site`).
-  - `convex/mcp.ts`: single-workspace, zero-BYOK MCP server (`13` tools, OAuth 2.1, `30`/min write rate limit, payload caps, `get_video_analysis_prompt` free-tier Gemini web handoff).
-  - `convex/pages.ts` + `convex/http.ts`: public `/` landing page (Pexels hero + autoplaying `Make That Two` spot) and human-facing `/connect` setup page (`Add to Claude` deep link + inline copy icons). `/demo` was intentionally deleted (`404`).
+  - `convex/mcp.ts`: zero-BYOK MCP server with one private workspace for each person (`14` tools, OAuth 2.1, `30`/min write rate limit for each workspace, payload caps, `get_video_analysis_prompt` free-tier Gemini web handoff).
+  - `convex/pages.ts` + `convex/http.ts`: public `/` landing page (Pexels hero + autoplaying `Make That Two` spot) and human-facing `/connect` setup page (`Add to Claude` deep link, `Add to ChatGPT` steps).
+  - `convex/consent.ts` + `convex/workspace.ts`: sign-in consent and workspace keys. `convex/mcpHttp.ts` + `convex/draftsApp.ts`: the live drafts page for Claude and ChatGPT (MCP Apps). `/demo` was intentionally deleted (`404`).
   - `convex/anchor.ts`: Anchor Browser REST calls only (no `playwright-core` SDK import).
 - **Local-only (not deployed):** `server/` (`server/src/mcp/create-server.ts`, `16` tools, `8` resources, `5` prompts, `ui://cutroom/studio.html`) and `web/` (React Studio + `StudioSkeleton`). Keep documented; do not claim these run in production.
 
 ## Non-Negotiable Product Rules
-- **No AWS, no Render, no BYOK, no multi-tenant auth, no external LLM APIs:** keep Cutroom 100% Convex + Anchor Browser Free plan. Users run heavy video watching in their own signed-in free-tier Gemini browser tab using `get_video_analysis_prompt`, then paste the structured output back into Claude.
+- **No AWS, no Render, no BYOK, no third-party sign-in service, no external LLM APIs:** keep Cutroom 100% Convex + Anchor Browser Free plan. Users run heavy video watching in their own signed-in free-tier Gemini browser tab using `get_video_analysis_prompt`, then paste the structured output back. An assistant that can watch an attached video does it directly.
+- **Private workspaces:** every hosted tool must get its records from `workspaceFor(user.userId)` or call `requireOwner`. Never take a workspace from a tool argument. Tools that spend Han's Anchor credits are for the owner only.
 - **Manual posting only:** LinkedIn Company, X Company, and Contra Community use copy-ready manual kits. Deferred items live in `docs/backlog.md`.
 - **Copy and voice rules:** use `video` (not `film`), zero em dashes (`—`), zero hashtags on LinkedIn or X, never commit raw private notes or tax IDs verbatim. Draft around the single strongest idea/tension from the video and transcript; do not dump timestamps (`00:07`), shot lists, frame rates, or export specs (`1920x1080`, `24fps`) into social posts.
 - **UI rules:** Fluid Functionalism + Mobbin monochrome surface ladder (`#fafafa`/`#f4f4f4`/`#ffffff` light; `#141414`/`#1b1b1b`/`#1f1f1f` dark), WCAG AA contrast (`#595959`+ muted light / `#a3a3a3`+ dark), click-only tab pill (never follows mouse hover), system geometric sans stack (avoid remote font-swap CLS), reserved `min-height` / `aspect-ratio` dimensions, and `tabular-nums`.
