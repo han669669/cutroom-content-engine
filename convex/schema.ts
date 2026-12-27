@@ -180,6 +180,11 @@ export default defineSchema({
       filterFields: ["businessId", "channel", "status"],
     }),
 
+  draftDocuments: defineTable({
+    businessId: v.string(),
+    url: v.string(),
+  }).index("by_business", ["businessId"]),
+
   publishLogs: defineTable({
     externalId: v.string(),
     businessId: v.string(),

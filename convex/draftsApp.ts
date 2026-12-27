@@ -67,7 +67,7 @@ ul { padding-left: 18px; color: var(--ink-2); }
   var STEPS = [["voice", "1. Voice"], ["video", "2. Video"], ["drafts", "3. Drafts"]];
   var STATUS = { draft: "Draft", in_review: "To review", approved: "Approved", scheduled: "Scheduled", published: "Posted", rejected: "Rejected", needs_changes: "Changes asked" };
   var state = null, snapshot = "", context = {}, step = "voice", followed = "", channel = CHANNELS[0][0], sourceId = null;
-  var texts = {}, editing = null, busy = false, connected = false, pages = 1;
+  var texts = {}, editing = null, busy = false, connected = false, pages = 1, isChatGpt = false;
 
   // Host bridge
   var nextId = 1, waiting = {};
@@ -228,7 +228,7 @@ ul { padding-left: 18px; color: var(--ink-2); }
   function videoView() {
     var card = el("section", { className: "card" }, [
       el("h2", { textContent: "Add your video" }),
-      el("p", { textContent: "If your assistant can watch videos, attach the file in the chat. If it cannot, copy the prompt, run it with your video in Gemini, and paste the reply here. A transcript or captions also work." }),
+      el("p", { textContent: "Copy the prompt, run it with your video in your own Gemini tab, and paste the reply here. A transcript or captions also work." }),
       el("div", { className: "row" }, [
         button("Copy the Gemini prompt", function () { return copy(state.videoPrompt); }),
         button("Open Gemini", function () { return request("ui/open-link", { url: "https://gemini.google.com" }); })
@@ -270,7 +270,7 @@ ul { padding-left: 18px; color: var(--ink-2); }
         if (!body) throw new Error("The draft is empty.");
         var item = { externalId: d.externalId, channel: d.channel, title: d.title, topHook: body.split("\n")[0].slice(0, 500), body: body };
         if (d.mediaItemId) item.mediaItemId = d.mediaItemId;
-        return callTool("save_content_drafts", { drafts: [item] }).then(function () { editing = null; d.body = body; note("Saved."); render(); refresh(); });
+        return callTool("save_content_drafts", { drafts: [item] }).then(function () { editing = null; d.body = body; note(state.documentUrl && !isChatGpt ? "Saved here. Select Update my Claude Doc to change it there too." : "Saved."); render(); refresh(); });
       }, true), button("Cancel", function () { editing = null; render(); })]));
       return card;
     }
@@ -287,6 +287,18 @@ ul { padding-left: 18px; color: var(--ink-2); }
     card.append(el("div", { className: "row" }, actions));
     return card;
   }
+  // The click is the user's own request, so the assistant may use its document tool.
+  function documentRow() {
+    if (isChatGpt || !state.drafts.length) return [];
+    var url = state.documentUrl;
+    var create = "Create one Claude Doc with all my current Cutroom drafts. Read them with list_drafts first. Save its link with save_drafts_document. Update that same doc after every change to my drafts.";
+    var row = url ? [
+      button("Update my Claude Doc", function () { return say("Update my drafts document " + url + " with my current Cutroom drafts. Read them with list_drafts first. Do not create a new document."); }),
+      button("Open my Claude Doc", function () { return request("ui/open-link", { url: url }); }),
+      button("Start a new Claude Doc", function () { return say(create); })
+    ] : [button("Keep my drafts in a Claude Doc", function () { return say(create); })];
+    return [el("div", { className: "row" }, row)];
+  }
   function draftsView() {
     var out = [], sources = state.sources.map(function (s) { return [s.id, s.title]; });
     var known = {}; sources.forEach(function (s) { known[s[0]] = true; });
@@ -300,6 +312,7 @@ ul { padding-left: 18px; color: var(--ink-2); }
       select.addEventListener("change", function () { sourceId = select.value; render(); });
       out.push(select);
     }
+    out = out.concat(documentRow());
     var bar = el("div", { className: "tabs" }); bar.setAttribute("role", "tablist"); bar.setAttribute("aria-label", "Channel");
     tabs(bar, CHANNELS, channel, function (id) { channel = id; render(); });
     out.push(bar);
@@ -339,6 +352,7 @@ ul { padding-left: 18px; color: var(--ink-2); }
     appCapabilities: { availableDisplayModes: ["inline", "fullscreen"] }
   }).then(function (result) {
     applyContext(result.hostContext);
+    isChatGpt = /chatgpt|openai/i.test((result.hostInfo || {}).name || "");
     connected = true;
     post({ method: "ui/notifications/initialized", params: {} });
     lastPoll = Date.now() - 3000; // The host normally sends the first result. Ask for it only if it does not come.

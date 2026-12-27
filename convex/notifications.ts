@@ -1,5 +1,5 @@
 import { internalQuery, internalMutation, type MutationCtx } from "./_generated/server";
-import { v } from "convex/values";
+import { ConvexError, v } from "convex/values";
 import { DEFAULT_BUSINESS_ID } from "./owner";
 
 export const enqueue = internalMutation({
@@ -101,7 +101,7 @@ const GUEST_WORKSPACE_DAY_BYTES = 2 * MB;
 const GUEST_DAY_BYTES = 25 * MB;
 const GUEST_TOTAL_BYTES = 250 * MB;
 
-async function reserveGuestStorage(ctx: MutationCtx, workspaceId: string, bytes: number, nowMs: number): Promise<boolean> {
+async function reserveGuestStorage(ctx: MutationCtx, workspaceId: string, bytes: number, nowMs: number): Promise<void> {
   const day = new Date(nowMs).toISOString().slice(0, 10);
   const changes = [];
   for (const [scope, maxDay, maxTotal] of [
@@ -114,14 +114,16 @@ async function reserveGuestStorage(ctx: MutationCtx, workspaceId: string, bytes:
       .unique();
     const dayBytes = (row?.day === day ? row.dayBytes : 0) + bytes;
     const totalBytes = (row?.totalBytes ?? 0) + bytes;
-    if (dayBytes > maxDay || totalBytes > maxTotal) return false;
+    if (totalBytes > maxTotal) {
+      throw new ConvexError("Cutroom storage for guests is full. You can still read and copy your saved drafts.");
+    }
+    if (dayBytes > maxDay) throw new ConvexError("The daily storage limit is reached. Try again after 00:00 UTC.");
     changes.push({ id: row?._id, value: { scope, day, dayBytes, totalBytes } });
   }
   for (const { id, value } of changes) {
     if (id) await ctx.db.patch(id, value);
     else await ctx.db.insert("guestUsage", value);
   }
-  return true;
 }
 
 export const enforceWriteRateLimit = internalMutation({
@@ -150,11 +152,8 @@ export const enforceWriteRateLimit = internalMutation({
       };
     }
     // Count the text twice, because the search indexes also store it, and add the log row below.
-    if (
-      args.businessId !== DEFAULT_BUSINESS_ID &&
-      !(await reserveGuestStorage(ctx, args.businessId, args.bytes * 2 + 1_000, nowMs))
-    ) {
-      return { allowed: false, retryAfterSec: 86_400, count: recentWrites.length };
+    if (args.businessId !== DEFAULT_BUSINESS_ID) {
+      await reserveGuestStorage(ctx, args.businessId, args.bytes * 2 + 1_000, nowMs);
     }
 
     await ctx.db.insert("agentRuns", {
