@@ -1,0 +1,34 @@
+import { describe, expect, it } from "vitest";
+import { COPY_GUIDE, checkCopy } from "../server/src/domain/copy-craft.js";
+
+describe("copy checks", () => {
+  it.each([
+    ["question", "Is your ad boring?\n\nMine was."],
+    ["stock phrase", "Unpopular opinion: ads need jam."],
+    ["stock phrase", "Here’s why the jam sold."],
+    ["it's not X", "We made an ad. It's not a demo, it's a story."],
+    ["it's not X", "We made an ad. The product isn’t the hero. It’s the customer."],
+    ["asks for reactions", "He ordered the jam.\n\nAgree?"],
+    ["asks for reactions", 'He ordered the jam.\n\nComment "JAM" to get the script.'],
+  ])("warns about: %s", (expected, body) => {
+    expect(checkCopy(body).join(" ")).toContain(expected);
+  });
+
+  it("finds numbers that the source does not support", () => {
+    const source = "SPOKEN_TRANSCRIPT: For forty-one years, the same breakfast. Price $1,800. Fifteen seconds.";
+    expect(checkCopy("The same breakfast for 41 years.\n\n15 seconds, $1800.", source)).toEqual([]);
+    expect(checkCopy("Sales rose 37% after 41 years.", source)).toEqual([expect.stringContaining("Check 37:")]);
+    expect(checkCopy("Sales rose 37%.")).toEqual([]);
+    expect(checkCopy("Read it: https://example.com/2026/99", source)).toEqual([]);
+  });
+
+  it("stays quiet on plain copy", () => {
+    const body = 'For 41 years, he ordered the same breakfast. Then he saw a photo of the jam.\n\nIt was not on the menu when he started. His friend looked over and said, "Make that two."';
+    expect(checkCopy(body)).toEqual([]);
+  });
+
+  it("keeps the guide inside the rules that it teaches", () => {
+    expect(COPY_GUIDE).not.toContain("\u2014");
+    expect(COPY_GUIDE.length).toBeLessThan(6_000);
+  });
+});

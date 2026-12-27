@@ -14,6 +14,7 @@ import { buildManualDeliveryKit } from "../adapters/channels.js";
 import { getIntegrationStatuses } from "../adapters/status.js";
 import type { CutroomStore } from "../data/store.js";
 import { CHANNEL_PLAYBOOKS, extractUrls, validateChannelDraft } from "../domain/channels.js";
+import { COPY_GUIDE } from "../domain/copy-craft.js";
 import { evaluateAndFixClipQa } from "../domain/edit-qa.js";
 import { DEFAULT_BUSINESS_ID, PRODUCT_TAGLINE } from "../domain/seed-data.js";
 import { assertSafeExternalUrl, computeClaudeUiDomain } from "../domain/security.js";
@@ -642,9 +643,10 @@ export function createCutroomMcpServer(store: CutroomStore): McpServer {
           tasteChecklist: tasteSkill.checklist,
           recentLearnings: tasteSkill.learnings.slice(-5),
           channels: selectedChannels.map((channel) => CHANNEL_PLAYBOOKS[channel]),
+          copyGuide: COPY_GUIDE,
           mediaDossier: mediaItem ?? null,
           instruction:
-            "Write drafts in Han's voice using your own Claude session (no external LLM APIs). Then call save_content_drafts so Han can review and grab manual posting kits inside the Cutroom Studio Artifact.",
+            "Follow copyGuide. Write drafts in Han's voice using your own Claude session (no external LLM APIs). Then call save_content_drafts so Han can review and grab manual posting kits inside the Cutroom Studio Artifact.",
         };
         return {
           content: [{ type: "text" as const, text: jsonText(brief) }],
@@ -1132,7 +1134,7 @@ export function createCutroomMcpServer(store: CutroomStore): McpServer {
             role: "user" as const,
             content: {
               type: "text" as const,
-              text: `Draft 3 platform-native posts for ${voice.domain} from the video's transcript and story. Zero em dashes. Zero corporate words. Zero hashtags on LinkedIn or X.\n\nStep 1 (before writing anything): Read the transcript and what happens in the video, then pick the SINGLE strongest idea, tension, or creative decision someone would actually repeat to a friend. Throw away the rest.\n\nStep 2 (hard rules against amateur recap copy):\n- Never summarize the video chronologically ("first X happens, then Y happens").\n- Never dump timestamps (00:07, 00:12), shot lists, camera moves, aspect ratios, frame rates (24fps), or export resolutions (1920x1080) into social posts. Readers care about the idea, not the export dialog.\n- Show, do not over-explain: pick one vivid human detail and leave room for the reader to picture the rest (anti-description and subtext).\n- Tone traits: ${voice.toneTraits.join("; ")}.\n- Write in plain spoken English (1 to 3 sentence paragraphs, read aloud). Do not put every sentence on its own line. Never copy private notes verbatim or invent facts.\n\nStep 3 (distinct jobs per platform):\n- linkedin_company (120 to 200 words): open with a claim, tension, or observation under 140 chars before the mobile fold -> share the creative risk/decision -> one honest takeaway -> close with a natural question readers can actually answer (never "Agree?" or "Thoughts?"). Put links in the first comment, not the body.\n- x_company (<=280 chars): one standalone, quotable observation that works even without watching the video. No timestamps, no specs, no hashtags, no URL in the main post.\n- contra_community (brief -> rejected obvious choice -> craft/manual review -> clear solo offer): written for founders and creative leads hiring independents. Include relevant tags and addWorkToProfile=true.\n\nThesis: ${voice.coreThesis}\nAvoid: ${voice.bannedCliches.join(", ")}\nProhibited verticals: ${voice.prohibitedVerticals.join(", ")}\n\nSave all three via save_content_drafts.\n\nSource:\n${sourceSummary}`,
+              text: `Draft 3 platform-native posts for ${voice.domain} from the video's transcript and story.\n\n${COPY_GUIDE}\n\nHARD RULES\n- Never summarize the video chronologically.\n- Never dump timestamps (00:07), shot lists, camera moves, aspect ratios, frame rates (24fps), or export resolutions (1920x1080) into social posts.\n- Zero em dashes. Zero hashtags on LinkedIn or X. Never copy private notes verbatim.\n\nBRAND VOICE\nTone traits: ${voice.toneTraits.join("; ")}.\nWriting rules: ${voice.writingRules.join(" ")}\nThesis: ${voice.coreThesis}\nAvoid: ${voice.bannedCliches.join(", ")}\nProhibited verticals: ${voice.prohibitedVerticals.join(", ")}\n\nSave all three via save_content_drafts.\n\nSource:\n${sourceSummary}`,
             },
           },
         ],

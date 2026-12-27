@@ -1,3 +1,4 @@
+import { checkCopy, openingLine } from "./copy-craft.js";
 import type { ChannelId, ChannelValidationResult } from "./types.js";
 
 export interface ChannelPlaybook {
@@ -24,9 +25,9 @@ export const CHANNEL_PLAYBOOKS: Record<ChannelId, ChannelPlaybook> = {
       "Click Post on LinkedIn, then click 'Mark posted manually' in Cutroom with the post URL.",
     ],
     formattingRules: [
-      "Strong single-line opener visible before '...see more' (<140 chars).",
+      "First line under 140 chars that says something complete and specific before '...see more'.",
       "Short paragraphs with generous white space.",
-      "End with one simple conversation question or link to commercial.a11studio.pro.",
+      "End on the most useful line. Ask a question only if you want the answer.",
     ],
   },
   x_company: {
@@ -63,7 +64,7 @@ export const CHANNEL_PLAYBOOKS: Record<ChannelId, ChannelPlaybook> = {
     formattingRules: [
       "Include relevant skill/tool tags for discoverability.",
       "Toggle 'Add work to profile' when showcasing a finished video or case study.",
-      "Speak directly to founders and creative teams hiring independents.",
+      "Show founders and creative teams the goal, the decision and what was delivered.",
     ],
   },
 };
@@ -85,7 +86,7 @@ export function validateChannelDraft(input: {
   const detectedUrls = [...new Set([...input.urls, ...extractUrls(input.body)])];
   const hasUrl = detectedUrls.length > 0;
   const charCount = input.body.length;
-  const warnings: string[] = [];
+  const warnings = checkCopy(input.body);
   const violations: string[] = [];
 
   if (charCount === 0) {
@@ -109,7 +110,7 @@ export function validateChannelDraft(input: {
       break;
     }
     case "linkedin_company": {
-      const firstLine = input.body.split("\n")[0]?.trim() ?? "";
+      const firstLine = openingLine(input.body);
       if (firstLine.length > 140) {
         warnings.push("First line exceeds 140 chars and may truncate before '...see more'.");
       }

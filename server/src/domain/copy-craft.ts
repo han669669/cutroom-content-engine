@@ -1,0 +1,97 @@
+// How a draft is written. The person's own assistant reads this just before it writes.
+// Sources and the reason for each rule: docs/copywriting.md.
+export const COPY_GUIDE = [
+  "HOW TO WRITE THE DRAFTS",
+  "The saved brand voice leads. Where its rules or example posts differ from the style advice here, follow the brand. The rules on truth always apply.",
+  "",
+  "1. DECIDE BEFORE YOU WRITE",
+  "- Reader: name the one person who should stop for this post, and what they know already. Most people in a feed do not know the brand or the problem, so start with the scene, the event or the problem, and bring in the product later.",
+  "- Idea: choose the one idea that this video proves. Use a detail that only this video has. If a rival could post the same line, choose again.",
+  "- Facts: list what the video, the notes and the brand voice state. Use only those. Never add a result, number, quote, customer reaction or motive. If the video shows no result, do not claim one.",
+  "",
+  "2. WRITE THE OPENING FIRST",
+  "Write at least 8 openings before the body, from different angles:",
+  "- the news: what happened, was made or changed",
+  "- a scene: one person doing one thing, in the middle of the action",
+  "- an exact fact or number from the video",
+  "- a strong line that somebody says in the video, in quotation marks",
+  "- the useful thing that the reader gets",
+  "- a decision, and what it cost or risked",
+  "Keep the one that passes all of these tests:",
+  "- It says something complete to a person who reads nothing else.",
+  "- The right reader can tell that it is for them.",
+  "- It is specific and uses common words.",
+  "- It leaves one honest question open, and the next lines answer it.",
+  "- It is true, and the post delivers what it promises.",
+  "Weak openings: a question, a teaser ('Here's why'), a scolding line ('Stop doing X', 'You're doing X wrong'), 'Unpopular opinion', and a claim about 'most people' that the video does not prove.",
+  "Use a different opening for each channel. topHook is the first line of the body, word for word.",
+  "",
+  "3. WRITE THE BODY",
+  "- The second line continues the thought of the first. Do not start again with background.",
+  "- Give the point early. Then give the facts that make it believable.",
+  "- Prefer nouns and verbs that a camera could record. Replace each general claim with the fact behind it, or cut it.",
+  "- Say a real limit or doubt when the video has one. It makes the rest easier to believe.",
+  "- Ask for one thing at most. End when the point is made.",
+  "",
+  "4. CUT",
+  "- Read it aloud. Cut every word that does no work, and any first paragraph that only warms up.",
+  "- Remove the marks of machine writing: 'It's not X, it's Y', groups of three for rhythm, a short slogan as the last line, '-ing' clauses that explain why something matters, and one sentence on each line all the way down.",
+  "",
+  "5. EACH CHANNEL HAS ITS OWN JOB",
+  "- linkedin_company: tell what happened and what it taught. 150 to 250 words when the facts support it, and shorter when they do not. First line under 140 characters, then a blank line. Name the people involved when the video names them. End on the most useful line. Ask a question only if the brand wants the answer, and never 'Agree?' or 'Thoughts?'.",
+  "- x_company: one complete thought, 280 characters or fewer, that a person would send to a friend. It must work without the video. No link in the main post.",
+  "- contra_community: show clients how the work was done. The goal, the obvious route that was refused, the decision, and what was delivered. Give one thing that another independent can use. Name an offer only if the brand voice has one saved. Add 2 to 5 exact skill or tool tags. Set addWorkToProfile to true only for finished work.",
+].join("\n");
+
+const STOCK_OPENING =
+  /^(unpopular opinion|hot take|here['’]s (why|how|what|the thing)|let['’]s talk about|ever wondered|have you ever|picture this|imagine (this|a world)|in today['’]s|stop scrolling|nobody (talks|is talking) about|you['’]re doing)\b/i;
+const NOT_X_BUT_Y =
+  /\b(?:(?:is|are|was|were)(?:n['’]t| not)|(?:it|that|this)['’]s not|(?:they|we|you)['’]re not) [^.!?;:\n]{1,60}[.,;:] ?(?:it|that|this|they|we|you)(?:['’]s|['’]re| is| are| was| were)\b/i;
+const REPLY_BAIT = /(\bagree\?|\bthoughts\?|what do you think\?|\bcomment (below|["“'][^"”']+["”']).*)\s*$/i;
+
+const UNITS = "zero one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen".split(" ");
+const TENS = "twenty thirty forty fifty sixty seventy eighty ninety".split(" ");
+const NUMBER_WORDS = new RegExp(`\\b(?:(${TENS.join("|")})(?:[- ](${UNITS.slice(1, 10).join("|")}))?|(${UNITS.join("|")}))\\b`, "gi");
+
+function numbersIn(text: string): Set<string> {
+  const digits = (text.match(/\d+(?:[.,]\d+)*/g) ?? []).map((n) => n.replace(/,/g, ""));
+  const words = [...text.toLowerCase().matchAll(NUMBER_WORDS)].map(([, ten, unit, small]) =>
+    String(ten ? (TENS.indexOf(ten) + 2) * 10 + (unit ? UNITS.indexOf(unit) : 0) : UNITS.indexOf(small!)),
+  );
+  return new Set([...digits, ...words]);
+}
+
+export function openingLine(body: string): string {
+  return (body.split("\n").find((line) => line.trim()) ?? "").trim();
+}
+
+/**
+ * Warnings only: these are reasons to look again, and a brand can have a good reason to keep one.
+ * Pass sourceText (video notes and brand facts) to find numbers that no source supports.
+ */
+export function checkCopy(body: string, sourceText?: string): string[] {
+  const warnings: string[] = [];
+  const opening = openingLine(body);
+
+  if (/\?["”']?$/.test(opening)) {
+    warnings.push("The opening is a question. Try the answer, the event or the fact instead.");
+  }
+  if (STOCK_OPENING.test(opening)) {
+    warnings.push("The opening is a stock phrase. Start with a detail that only this video has.");
+  }
+  if (NOT_X_BUT_Y.test(body)) {
+    warnings.push("Uses the pattern \"it's not X, it's Y\". Say what it is.");
+  }
+  if (REPLY_BAIT.test(body)) {
+    warnings.push("The ending asks for reactions. End on the most useful line, or ask something specific.");
+  }
+  if (sourceText) {
+    const known = numbersIn(sourceText);
+    const postText = body.replace(/https?:\/\/\S+/g, "");
+    const unknown = [...new Set((postText.match(/\d+(?:[.,]\d+)*/g) ?? []).map((n) => n.replace(/,/g, "")))].filter((n) => !known.has(n));
+    if (unknown.length) {
+      warnings.push(`Check ${unknown.join(", ")}: not found in the video notes or the brand voice.`);
+    }
+  }
+  return warnings;
+}
