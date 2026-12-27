@@ -693,7 +693,7 @@ export function renderLandingPage(): string {
                 <div class="post-body" id="art-copy"></div>
               </div>
               <div class="post-foot">
-                <span class="post-meta" id="art-meta">904 chars · No hashtags</span>
+                <span class="post-meta" id="art-meta">547 chars · No hashtags</span>
                 <div class="cta-row">
                   <button class="btn btn-primary btn-sm copy-fixed" type="button" id="art-copy-btn">Copy post</button>
                   <a class="btn btn-secondary btn-sm" href="/connect">Connect MCP</a>
@@ -722,8 +722,8 @@ export function renderLandingPage(): string {
       var samples = {
         linkedin: {
           channel: "LinkedIn Company",
-          meta: "904 chars · No hashtags",
-          text: "For 41 years, he ordered the same breakfast. Then he saw a photo of the jam.\\n\\nI made that scene into a 15-second ad for Papa., my ad-photo tool.\\n\\nTwo regulars sit at a diner counter. One orders the usual, then adds the wild blueberry jam. He gives his reason in four words: \\"I saw the photograph.\\"\\n\\nHis friend says, \\"Make that two.\\"\\n\\nThe safe version was a screen recording of the app. I left the app out. The name appears only in the last three seconds, beside one line: \\"One really good photo.\\"\\n\\nThat has a cost. You can watch the whole ad and still not know how Papa. works. What you do see is what a good photo is for. A man changes his order after 41 years, and the man beside him copies it.\\n\\nI would try the same test on any product that looks dull on a screen. Find the moment when somebody does something different because of it. Film that moment first, and let the features wait for the website."
+          meta: "547 chars · No hashtags",
+          text: "For 41 years, he ordered the same breakfast. Then he saw a photo of the jam.\\n\\nThat is my 15-second ad for Papa., my ad-photo tool. Two regulars sit at a diner counter. One adds the wild blueberry jam to his usual order and gives his reason: \\"I saw the photograph.\\" His friend says, \\"Make that two.\\"\\n\\nI left the app out. You can watch the whole ad and still not know how Papa. works. You do see what a good photo is for.\\n\\nIf your product looks dull on a screen, find the moment when somebody does something different because of it. Film that first."
         },
         x: {
           channel: "X Company",
@@ -732,8 +732,8 @@ export function renderLandingPage(): string {
         },
         contra: {
           channel: "Contra Community",
-          meta: "815 chars · 4 tags",
-          text: "I made a 15-second ad for an app and left the app out.\\n\\nThe goal was to explain Papa., an ad-photo tool, without another screen recording. The obvious route was to open on the dashboard. I wrote a scene in a small-town diner.\\n\\nA man has ordered the same breakfast for 41 years. He sees a photo of the jam and adds it. His friend says, \\"Make that two.\\" The name and one line, \\"One really good photo,\\" come in the last three seconds.\\n\\nOne thing you can use: before you list any features, write down what a customer does differently because of the product. Start the script there.\\n\\nI wrote, directed and edited it alone, with AI video tools and a manual edit.\\n\\nI make story-led commercials for brands. The first five projects are $490 each, for one 30-second spot or two 15-second spots. After that, the price is $990."
+          meta: "310 chars · 4 tags",
+          text: "I made a 15-second ad for an app and left the app out.\\n\\nThe obvious route for Papa., an ad-photo tool, was a screen recording. I wrote a diner scene instead. After 41 years, a man changes his breakfast order because he saw a photo.\\n\\nI wrote, directed and edited it alone, with AI video tools and a manual edit."
         }
       };
 

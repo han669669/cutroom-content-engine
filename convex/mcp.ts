@@ -222,7 +222,7 @@ function validateChannel(
 ) {
   const limit = CHANNEL_LIMITS[channel];
   const violations: string[] = [];
-  const warnings = checkCopy(body, sourceText);
+  const warnings = checkCopy(body, sourceText, channel);
   const hasUrl = /https?:\/\/[^\s)]+/i.test(body) || urls.length > 0;
 
   if (body.length > limit) {
