@@ -64,3 +64,6 @@ The pricing page answers 13 questions that creators ask about voice, editing, fa
 
 ### 2026-12-27 - redesigned pages and pricing
 Rebuilt the connection page with one tab for each app and one main action, and added a pricing page that says why Cutroom is free, what a person needs and the real guest limits. The consent, settings and drafts pages and the local Studio now fit screens from 320 to 2560 pixels wide. Evidence: `convex/pages.ts`, `convex/consent.ts`, `convex/draftsApp.ts`, `web/src/StudioShell.tsx` and `tests/hosted-flow.test.ts`.
+
+### 2026-12-27 - a card that leads the whole journey
+The Cutroom card in the chat now leads each step, so a person clicks and pastes and does not type in the chat. The person can give a website address or answer 3 questions, paste the Gemini reply, and change a draft with one click. Saves go straight to Convex, and only work for the assistant passes through the chat. Claude can list a start prompt in its menu. The owner can run the Anchor Browser check from the card. Evidence: `convex/draftsApp.ts`, `convex/mcpHttp.ts`, `convex/mcp.ts` and `tests/hosted-flow.test.ts`. The real Claude and ChatGPT apps are not yet verified.
