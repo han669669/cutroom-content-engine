@@ -1,6 +1,6 @@
 import { request } from "node:http";
 import { spawn } from "node:child_process";
-import { mkdtemp, rm } from "node:fs/promises";
+import { mkdtemp, readFile, rm } from "node:fs/promises";
 import { networkInterfaces, tmpdir } from "node:os";
 import path from "node:path";
 import { Client, StreamableHTTPClientTransport } from "@modelcontextprotocol/client";
@@ -177,7 +177,12 @@ async function verifyHttp(dataDir: string): Promise<void> {
     const httpClient = new Client({ name: "cutroom-e2e-http", version: "1.0.0" });
     await httpClient.connect(new StreamableHTTPClientTransport(new URL(`${base}/mcp`)));
     const listed = await httpClient.listTools();
-    assert(listed.tools.length === 16, `Expected 16 tools over HTTP, got ${listed.tools.length}`);
+    const documented = [...llmsText.split("## MCP tools")[1].split("\n## ")[0].matchAll(/^- (.*?):/gm)].flatMap(([, names]) => names.match(/\w+/g) ?? []);
+    const actual = listed.tools.map((tool) => tool.name);
+    assert(documented.sort().join() === actual.sort().join(), `web/public/llms.txt lists other tools than the server: ${documented} / ${actual}`);
+    const counts = [actual.length, (await httpClient.listResources()).resources.length, (await httpClient.listPrompts()).prompts.length];
+    const readmeCounts = `\`${counts[0]}\` tools, \`${counts[1]}\` resources, \`${counts[2]}\` prompts`;
+    assert((await readFile("README.md", "utf8")).includes(readmeCounts), `README.md must say: ${readmeCounts}`);
     await httpClient.close();
 
     console.log("HTTP + /llms.txt + CSRF E2E OK.");

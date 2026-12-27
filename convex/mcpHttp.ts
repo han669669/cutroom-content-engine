@@ -96,7 +96,7 @@ export async function handleMcpPost(ctx: ToolCtx, req: Request): Promise<Respons
 
 // Muse can ask the person for a client ID instead of registering itself. This one is public
 // and works only with Muse's own return addresses.
-const MUSE_CLIENT_ID = "muse";
+export const MUSE_CLIENT_ID = "muse";
 
 async function handleAuthorize(ctx: ToolCtx, req: Request): Promise<Response> {
   if (

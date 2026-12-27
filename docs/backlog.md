@@ -3,10 +3,9 @@
 Items intentionally deferred from the lean MVP (**Convex + `@convex-dev/mcp` + Anchor Browser**):
 
 ## Deferred Verification & Offers
-- **Live Anchor Browser task run (from agent VM):** Deferred until run against live Convex production environment or local machine with `ANCHORBROWSER_API_KEY`.
 - **Anchor Browser features not used, and why:** profiles, identities, proxy, captcha solving and code execution need Starter. Extra stealth needs Growth. Automation Tasks cost 0.1 credits a run, and no weekly job needs one yet. Webhooks need a registered endpoint and a stored secret, and Cutroom already checks a run every 15 seconds. Batch sessions, volumes, extensions and OS-level control have no use in the video-to-drafts flow.
 - **Anchor Browser `$250` extra credits reminder:** Anchor grants `$250` in credits if Han posts on X or LinkedIn about using Anchor and contacts Anchor support (see `https://docs.anchorbrowser.io/for-agents`) with the post link + project ID. Han noted Anchor is a Browserbase alternative worth considering depending on future scope (public pages already work on Free plan; `/waitlist` admin requires Starter Managed Auth).
-- **Anchor Browser Starter/Growth upgrade (for `commercial.a11studio.pro/waitlist`):** Currently on **Free** plan (empty session body `{}`). Managed authentication (identities, no raw passwords/cookies in code), proxy, and captcha solving require **Starter**; `extra_stealth` requires **Growth**.
+- **Anchor Browser Starter/Growth upgrade (for `commercial.a11studio.pro/waitlist`):** Currently on the **Free** plan. Managed authentication (identities, no raw passwords/cookies in code), proxy, and captcha solving require **Starter**; `extra_stealth` requires **Growth**.
 
 ## Storage / Watch Folder
 - **Box.com Developer API watch folder** (`BOX_DEVELOPER_TOKEN`, `BOX_FOLDER_ID`) — deferred; MVP uses Cutroom's direct ingest queue and Claude conversation inputs.
@@ -27,7 +26,6 @@ Items intentionally deferred from the lean MVP (**Convex + `@convex-dev/mcp` + A
 - Firecrawl scraping (replaced by Anchor Browser `fetchWebpage` / `performWebTask` + safe direct fetch fallback).
 - Supermemory v5 semantic memory mirror (Convex tables store voice rules and memories natively in MVP).
 - Sentry telemetry.
-- WorkOS AuthKit (`@convex-dev/mcp` supplies OAuth 2.1 natively; WorkOS can be layered onto the frontend consent page later).
 
 ## Hosted Workspaces
 - Guest limits slow a script down but cannot stop one that uses many network addresses. Full protection needs accounts. Watch the `guestUsage` table.

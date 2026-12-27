@@ -2,7 +2,7 @@
 
 - **Project:** Cutroom
 - **Event:** Build Break
-- **What it does:** Cutroom, your written content that made the cut — a lean 1-person content engine MCP server (Convex + `@convex-dev/mcp` + Anchor Browser + MCP Apps Artifacts studio) for `commercial.a11studio.pro` with manual copy-ready posting kits and zero external LLM APIs.
+- **What it does:** Cutroom, your written content that made the cut — a free MCP server that turns one video into LinkedIn, X and Contra drafts in the person's own voice. It connects to Claude, ChatGPT, Grok and Muse, gives each person a private workspace, and makes no LLM API calls of its own. Built on Convex, `@convex-dev/mcp` and Anchor Browser.
 - **Live app:** https://colorless-dodo-671.convex.site
 - **Repo:** https://github.com/han669669/cutroom-content-engine
 - **Frontend:** Other
@@ -13,12 +13,12 @@
 - **Auth:** OAuth 2.1 consent with private workspaces and hashed workspace keys, loopback-only local Studio
 - **AI models:** none
 - **Started:** 2026-12-25T08:24:18Z
-- **Last updated:** 2026-12-27T02:45:00Z
+- **Last updated:** 2026-12-27
 
 ## Partner evidence
 
-- **Convex:** schema, queries, mutations, Node actions, crons, HTTP actions (including live `/` landing status page, `/mcp`, `/api/voice`, `/llms.txt`, `/health`), file storage, and `@convex-dev/mcp` component with `mcp.api()` consent functions (`convex/convex.config.ts`, `convex/schema.ts`, `convex/mcp.ts`, `convex/http.ts`, `convex/businesses.ts`, `convex/media.ts`, `convex/clips.ts`, `convex/drafts.ts`, `convex/skills.ts`, `convex/notifications.ts`, `convex/crons.ts`, `convex/seed.ts`). Deployed to production (`https://colorless-dodo-671.convex.cloud` / `https://colorless-dodo-671.convex.site`) via Avrea CI.
-- **Anchor Browser:** Node Convex actions using Anchor Browser REST API (`convex/anchor.ts`), SDK server adapter (`server/src/adapters/anchorbrowser.ts`), and E2E script (`scripts/anchor-verify.mjs`). Reads `ANCHORBROWSER_API_KEY` from env, deletes every session in `finally`, never logs `cdp_url`, checks task `status`, and defaults to Free-plan empty session body `{}`. Verified live in Convex production against `commercial.a11studio.pro` via Avrea CI (~3.4s).
+- **Convex:** schema, queries, mutations, Node actions, crons, HTTP actions (public pages, consent and settings pages, `/mcp`, photos, `/llms.txt`, `/sitemap.xml`, `/api/voice`, `/health`), file storage, and `@convex-dev/mcp` component with `mcp.api()` consent functions (`convex/convex.config.ts`, `convex/schema.ts`, `convex/mcp.ts`, `convex/http.ts`, `convex/workspace.ts`, `convex/consent.ts`, `convex/businesses.ts`, `convex/media.ts`, `convex/clips.ts`, `convex/drafts.ts`, `convex/skills.ts`, `convex/notifications.ts`, `convex/crons.ts`, `convex/seed.ts`). Deployed to production (`https://colorless-dodo-671.convex.cloud` / `https://colorless-dodo-671.convex.site`) via Avrea CI.
+- **Anchor Browser:** Node Convex actions using Anchor Browser REST API (`convex/anchor.ts`), SDK server adapter (`server/src/adapters/anchorbrowser.ts`), and E2E script (`scripts/anchor-verify.mjs`). Reads brand websites, pages that a video names and published posts, and runs web research for the owner with a credit limit. Reads `ANCHORBROWSER_API_KEY` from env, deletes every session, never logs `cdp_url`, and uses Free-plan options only. The first page read was verified live in Convex production against `commercial.a11studio.pro` via Avrea CI (~3.4s).
 
 ## Log
 
@@ -30,6 +30,12 @@ Added `/connect` OAuth consent page wired to `mcp.api()` (`web/src/ConnectConsen
 
 ### 2026-12-26 - working tree
 Added agent-agnostic handover docs (`docs/handover.md`), refreshed `AGENTS.md` and `README.md` to match the live 13-tool zero-BYOK Convex architecture (no AWS, no Render, `/demo` deleted, `/connect` with `Add to Claude` and inline copy icons), and added `npm run check:public` (`scripts/check-public.mjs`) to catch secrets, tokens, emails, UEN patterns, `/demo` links, and em dashes before pushes.
+
+### 2026-12-27 - documents that are checked against the code
+Brought the README, agent rules, handover and local `llms.txt` up to date. Tests now compare addresses, pages, apps, limits, tool lists and file paths in the documents with the code. Evidence: `tests/docs.test.ts` and `tests/mcp-e2e.ts`.
+
+### 2026-12-27 - one-message setup for Grok Bot and Muse
+A person can connect Grok Bot or Muse with one chat message. `/llms.txt` tells each app how to add Cutroom. A stand-in client signed in with the Muse client ID; the real apps are not tested. Evidence: `convex/site.ts`, `convex/mcpHttp.ts` and `docs/assistants.md`.
 
 ### 2026-12-27 - a sample card that fits each post
 The sample card on the home page now fits the length of each post. On narrow screens the channel tabs sit directly above the post that they change, and the Contra sample shows its 4 tags. Evidence: `convex/pages.ts`.
@@ -64,6 +70,9 @@ Added a settings page where a person sees connected apps, disconnects one, repla
 
 ### 2026-12-27 - copy guide and opening checks
 Drafts now follow one copy guide, based on classic advertising books, headline field tests and 2026 LinkedIn studies. The Gemini prompt also collects exact facts, strong lines, the reader and what changes. The save step warns about weak openings, machine-writing patterns and numbers that the video does not support, and asks for one correction. No engagement result is measured yet. Evidence: `server/src/domain/copy-craft.ts`, `convex/mcp.ts`, `docs/copywriting.md` and `tests/copy-craft.test.ts`. LinkedIn drafts aim for 80 to 120 words and Contra drafts for 40 to 60, with a warning above that.
+
+### 2026-12-27 - one set of steps for each Grok app
+On the Connect page, a person first picks Grok Bot, the Grok Build app or the terminal, and then sees only that app's 3 steps. Each code block says what it is. The Grok Bot and Muse logos are on the home, pricing and Connect pages. The real Grok and Muse apps are not tested. Evidence: `convex/pages.ts`, `convex/logos.ts`, `docs/assistants.md` and `tests/hosted-flow.test.ts`.
 
 ### 2026-12-27 - centred headlines and a designed footer
 The headline block on the home, Connect and pricing pages now sits in the middle of the visible photo at every screen size. The footer shows the logo, the name and the slogan with all site links.

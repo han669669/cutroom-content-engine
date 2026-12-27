@@ -2,19 +2,21 @@
 
 > Cutroom, your written content that made the cut.
 
-Cutroom turns one video into LinkedIn, X, and Contra drafts in your own voice, powered by your existing Claude or Grok Build subscription over MCP. Zero external LLM APIs, zero BYOK key storage, zero Render, zero AWS.
+Cutroom turns one video into LinkedIn, X, and Contra drafts in your own voice, written by the assistant you already use: Claude, ChatGPT, Grok Build, Grok Bot or Muse. It connects over MCP. Zero external LLM APIs, zero BYOK key storage, zero Render, zero AWS.
 
 ## Live URLs (Production on Convex)
 
 | Surface | URL | Notes |
 |---|---|---|
 | Landing page | `https://colorless-dodo-671.convex.site/` | Photo hero, autoplaying 15s `Make That Two` spot, interactive channel preview |
-| Connect page | `https://colorless-dodo-671.convex.site/connect` | `Add to Claude` link, `Add to ChatGPT` steps, and the consent page that opens a private workspace |
+| Connect page | `https://colorless-dodo-671.convex.site/connect` | Steps for each app, and the consent page that opens a private workspace |
+| Settings | `https://colorless-dodo-671.convex.site/connect/settings` | Workspace key, connected apps and workspace deletion |
 | Pricing page | `https://colorless-dodo-671.convex.site/pricing` | Free, no account, and the current guest limits |
 | Sub-processors | `https://colorless-dodo-671.convex.site/subprocessors` | Services that handle user data. Update it when a service is added or removed |
 | MCP endpoint | `https://colorless-dodo-671.convex.site/mcp` | `@convex-dev/mcp` Streamable HTTP (2026-07-28 + OAuth 2.1) |
 | Voice JSON | `https://colorless-dodo-671.convex.site/api/voice` | Fixed public sample, independent of private data |
-| Index | `https://colorless-dodo-671.convex.site/llms.txt` | Machine-readable overview |
+| Index | `https://colorless-dodo-671.convex.site/llms.txt` | Overview for assistants, and the steps that Grok Bot and Muse follow to connect. Made from `convex/site.ts` |
+| Search files | `https://colorless-dodo-671.convex.site/robots.txt` and `https://colorless-dodo-671.convex.site/sitemap.xml` | For search engines |
 | Health | `https://colorless-dodo-671.convex.site/health` | Service status JSON |
 
 `/demo` was removed intentionally and returns `404`.
@@ -33,7 +35,7 @@ No AWS CLI or Render account is needed.
 
 | Tool / Secret | Where it goes | Purpose |
 |---|---|---|
-| Node.js `>= 22` + `npm` | Local machine | Build, test, E2E, Inspector CLI |
+| Node.js 22 or newer (CI uses 24) + `npm` | Local machine | Build, test, E2E, Inspector CLI |
 | Git + GitHub CLI (`gh`) | Local auth | Push to `han669669/cutroom-content-engine` (triggers Avrea CI) |
 | Convex CLI (`npx convex`) | Local auth or `CONVEX_DEPLOY_KEY` | Deploy `convex/`, inspect logs/data (`cutroom-content-engine`) |
 | `CONVEX_DEPLOY_KEY` | GitHub Actions secret | Used by `.github/workflows/ci.yml` (`deploy-convex`) |
@@ -52,7 +54,7 @@ npm run test:mcp-e2e
 
 ## Local Studio and access
 
-Use Node 24. Run `npm start` and open `http://127.0.0.1:4317`. No access key is needed. The server binds to 127.0.0.1, so other machines cannot reach it, and it refuses requests from other websites. Other programs and user accounts on the same computer can reach it, so do not run it on a shared machine. It ignores legacy `HOST`, `CUTROOM_AUTH_MODE` and `CUTROOM_API_KEY` values. Use SSH forwarding for remote work. Stdio uses local process access.
+Run `npm start` and open `http://127.0.0.1:4317`. No access key is needed. The server binds to 127.0.0.1, so other machines cannot reach it, and it refuses requests from other websites. Other programs and user accounts on the same computer can reach it, so do not run it on a shared machine. It ignores legacy `HOST`, `CUTROOM_AUTH_MODE` and `CUTROOM_API_KEY` values. Use SSH forwarding for remote work. Stdio uses local process access.
 
 Local data stays in the local file store even if `CONVEX_URL` is present. Keep production keys out of development. Enable a hosted MCP connection explicitly in your client only when needed. See Hosted workspaces for access to the live server.
 
@@ -66,22 +68,22 @@ npx @modelcontextprotocol/inspector@2.20.0 --cli node dist/server/stdio.js --met
 
 ## Hosted workspaces
 
-1. A person adds `/mcp` to Claude or ChatGPT. The client opens `/connect?request=...`.
+1. A person adds `/mcp` to their assistant. Grok Bot and Muse can do this from one chat message (`docs/assistants.md`). The client opens `/connect?request=...`.
 2. The person approves. Cutroom creates a private workspace. No account, password or email is necessary.
-3. The browser keeps a workspace key in a secure cookie. The database keeps only its hash. Claude and ChatGPT in the same browser open the same workspace.
+3. The browser keeps a workspace key in a secure cookie. The database keeps only its hash. All apps that are approved in the same browser open the same workspace.
 4. `/connect/settings` shows the key for use in another browser. A lost key cannot be recovered.
 5. On the same page, a person can disconnect an app, replace the key, or delete the workspace. The owner workspace cannot be deleted there.
 
-Guests share the database with the owner, so their saved text has limits: 1 MB each day and 10 MB in total for one workspace, and 25 MB each day and 250 MB in total for all guests. The owner has no such limit. When a limit is reached, guests can still read but not save (`convex/notifications.ts`). One network address can create 20 workspaces in 24 hours, and all guests together 100 in one hour (`convex/workspace.ts`). Cutroom stores a hash of the address for 24 hours. A person with database access could still work out the address from it.
+Guests share the database with the owner, so their saved text has limits: 1 MB each day and 10 MB in total for one workspace, and 25 MB each day and 250 MB in total for all guests. A guest workspace can read 10 web pages each day, and all guests together 50 each day and 300 each month (`convex/research.ts`). The owner has no such limit. When a limit is reached, guests can still read but not save (`convex/notifications.ts`). One network address can create 20 workspaces in 24 hours, and all guests together 100 in one hour (`convex/workspace.ts`). Cutroom stores a hash of the address for 24 hours. A person with database access could still work out the address from it.
 
 The server gets the workspace from the verified connection, never from a tool argument. The owner identity is `CUTROOM_OWNER_ID`, or `owner-han` by default, and keeps the original records. To open those records from a browser sign-in, a deployment administrator runs `npx convex run workspace:createOwnerWorkspaceKey --prod` and enters the key on the consent page.
 
 ## Guided flow
 
-1. Say "Set up Cutroom". The assistant asks about the brand and 3 to 5 writing samples, then saves the voice rules.
+1. Say "Set up Cutroom". On the card, give a website, a post you wrote or both, or answer 3 questions. The assistant then saves the voice rules. In an app without the card, it asks in the chat.
 2. Add a video. Cutroom gives a prompt for your own Gemini tab, in every assistant and on every plan. Paste the reply in the chat. A transcript or captions also work.
 3. The assistant saves LinkedIn, X and Contra drafts.
-4. `open_drafts` shows one Cutroom card in the chat. It leads each step with buttons and paste boxes, and it holds all current drafts. The card checks for changes every 5 seconds while you work, and every 20 seconds when nothing changes. You can copy, edit, or change a draft with one click there. The assistant writes the voice and the drafts, so those buttons pass a message to the chat. ChatGPT sends it. Claude can ask you to select Send or Allow. All other buttons save directly.
+4. `open_drafts` shows one Cutroom card in the chat. It leads each step with buttons and paste boxes, and it holds all current drafts. The card checks for changes every 5 seconds while you work, and every 20 seconds when nothing changes. You can copy, edit, or change a draft with one click there. The assistant writes the voice and the drafts, so those buttons pass a message to the chat. ChatGPT sends it. Claude can ask you to select Send or Allow. All other buttons save directly. Muse and terminal apps cannot show the card, so there each step and the full drafts come as chat text.
 
 An outside MCP server cannot write to Claude Docs. On request, Claude can copy the drafts to a document with its own document tool. ChatGPT has no documented link that fills in a custom server, so `Add to ChatGPT` copies the address and opens the Plugins page.
 
@@ -95,8 +97,12 @@ Configure environment review rules and branch protection in GitHub. Keep the dep
 
 ## Docs
 
-- Handover snapshot: `docs/handover.md`
+A pull request that changes behaviour also updates the documents. `tests/docs.test.ts` and `tests/mcp-e2e.ts` compare addresses, pages, apps, limits, tool counts and file paths in them with the code.
+
+- Handover: `docs/handover.md`
+- Supported assistants and how each one connects: `docs/assistants.md`
+- How drafts are written, with sources: `docs/copywriting.md`
 - Deferred backlog: `docs/backlog.md`
-- Requirements: `docs/brainstorms/2026-12-25-cutroom-content-engine-requirements.md`
-- Plan: `docs/plans/2026-12-25-1635-feat-cutroom-content-engine-plan.md`
+- First requirements (historical): `docs/brainstorms/2026-12-25-cutroom-content-engine-requirements.md`
+- First plan (historical): `docs/plans/2026-12-25-1635-feat-cutroom-content-engine-plan.md`
 - Build Break log: `hackathon.md`

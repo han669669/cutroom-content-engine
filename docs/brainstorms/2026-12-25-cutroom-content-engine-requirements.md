@@ -1,5 +1,7 @@
 # Cutroom (Working Title) — Requirements Extraction
 
+> **Historical (25 December 2026).** Much of this changed later. For the current product, read `README.md` and `AGENTS.md`.
+
 - **Date:** 2026-12-25
 - **Source:** User prompt specifying a 1-person content engine MCP server for `commercial.a11studio.pro`, Build Break hackathon compliance, Claude Web/Desktop MCP Apps + Artifacts integration, zero external LLM APIs, and Emil Kowalski UI craft.
 - **Working Name:** `Cutroom` (placeholder — renameable; Han noted the tool has no name yet).

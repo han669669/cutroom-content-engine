@@ -85,8 +85,11 @@ function heroPhoto(name: "hills-wide" | "mist-wide" | "tree", position: string):
       <div class="hero-scrim${name === "tree" ? "" : " hero-scrim-clear"}" aria-hidden="true"></div>`;
 }
 
-function copyBox(id: string, text: string, label: string): string {
+const MORE_ICON = `<svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg>`;
+
+function copyBox(id: string, text: string, label: string, kind: "Message" | "Address" | "JSON" | "Terminal"): string {
   return `<div class="code-wrap">
+            <span class="code-kind">${kind}</span>
             <code class="code-box" id="${id}">${escapeHtml(text)}</code>
             <button class="copy-icon-btn" type="button" data-copy="${id}" aria-label="${label}">${COPY_ICON_SVG}</button>
           </div>`;
@@ -95,7 +98,7 @@ function copyBox(id: string, text: string, label: string): string {
 /** The chat opens with the message filled in. The copy box stays, because only Claude Desktop documents this link. */
 function startChat(app: string, url: string, id: string, message: string, help: string): string {
   return `<a class="btn btn-secondary step-btn" href="${escapeHtml(url + encodeURIComponent(message))}" target="_blank" rel="noreferrer">Start in ${app}</a>
-                <p>${help}</p>${copyBox(id, message, "Copy message")}`;
+                <p>${help}</p>${copyBox(id, message, "Copy message", "Message")}`;
 }
 
 const HOW_IT_WORKS = `<section class="section">
@@ -445,8 +448,8 @@ a:hover > .out, a:focus-visible > .out { transform: translate(2px, -2px); }
 }
 .artifact-chip, .artifact-tabs { display: flex; align-items: center; padding: 14px 20px; border-bottom: 1px solid var(--ring); }
 .artifact-tabs { justify-content: flex-end; }
-#hero-tabs .tab-btn { display: inline-flex; align-items: center; justify-content: center; gap: 7px; }
-#hero-tabs svg { width: 14px; height: 14px; flex: none; }
+#hero-tabs .tab-btn, #app-tabs .tab-btn { display: inline-flex; align-items: center; justify-content: center; gap: 7px; }
+#hero-tabs svg, #app-tabs svg { width: 14px; height: 14px; flex: none; }
 .file-chip { font-size: 12px; color: var(--ink-2); letter-spacing: -0.01em; }
 
 .tab-group {
@@ -636,6 +639,37 @@ a:hover > .out, a:focus-visible > .out { transform: translate(2px, -2px); }
   .shell-tabs { padding: 12px 8px; }
   .shell-tabs .tab-btn { flex: 1 1 auto; padding: 0 4px; }
 }
+@media (max-width: 640px) {
+  /* Five apps do not fit on one line with their logos, so each logo sits above its name. */
+  #app-tabs, #app-tabs .tab-pill, #app-tabs .tab-btn { border-radius: 14px; }
+  #app-tabs .tab-btn { flex-direction: column; gap: 5px; min-height: 58px; font-size: 12px; }
+  #app-tabs svg { width: 20px; height: 20px; }
+}
+.setup-name { display: flex; align-items: center; gap: 12px; }
+.setup-name .logo { width: 32px; height: 32px; }
+.app-pick { display: grid; gap: 8px; }
+.app-pick button {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 0 14px;
+  align-items: center;
+  padding: 12px 14px;
+  border: none;
+  border-radius: 12px;
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: background-color var(--spring-fast), box-shadow var(--spring-fast);
+}
+.app-pick button:hover { background: var(--hover); }
+.app-pick button[aria-selected="true"] { background: var(--surface); box-shadow: 0 0 0 1px var(--ring-strong), 0 1px 2px rgba(0, 0, 0, 0.06); }
+.app-pick .logo { grid-row: span 2; }
+.app-pick strong { font-weight: 600; line-height: 1.3; }
+.app-pick button > span:last-child { font-size: 14px; line-height: 1.3; color: var(--ink-2); }
+.grok-steps { min-width: 0; }
+.setup-note { margin: -12px 0 0; padding: 0 32px 28px 78px; }
 .setup {
   display: grid;
   grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
@@ -736,7 +770,7 @@ a:hover > .out, a:focus-visible > .out { transform: translate(2px, -2px); }
 .bill-why { display: flex; flex-direction: column; justify-content: center; }
 .bill-why h2 { margin: 0; font-size: 16px; font-weight: 500; color: var(--ink-2); }
 .bill-why p { margin: 6px 0 28px; font-size: clamp(40px, 5vw, 60px); font-weight: 600; line-height: 1.08; letter-spacing: -0.035em; text-wrap: balance; }
-.bill-why ul { display: flex; gap: 20px; margin: 0; padding: 0; list-style: none; }
+.bill-why ul { display: flex; gap: 12px clamp(8px, 3vw, 20px); flex-wrap: wrap; margin: 0; padding: 0; list-style: none; }
 .bill-why .logo { width: 36px; height: 36px; }
 
 .logo { display: inline-flex; flex: none; width: 28px; height: 28px; }
@@ -766,8 +800,9 @@ a:hover > .out, a:focus-visible > .out { transform: translate(2px, -2px); }
 .need-apps li { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 26px 8px 22px; border-radius: 12px; background: var(--sunken); text-align: center; font-size: 14px; color: var(--ink-2); }
 .need-apps .logo { width: 44px; height: 44px; margin-bottom: 12px; color: var(--ink); }
 .need-apps strong { font-size: 17px; font-weight: 600; letter-spacing: -0.015em; color: var(--ink); }
-.need-more { margin: 6px 0 -10px; font-size: 15px; color: var(--ink-2); }
-.need-more a { display: inline-flex; align-items: center; justify-content: center; min-width: 44px; min-height: 44px; color: var(--ink); }
+.need-more { display: flex; flex-wrap: wrap; align-items: center; margin: 6px 0 -10px; font-size: 15px; color: var(--ink-2); }
+.need-more .logo { width: 20px; height: 20px; }
+.need-more a { gap: 7px; margin: 0 4px; display: inline-flex; align-items: center; justify-content: center; min-width: 44px; min-height: 44px; color: var(--ink); }
 .need-plus { align-self: center; font-size: 32px; font-weight: 300; color: var(--ink-3); }
 .stats { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 .stats > div { display: flex; flex-direction: column-reverse; justify-content: flex-end; gap: 4px; }
@@ -814,6 +849,7 @@ a:hover > .out, a:focus-visible > .out { transform: translate(2px, -2px); }
   .setup-act { border-right: none; border-bottom: 1px solid var(--ring); }
   .bill-why { border-left: none; border-top: 1px solid var(--ring); }
   .setup-act, .setup-steps, .bill-why { padding: 24px 20px; }
+  .setup-note { padding: 0 20px 24px 66px; }
   .bill dl { padding: 10px 20px; }
   .shell-tabs { padding: 12px; }
   .section { margin-bottom: 44px; }
@@ -848,13 +884,17 @@ a:hover > .out, a:focus-visible > .out { transform: translate(2px, -2px); }
 .code-wrap {
   position: relative;
   display: flex;
-  align-items: center;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 2px;
   border-radius: 10px;
   background: var(--floor);
   box-shadow: inset 0 0 0 1px var(--ring);
   padding: 10px 48px 10px 14px;
   min-height: 44px;
 }
+.code-kind { font-size: 12px; line-height: 1.4; color: var(--ink-3); }
 .code-box {
   margin: 0;
   font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
@@ -873,7 +913,8 @@ a:hover > .out, a:focus-visible > .out { transform: translate(2px, -2px); }
   height: 32px;
   border: none;
   border-radius: 8px;
-  background: transparent;
+  background: var(--surface);
+  box-shadow: 0 0 0 1px var(--ring);
   color: var(--ink-2);
   display: inline-flex;
   align-items: center;
@@ -921,7 +962,7 @@ a:hover > .out, a:focus-visible > .out { transform: translate(2px, -2px); }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .btn, .tab-btn, .tab-pill, .post-card, .copy-icon-btn, .nav-git, .out, .tip { transition: none; }
+  .btn, .tab-btn, .tab-pill, .post-card, .copy-icon-btn, .nav-git, .out, .tip, .app-pick button { transition: none; }
   .post-swap { opacity: 1; transform: none; }
 }
 `;
@@ -930,7 +971,8 @@ a:hover > .out, a:focus-visible > .out { transform: translate(2px, -2px); }
 const CLICK_TAB_SCRIPT = `
 function wireTabs(groupEl, onSelect) {
   var pill = groupEl.querySelector(".tab-pill");
-  var buttons = Array.prototype.slice.call(groupEl.querySelectorAll(".tab-btn"));
+  var vertical = groupEl.getAttribute("aria-orientation") === "vertical";
+  var buttons = Array.prototype.slice.call(groupEl.querySelectorAll("[role=tab]"));
   function moveTo(btn, instant) {
     if (!pill || !btn) return;
     if (instant) pill.style.transition = "none";
@@ -955,7 +997,7 @@ function wireTabs(groupEl, onSelect) {
       onSelect(btn);
     });
     btn.addEventListener("keydown", function (e) {
-      var step = e.key === "ArrowRight" ? 1 : e.key === "ArrowLeft" ? -1 : 0;
+      var step = e.key === (vertical ? "ArrowDown" : "ArrowRight") ? 1 : e.key === (vertical ? "ArrowUp" : "ArrowLeft") ? -1 : 0;
       if (!step) return;
       e.preventDefault();
       var next = buttons[(i + step + buttons.length) % buttons.length];
@@ -1077,6 +1119,8 @@ export function renderLandingPage(): string {
           <li><span class="logo">${LOGOS.claude}</span>Claude</li>
           <li><span class="logo">${LOGOS.chatgpt}</span>ChatGPT</li>
           <li><span class="logo">${LOGOS.grokBuild}</span>Grok Build</li>
+          <li><span class="logo">${LOGOS.grokBot}</span>Grok Bot</li>
+          <li><span class="logo">${LOGOS.muse}</span>Muse</li>
         </ul>
       </section>
 
@@ -1157,7 +1201,7 @@ export function renderConnectPage(mcpUrl: string): string {
 <html lang="en">
 <head>
   ${siteHead("/connect", "Connect Cutroom to Claude, ChatGPT or Grok", "Add the Cutroom MCP server to Claude, ChatGPT, Grok, Muse or Claude Code. Clear steps for each app, with no email and no account.")}
-  <noscript><style>.setup[hidden] { display: grid !important; } .shell-tabs { display: none; }</style></noscript>
+  <noscript><style>.setup[hidden] { display: grid !important; } .grok-steps[hidden] { display: block !important; } .shell-tabs { position: absolute; visibility: hidden; }</style></noscript>
 </head>
 <body>
   ${siteNav("connect")}
@@ -1177,17 +1221,17 @@ export function renderConnectPage(mcpUrl: string): string {
           <div class="shell-tabs">
             <div class="tab-group" role="tablist" aria-label="Your app" id="app-tabs">
               <div class="tab-pill" aria-hidden="true"></div>
-              <button class="tab-btn" type="button" role="tab" id="tab-claude" aria-controls="claude" aria-selected="true">Claude</button>
-              <button class="tab-btn" type="button" role="tab" id="tab-chatgpt" aria-controls="chatgpt" aria-selected="false">ChatGPT</button>
-              <button class="tab-btn" type="button" role="tab" id="tab-grok" aria-controls="grok" aria-selected="false">Grok</button>
-              <button class="tab-btn" type="button" role="tab" id="tab-muse" aria-controls="muse" aria-selected="false">Muse</button>
-              <button class="tab-btn" type="button" role="tab" id="tab-other" aria-controls="other" aria-selected="false">Other</button>
+              <button class="tab-btn" type="button" role="tab" id="tab-claude" aria-controls="claude" aria-selected="true">${LOGOS.claude}Claude</button>
+              <button class="tab-btn" type="button" role="tab" id="tab-chatgpt" aria-controls="chatgpt" aria-selected="false">${LOGOS.chatgpt}ChatGPT</button>
+              <button class="tab-btn" type="button" role="tab" id="tab-grok" aria-controls="grok" aria-selected="false">${LOGOS.grokBot}Grok</button>
+              <button class="tab-btn" type="button" role="tab" id="tab-muse" aria-controls="muse" aria-selected="false">${LOGOS.muse}Muse</button>
+              <button class="tab-btn" type="button" role="tab" id="tab-other" aria-controls="other" aria-selected="false">${MORE_ICON}Other</button>
             </div>
           </div>
 
           <div class="setup" id="claude" role="tabpanel" aria-labelledby="tab-claude">
             <div class="setup-act">
-              <h2>Claude</h2>
+              <div class="setup-name"><span class="logo">${LOGOS.claude}</span><h2>Claude</h2></div>
               <p>Works on every plan. Free allows one custom connector. On Team and Enterprise, an owner adds it first.</p>
               <a class="btn btn-primary" href="${escapeHtml(addToClaudeUrl)}" target="_blank" rel="noreferrer">Add to Claude</a>
               <p class="small">Opens Claude with the address filled in.</p>
@@ -1201,11 +1245,11 @@ export function renderConnectPage(mcpUrl: string): string {
 
           <div class="setup" id="chatgpt" role="tabpanel" aria-labelledby="tab-chatgpt" hidden>
             <div class="setup-act">
-              <h2>ChatGPT</h2>
+              <div class="setup-name"><span class="logo">${LOGOS.chatgpt}</span><h2>ChatGPT</h2></div>
               <p>Use a computer. OpenAI lists custom MCP servers for Business, Enterprise and Edu. Other plans can differ.</p>
               <a class="btn btn-primary" id="add-chatgpt" href="https://chatgpt.com/plugins" target="_blank" rel="noreferrer">Add to ChatGPT</a>
               <p class="small" id="chatgpt-note" role="status">Copies the address and opens ChatGPT.</p>
-              ${copyBox("chatgpt-url", mcpUrl, "Copy server address")}
+              ${copyBox("chatgpt-url", mcpUrl, "Copy server address", "Address")}
             </div>
             <ol class="steps setup-steps">
               <li><h3>Add a server</h3><p>In Plugins, select plus, then Add custom MCP server.</p></li>
@@ -1217,31 +1261,47 @@ export function renderConnectPage(mcpUrl: string): string {
 
           <div class="setup" id="grok" role="tabpanel" aria-labelledby="tab-grok" hidden>
             <div class="setup-act">
-              <h2>Grok</h2>
-              <p>Grok Bot needs Premium, Super or Ultra, or a paid SuperGrok or Cursor plan.</p>
-              ${copyBox("grok-add", `Add MCP for ${mcpUrl}`, "Copy Grok Bot message")}
+              <h2>Which Grok?</h2>
+              <div class="app-pick" role="tablist" aria-orientation="vertical" aria-label="Your Grok app" id="grok-tabs">
+                <button type="button" role="tab" id="tab-grok-bot" aria-controls="grok-bot" aria-selected="true"><span class="logo">${LOGOS.grokBot}</span><strong>Grok Bot</strong><span>Paid plans</span></button>
+                <button type="button" role="tab" id="tab-grok-build" aria-controls="grok-build" aria-selected="false"><span class="logo">${LOGOS.grokBuild}</span><strong>Grok Build</strong><span>Desktop app</span></button>
+                <button type="button" role="tab" id="tab-grok-terminal" aria-controls="grok-terminal" aria-selected="false"><span class="logo">${LOGOS.grokBuild}</span><strong>Grok Build</strong><span>Terminal</span></button>
+              </div>
             </div>
-            <ol class="steps setup-steps">
-              <li><h3>Add it</h3>
-                <p>Grok Bot: send the message in a chat, then confirm the connector.</p>
-                <p style="margin-top:14px">Grok Build app: add this to <code>~/.cursor/mcp.json</code>, then restart. If the file already has servers, add only the cutroom part.</p>${copyBox("grok-json", `{"mcpServers":{"cutroom":{"url":"${mcpUrl}"}}}`, "Copy Grok Build app settings")}
-                <p style="margin-top:14px">Grok Build terminal</p>${copyBox("grok-cmd", `grok mcp add --transport http cutroom ${mcpUrl}`, "Copy Grok Build command")}
-              </li>
-              <li><h3>Approve once</h3><p>Tap Authorize in Grok Bot, sign in from the Grok Build app, or open <code>/mcps</code> in the terminal and press <code>i</code>.</p></li>
-              <li><h3>Send this</h3>${copyBox("say-grok", "Set up Cutroom", "Copy message")}</li>
-            </ol>
+            <div class="grok-steps" id="grok-bot" role="tabpanel" aria-labelledby="tab-grok-bot">
+              <ol class="steps setup-steps">
+                <li><h3>Add it</h3><p>Send this in a chat, then confirm the connector.</p>${copyBox("grok-add", `Add MCP for ${mcpUrl}`, "Copy Grok Bot message", "Message")}</li>
+                <li><h3>Approve once</h3><p>Tap Authorize.</p></li>
+                <li><h3>Send this</h3>${copyBox("say-grok-bot", "Set up Cutroom", "Copy message", "Message")}</li>
+              </ol>
+              <p class="small setup-note">Needs Premium, Super or Ultra, or a paid SuperGrok or Cursor plan.</p>
+            </div>
+            <div class="grok-steps" id="grok-build" role="tabpanel" aria-labelledby="tab-grok-build" hidden>
+              <ol class="steps setup-steps">
+                <li><h3>Add it</h3><p>Paste this in <code>~/.cursor/mcp.json</code>. Already have servers? Add only the cutroom part.</p>${copyBox("grok-json", JSON.stringify({ mcpServers: { cutroom: { url: mcpUrl } } }, null, 2), "Copy Grok Build app settings", "JSON")}</li>
+                <li><h3>Approve once</h3><p>Restart Grok Build, then sign in to Cutroom.</p></li>
+                <li><h3>Send this</h3>${copyBox("say-grok-build", "Set up Cutroom", "Copy message", "Message")}</li>
+              </ol>
+            </div>
+            <div class="grok-steps" id="grok-terminal" role="tabpanel" aria-labelledby="tab-grok-terminal" hidden>
+              <ol class="steps setup-steps">
+                <li><h3>Add it</h3><p>Run one command.</p>${copyBox("grok-cmd", `grok mcp add --transport http cutroom ${mcpUrl}`, "Copy Grok Build command", "Terminal")}</li>
+                <li><h3>Approve once</h3><p>Open <code>/mcps</code>, select cutroom and press <code>i</code>.</p></li>
+                <li><h3>Send this</h3>${copyBox("say-grok-terminal", "Set up Cutroom", "Copy message", "Message")}</li>
+              </ol>
+            </div>
           </div>
 
           <div class="setup" id="muse" role="tabpanel" aria-labelledby="tab-muse" hidden>
             <div class="setup-act">
-              <h2>Muse</h2>
+              <div class="setup-name"><span class="logo">${LOGOS.muse}</span><h2>Muse</h2></div>
               <p>Meta's app. Works on the free plan, but not in every country. Your drafts come as text in the chat.</p>
-              ${copyBox("muse-add", `Set up Cutroom MCP using ${siteUrl("/llms.txt")}`, "Copy Muse message")}
+              ${copyBox("muse-add", `Set up Cutroom MCP using ${siteUrl("/llms.txt")}`, "Copy Muse message", "Message")}
             </div>
             <ol class="steps setup-steps">
               <li><h3>Add it</h3><p>Send the message in a Muse chat. Tap Add on the card.</p></li>
               <li><h3>Approve once</h3><p>For Client ID, enter <code>muse</code>. Tap Add again, then approve in the browser.</p></li>
-              <li><h3>Then send this</h3>${copyBox("say-muse", "Set up Cutroom", "Copy message")}</li>
+              <li><h3>Then send this</h3>${copyBox("say-muse", "Set up Cutroom", "Copy message", "Message")}</li>
             </ol>
           </div>
 
@@ -1249,14 +1309,14 @@ export function renderConnectPage(mcpUrl: string): string {
             <div class="setup-act">
               <h2>Other apps</h2>
               <p>Use this address in any app that supports remote MCP servers with OAuth.</p>
-              ${copyBox("mcp-url", mcpUrl, "Copy server address")}
+              ${copyBox("mcp-url", mcpUrl, "Copy server address", "Address")}
             </div>
             <ol class="steps setup-steps">
               <li><h3>Run one command</h3>
-                <p>Claude Code</p>${copyBox("cli-cmd", `claude mcp add --transport http cutroom ${mcpUrl}`, "Copy Claude Code command")}
+                <p>Claude Code</p>${copyBox("cli-cmd", `claude mcp add --transport http cutroom ${mcpUrl}`, "Copy Claude Code command", "Terminal")}
               </li>
               <li><h3>Approve once</h3><p>Sign in from <code>/mcp</code> in Claude Code. Your browser opens the approval page.</p></li>
-              <li><h3>Send this</h3>${copyBox("say-other", "Set up Cutroom", "Copy message")}</li>
+              <li><h3>Send this</h3>${copyBox("say-other", "Set up Cutroom", "Copy message", "Message")}</li>
             </ol>
           </div>
         </div>
@@ -1281,7 +1341,13 @@ export function renderConnectPage(mcpUrl: string): string {
         Array.prototype.slice.call(document.querySelectorAll(".setup")).forEach(function (panel) { panel.hidden = panel.id !== id; });
         history.replaceState(null, "", "#" + id);
       });
+      wireTabs(document.getElementById("grok-tabs"), function (btn) {
+        Array.prototype.slice.call(document.querySelectorAll(".grok-steps")).forEach(function (panel) { panel.hidden = panel.id !== btn.getAttribute("aria-controls"); });
+        history.replaceState(null, "", "#" + btn.getAttribute("aria-controls"));
+      });
       var linked = document.getElementById("tab-" + location.hash.slice(1));
+      var outer = linked && linked.closest(".setup");
+      if (outer) document.getElementById(outer.getAttribute("aria-labelledby")).click();
       if (linked) linked.click();
 
       document.getElementById("add-chatgpt").addEventListener("click", function () {
@@ -1362,6 +1428,8 @@ export function renderPricingPage(limits: PricingLimits): string {
               <li><span class="logo">${LOGOS.claude}</span></li>
               <li><span class="logo">${LOGOS.chatgpt}</span></li>
               <li><span class="logo">${LOGOS.grokBuild}</span></li>
+              <li><span class="logo">${LOGOS.grokBot}</span></li>
+              <li><span class="logo">${LOGOS.muse}</span></li>
               <li><span class="logo">${LOGOS.gemini}</span></li>
             </ul>
           </div>
@@ -1378,7 +1446,7 @@ export function renderPricingPage(limits: PricingLimits): string {
               <li><span class="logo">${LOGOS.chatgpt}</span><strong>ChatGPT</strong><span>Business, Enterprise, Edu</span></li>
               <li><span class="logo">${LOGOS.grokBuild}</span><strong>Grok Build</strong><span>One command</span></li>
             </ul>
-            <p class="need-more">Or use <a href="/connect#grok">Grok Bot</a> or <a href="/connect#muse">Muse</a>.</p>
+            <p class="need-more">Or use <a href="/connect#grok"><span class="logo">${LOGOS.grokBot}</span>Grok Bot</a> or <a href="/connect#muse"><span class="logo">${LOGOS.muse}</span>Muse</a></p>
           </div>
           <div class="need-plus" aria-hidden="true">+</div>
           <div class="need-box">
