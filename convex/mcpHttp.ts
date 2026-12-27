@@ -6,7 +6,7 @@ import { mcp } from "./mcp";
 import { isOwner } from "./owner";
 
 // @convex-dev/mcp 0.1.0 serves tools only. This layer adds the one read-only
-// UI resource that MCP Apps hosts need, and hides owner-only tools from guests.
+// UI resource that MCP Apps hosts need and one start prompt, and hides owner-only tools from guests.
 export const OWNER_TOOLS = new Set([
   "start_web_research",
   "get_web_research",
@@ -15,9 +15,11 @@ export const OWNER_TOOLS = new Set([
   "record_morning_tick",
 ]);
 const MODERN_VERSION = "2026-07-28";
+// Hosts that list server prompts show this one in a menu, so the user can start without typing.
+const START_PROMPT = { name: "set_up_cutroom", title: "Set up Cutroom", description: "Open the Cutroom card and turn a video into posts." };
 const TTL_MS = 5 * 60_000;
 
-type Rpc = { id?: string | number; method?: string; params?: { uri?: unknown } };
+type Rpc = { id?: string | number; method?: string; params?: { uri?: unknown; name?: unknown } };
 type RpcReply = { result?: Record<string, unknown> };
 
 export async function handleMcpPost(ctx: ToolCtx, req: Request): Promise<Response> {
@@ -46,15 +48,15 @@ export async function handleMcpPost(ctx: ToolCtx, req: Request): Promise<Respons
       const tools = reply.result.tools as { name: string }[];
       if (!isOwner(caller?.userId)) reply.result.tools = tools.filter((t) => !OWNER_TOOLS.has(t.name));
     } else if (reply.result) {
-      reply.result.capabilities = { ...(reply.result.capabilities as object), resources: {} };
+      reply.result.capabilities = { ...(reply.result.capabilities as object), resources: {}, prompts: {} };
     }
     return Response.json(reply, { headers: response.headers });
   }
 
-  const isResourceCall =
-    typeof rpc?.method === "string" && rpc.method.startsWith("resources/") && rpc.id !== undefined;
+  const isExtraCall =
+    typeof rpc?.method === "string" && /^(resources|prompts)\//.test(rpc.method) && rpc.id !== undefined;
   // Browser origins and missing credentials keep the component's own refusals.
-  if (!isResourceCall || req.headers.has("Origin")) return await forward();
+  if (!isExtraCall || req.headers.has("Origin")) return await forward();
   if (!caller) return await forward();
 
   let result: Record<string, unknown>;
@@ -68,6 +70,13 @@ export async function handleMcpPost(ctx: ToolCtx, req: Request): Promise<Respons
       return Response.json({ jsonrpc: "2.0", id: rpc.id, error: { code: -32602, message: "Unknown resource" } });
     }
     result = { contents: [draftsAppResource()] };
+  } else if (rpc.method === "prompts/list") {
+    result = { prompts: [START_PROMPT] };
+  } else if (rpc.method === "prompts/get") {
+    if (rpc.params?.name !== START_PROMPT.name) {
+      return Response.json({ jsonrpc: "2.0", id: rpc.id, error: { code: -32602, message: "Unknown prompt" } });
+    }
+    result = { messages: [{ role: "user", content: { type: "text", text: "Set up Cutroom" } }] };
   } else {
     return await forward();
   }

@@ -58,3 +58,6 @@ Added a settings page where a person sees connected apps, disconnects one, repla
 
 ### 2026-12-27 - copy guide and opening checks
 Drafts now follow one copy guide, based on classic advertising books, headline field tests and 2026 LinkedIn studies. The Gemini prompt also collects exact facts, strong lines, the reader and what changes. The save step warns about weak openings, machine-writing patterns and numbers that the video does not support, and asks for one correction. No engagement result is measured yet. Evidence: `server/src/domain/copy-craft.ts`, `convex/mcp.ts`, `docs/copywriting.md` and `tests/copy-craft.test.ts`. LinkedIn drafts aim for 80 to 120 words and Contra drafts for 40 to 60, with a warning above that.
+
+### 2026-12-27 - a card that leads the whole journey
+The Cutroom card in the chat now leads each step, so a person clicks and pastes and does not type in the chat. The person can give a website address or answer 3 questions, paste the Gemini reply, and change a draft with one click. Saves go straight to Convex, and only work for the assistant passes through the chat. Claude can list a start prompt in its menu. The owner can run the Anchor Browser check from the card. Evidence: `convex/draftsApp.ts`, `convex/mcpHttp.ts`, `convex/mcp.ts` and `tests/hosted-flow.test.ts`. The real Claude and ChatGPT apps are not yet verified.

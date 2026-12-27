@@ -79,7 +79,7 @@ The server gets the workspace from the verified connection, never from a tool ar
 1. Say "Set up Cutroom". The assistant asks about the brand and 3 to 5 writing samples, then saves the voice rules.
 2. Add a video. Cutroom gives a prompt for your own Gemini tab, in every assistant and on every plan. Paste the reply in the chat. A transcript or captions also work.
 3. The assistant saves LinkedIn, X and Contra drafts.
-4. `open_drafts` shows one Cutroom page with the steps and all current drafts. The page checks for changes every 5 seconds while you work, and every 20 seconds when nothing changes. You can copy, edit, or ask for another version there.
+4. `open_drafts` shows one Cutroom card in the chat. It leads each step with buttons and paste boxes, and it holds all current drafts. The card checks for changes every 5 seconds while you work, and every 20 seconds when nothing changes. You can copy, edit, or change a draft with one click there. The assistant writes the voice and the drafts, so those buttons pass a message to the chat. ChatGPT sends it. Claude can ask you to select Send or Allow. All other buttons save directly.
 
 An outside MCP server cannot write to Claude Docs. On request, Claude can copy the drafts to a document with its own document tool. ChatGPT has no documented link that fills in a custom server, so `Add to ChatGPT` copies the address and opens the Plugins page.
 
