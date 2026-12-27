@@ -67,9 +67,10 @@ npx @modelcontextprotocol/inspector@2.20.0 --cli node dist/server/stdio.js --met
 1. A person adds `/mcp` to Claude or ChatGPT. The client opens `/connect?request=...`.
 2. The person approves. Cutroom creates a private workspace. No account, password or email is necessary.
 3. The browser keeps a workspace key in a secure cookie. The database keeps only its hash. Claude and ChatGPT in the same browser open the same workspace.
-4. `/connect/key` shows the key for use in another browser. A lost key cannot be recovered.
+4. `/connect/settings` shows the key for use in another browser. A lost key cannot be recovered.
+5. On the same page, a person can disconnect an app, replace the key, or delete the workspace. The owner workspace cannot be deleted there.
 
-Guests share the database with the owner, so their saved text has limits: 2 MB each day for one workspace, 25 MB each day for all guests, and 250 MB in total. The owner has no such limit. When the total is reached, guests can still read but not save (`convex/notifications.ts`).
+Guests share the database with the owner, so their saved text has limits: 1 MB each day and 10 MB in total for one workspace, and 25 MB each day and 250 MB in total for all guests. The owner has no such limit. When a limit is reached, guests can still read but not save (`convex/notifications.ts`). One network address can create 20 workspaces in 24 hours, and all guests together 100 in one hour (`convex/workspace.ts`). Cutroom stores a hash of the address for 24 hours. A person with database access could still work out the address from it.
 
 The server gets the workspace from the verified connection, never from a tool argument. The owner identity is `CUTROOM_OWNER_ID`, or `owner-han` by default, and keeps the original records. To open those records from a browser sign-in, a deployment administrator runs `npx convex run workspace:createOwnerWorkspaceKey --prod` and enters the key on the consent page.
 

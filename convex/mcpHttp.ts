@@ -1,5 +1,6 @@
 import { httpActionGeneric, type HttpRouter } from "convex/server";
 import type { ToolCtx } from "@convex-dev/mcp";
+import { internal } from "./_generated/api";
 import { DRAFTS_APP_URI, draftsAppResource } from "./draftsApp";
 import { mcp } from "./mcp";
 import { isOwner } from "./owner";
@@ -21,6 +22,13 @@ type RpcReply = { result?: Record<string, unknown> };
 
 export async function handleMcpPost(ctx: ToolCtx, req: Request): Promise<Response> {
   const text = await req.text();
+  const caller = await mcp.authenticate(ctx, req);
+  if (caller && !(await ctx.runQuery(internal.workspace.hasAccess, { userId: caller.userId }))) {
+    // The key was replaced or the workspace was deleted. Answer as if nobody signed in.
+    const headers = new Headers(req.headers);
+    headers.delete("Authorization");
+    return await mcp.handleMcp(ctx, new Request(req.url, { method: "POST", headers, body: text }));
+  }
   const forward = () => mcp.handleMcp(ctx, new Request(req.url, { method: "POST", headers: req.headers, body: text }));
 
   let rpc: Rpc;
@@ -35,9 +43,8 @@ export async function handleMcpPost(ctx: ToolCtx, req: Request): Promise<Respons
     if (!response.ok) return response;
     const reply = (await response.json()) as RpcReply;
     if (reply.result && rpc.method === "tools/list") {
-      const user = await mcp.authenticate(ctx, req);
       const tools = reply.result.tools as { name: string }[];
-      if (!isOwner(user?.userId)) reply.result.tools = tools.filter((t) => !OWNER_TOOLS.has(t.name));
+      if (!isOwner(caller?.userId)) reply.result.tools = tools.filter((t) => !OWNER_TOOLS.has(t.name));
     } else if (reply.result) {
       reply.result.capabilities = { ...(reply.result.capabilities as object), resources: {} };
     }
@@ -48,8 +55,7 @@ export async function handleMcpPost(ctx: ToolCtx, req: Request): Promise<Respons
     typeof rpc?.method === "string" && rpc.method.startsWith("resources/") && rpc.id !== undefined;
   // Browser origins and missing credentials keep the component's own refusals.
   if (!isResourceCall || req.headers.has("Origin")) return await forward();
-  const user = await mcp.authenticate(ctx, req);
-  if (!user) return await forward();
+  if (!caller) return await forward();
 
   let result: Record<string, unknown>;
   if (rpc.method === "resources/list") {

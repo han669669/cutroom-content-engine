@@ -46,6 +46,7 @@ const page = (html: string) => () => new Response(html, { headers: { "Content-Ty
 const sent = (route: string) => calls.filter((call) => call.route === route);
 
 async function connect(userId: string) {
+  if (userId !== OWNER) await t.run((ctx) => ctx.db.insert("workspaces", { workspaceId: userId, keyHash: userId }));
   const { apiKey } = await t.action(internal.mcp.createApiKeyForUser, { userId, name: "test" });
   const client = new Client({ name: "anchor-test", version: "1.0.0" });
   await client.connect(

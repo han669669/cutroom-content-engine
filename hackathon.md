@@ -52,3 +52,6 @@ Claude chat does not pass server instructions to the model, so the first tool no
 
 ### 2026-12-27 - Anchor Browser through the whole flow
 Anchor Browser now supports each stage. It reads a brand's website and public posts for the brand voice, reads pages that a video names, and compares a published post with its saved draft. Guests share a daily and a monthly page limit. The owner can also run web research with quotes, sources, a watch-only live view, a replay and a credit limit, capture page images and see credit usage. Tests use a stand-in for the Anchor API; the live API is not yet verified. Evidence: `convex/anchor.ts`, `convex/research.ts`, `convex/pageText.ts`, `convex/mcp.ts` and `tests/anchor.test.ts`.
+
+### 2026-12-27 - workspace settings and fairer guest limits
+Added a settings page where a person sees connected apps, disconnects one, replaces the workspace key or deletes the workspace. Each guest now has a smaller storage share, and one network address can create only a few workspaces each day. Evidence: `convex/consent.ts`, `convex/workspace.ts`, `convex/notifications.ts` and `tests/hosted-flow.test.ts`.

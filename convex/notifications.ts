@@ -97,7 +97,8 @@ const WRITE_LIMIT_MAX_PER_WINDOW = 30;
 // Guests share one database with the owner. These limits keep them from filling it.
 const MB = 1_000_000;
 const ALL_GUESTS = "all";
-const GUEST_WORKSPACE_DAY_BYTES = 2 * MB;
+const GUEST_WORKSPACE_DAY_BYTES = 1 * MB;
+const GUEST_WORKSPACE_TOTAL_BYTES = 10 * MB;
 const GUEST_DAY_BYTES = 25 * MB;
 const GUEST_TOTAL_BYTES = 250 * MB;
 
@@ -105,7 +106,7 @@ async function reserveGuestStorage(ctx: MutationCtx, workspaceId: string, bytes:
   const day = new Date(nowMs).toISOString().slice(0, 10);
   const changes = [];
   for (const [scope, maxDay, maxTotal] of [
-    [workspaceId, GUEST_WORKSPACE_DAY_BYTES, GUEST_TOTAL_BYTES],
+    [workspaceId, GUEST_WORKSPACE_DAY_BYTES, GUEST_WORKSPACE_TOTAL_BYTES],
     [ALL_GUESTS, GUEST_DAY_BYTES, GUEST_TOTAL_BYTES],
   ] as const) {
     const row = await ctx.db
@@ -115,7 +116,11 @@ async function reserveGuestStorage(ctx: MutationCtx, workspaceId: string, bytes:
     const dayBytes = (row?.day === day ? row.dayBytes : 0) + bytes;
     const totalBytes = (row?.totalBytes ?? 0) + bytes;
     if (totalBytes > maxTotal) {
-      throw new ConvexError("Cutroom storage for guests is full. You can still read and copy your saved drafts.");
+      throw new ConvexError(
+        scope === ALL_GUESTS
+          ? "Cutroom storage for guests is full. You can still read and copy your saved drafts."
+          : "This workspace is full. You can still read and copy your saved drafts.",
+      );
     }
     if (dayBytes > maxDay) throw new ConvexError("The daily storage limit is reached. Try again after 00:00 UTC.");
     changes.push({ id: row?._id, value: { scope, day, dayBytes, totalBytes } });
@@ -124,6 +129,24 @@ async function reserveGuestStorage(ctx: MutationCtx, workspaceId: string, bytes:
     if (id) await ctx.db.patch(id, value);
     else await ctx.db.insert("guestUsage", value);
   }
+}
+
+// Gives a deleted workspace's space back to the other guests. Its page reads still count for everybody.
+export async function releaseGuestStorage(ctx: MutationCtx, workspaceId: string): Promise<void> {
+  const reads = await ctx.db
+    .query("guestPageReads")
+    .withIndex("by_scope", (q) => q.eq("scope", workspaceId))
+    .unique();
+  if (reads) await ctx.db.delete(reads._id);
+  const usage = (scope: string) =>
+    ctx.db
+      .query("guestUsage")
+      .withIndex("by_scope", (q) => q.eq("scope", scope))
+      .unique();
+  const [own, all] = [await usage(workspaceId), await usage(ALL_GUESTS)];
+  if (!own) return;
+  if (all) await ctx.db.patch(all._id, { totalBytes: Math.max(0, all.totalBytes - own.totalBytes) });
+  await ctx.db.delete(own._id);
 }
 
 export const enforceWriteRateLimit = internalMutation({
@@ -153,6 +176,11 @@ export const enforceWriteRateLimit = internalMutation({
     }
     // Count the text twice, because the search indexes also store it, and add the log row below.
     if (args.businessId !== DEFAULT_BUSINESS_ID) {
+      const workspace = await ctx.db
+        .query("workspaces")
+        .withIndex("by_workspaceId", (q) => q.eq("workspaceId", args.businessId))
+        .first();
+      if (!workspace) throw new ConvexError("This workspace was deleted. Connect Cutroom again.");
       await reserveGuestStorage(ctx, args.businessId, args.bytes * 2 + 1_000, nowMs);
     }
 

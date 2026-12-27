@@ -30,5 +30,5 @@ Items intentionally deferred from the lean MVP (**Convex + `@convex-dev/mcp` + A
 - WorkOS AuthKit (`@convex-dev/mcp` supplies OAuth 2.1 natively; WorkOS can be layered onto the frontend consent page later).
 
 ## Hosted Workspaces
-- Let a person disconnect an app, replace a leaked workspace key and delete their workspace.
-- Guest storage limits are shared: 25 MB each day and 250 MB in total. The total never goes down. Watch the `guestUsage` table, and add a limit for each source of traffic if one script blocks other guests.
+- Guest limits slow a script down but cannot stop one that uses many network addresses. Full protection needs accounts. Watch the `guestUsage` table.
+- Inactive guest workspaces are kept. Automatic deletion needs Han's decision.
