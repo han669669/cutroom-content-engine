@@ -55,12 +55,30 @@ it.skipIf(process.platform === "win32")("secures an older workspace before readi
     await writeFile(file, '{"drafts":[]}');
     await chmod(dir, 0o755);
     await chmod(file, 0o644);
-    expect(await new LocalFileStore(dir).getSnapshot()).toEqual({ drafts: [] });
+    vi.stubEnv("CUTROOM_DATA_DIR", undefined);
+    const cwd = vi.spyOn(process, "cwd").mockReturnValue(root);
+    const store = new LocalFileStore();
+    cwd.mockRestore();
+    expect(await store.getSnapshot()).toEqual({ drafts: [] });
     expect((await stat(dir)).mode & 0o777).toBe(0o700);
     expect((await stat(file)).mode & 0o777).toBe(0o600);
     await writeFile(file, "invalid");
     await expect(new LocalFileStore(dir).getSnapshot()).rejects.toThrow();
     expect(await readFile(file, "utf8")).toBe("invalid");
+  } finally {
+    await rm(root, { recursive: true, force: true });
+  }
+});
+
+it.skipIf(process.platform === "win32")("leaves shared custom directories named .cutroom-data unchanged", async () => {
+  const root = await mkdtemp(path.join(tmpdir(), "cutroom-shared-"));
+  const dir = path.join(root, ".cutroom-data");
+  try {
+    await mkdir(dir);
+    await chmod(dir, 0o770);
+    vi.stubEnv("CUTROOM_DATA_DIR", dir);
+    await expect(new LocalFileStore().getSnapshot()).rejects.toThrow("private CUTROOM_DATA_DIR");
+    expect((await stat(dir)).mode & 0o777).toBe(0o770);
   } finally {
     await rm(root, { recursive: true, force: true });
   }

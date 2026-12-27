@@ -17,29 +17,28 @@ export function App() {
 }
 
 function StudioApp() {
-  const [accessKey, setAccessKey] = useState("");
-  const [expired, setExpired] = useState(false);
+  // Object identity distinguishes sessions even when a key is reused.
+  const [session, setSession] = useState<{ key: string } | "expired" | null>(null);
   const signOut = useCallback(() => {
-    setExpired(true);
-    setAccessKey("");
-  }, []);
+    setSession((current) => current === session ? "expired" : current);
+  }, [session]);
 
-  if (!accessKey) {
+  if (!session || session === "expired") {
     return (
       <form onSubmit={(event) => {
         event.preventDefault();
         const value = String(new FormData(event.currentTarget).get("key") ?? "").trim();
         event.currentTarget.reset();
-        setAccessKey(value);
+        if (value.length >= 32) setSession({ key: value });
       }}>
         <label>Local Studio access key <input type="password" name="key" autoComplete="off" required minLength={32} /></label>
         <button type="submit">Open Studio</button>
-        {expired && <p role="alert">Access denied. Enter a valid local key.</p>}
+        {session === "expired" && <p role="alert">Access denied. Enter a valid local key.</p>}
       </form>
     );
   }
 
-  return <Workspace accessKey={accessKey} signOut={signOut} />;
+  return <Workspace accessKey={session.key} signOut={signOut} />;
 }
 
 // Unmount on any 401 to discard private data and pending child state.

@@ -21,11 +21,14 @@ import type { CutroomStore } from "./store.js";
 export class LocalFileStore implements CutroomStore {
   readonly backend = "local_file" as const;
   private readonly filePath: string;
+  private readonly defaultDirectory: boolean;
   private cache: CutroomDatabase | null = null;
   private writeChain: Promise<void> = Promise.resolve();
 
   constructor(dataDir?: string) {
-    const dir = dataDir ?? process.env.CUTROOM_DATA_DIR ?? ".cutroom-data";
+    const configured = dataDir ?? process.env.CUTROOM_DATA_DIR;
+    this.defaultDirectory = configured === undefined;
+    const dir = configured ?? ".cutroom-data";
     this.filePath = path.resolve(dir, "store.json");
   }
 
@@ -37,7 +40,7 @@ export class LocalFileStore implements CutroomStore {
     if (!info.isDirectory()) throw new Error("Use a dedicated workspace directory");
     if (process.platform !== "win32" && (info.mode & 0o077)) {
       // Never change permissions on an arbitrary user-supplied shared path.
-      if (path.basename(dir) !== ".cutroom-data") {
+      if (!this.defaultDirectory) {
         throw new Error("Use a private CUTROOM_DATA_DIR with permissions 0700");
       }
       await chmod(dir, 0o700);
