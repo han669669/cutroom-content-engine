@@ -1162,15 +1162,15 @@ export function renderConnectPage(mcpUrl: string): string {
             <div class="setup-act">
               <h2>Grok</h2>
               <p>Grok Bot needs Premium, Super or Ultra, or a paid SuperGrok or Cursor plan.</p>
-              ${copyBox("grok-url", mcpUrl, "Copy server address")}
+              ${copyBox("grok-add", `Add MCP for ${mcpUrl}`, "Copy Grok Bot message")}
             </div>
             <ol class="steps setup-steps">
               <li><h3>Add it</h3>
-                <p>Grok Bot: in Connect apps, select Add a custom connector, then Remote HTTPS. Name it Cutroom, paste the address and select Add plugin.</p>
+                <p>Grok Bot: send the message in a chat, then confirm the connector.</p>
                 <p style="margin-top:14px">Grok Build app: add this to <code>~/.cursor/mcp.json</code>, then restart. If the file already has servers, add only the cutroom part.</p>${copyBox("grok-json", `{"mcpServers":{"cutroom":{"url":"${mcpUrl}"}}}`, "Copy Grok Build app settings")}
                 <p style="margin-top:14px">Grok Build terminal</p>${copyBox("grok-cmd", `grok mcp add --transport http cutroom ${mcpUrl}`, "Copy Grok Build command")}
               </li>
-              <li><h3>Approve once</h3><p>Select Connect in Grok Bot, sign in from the Grok Build app, or open <code>/mcps</code> in the terminal and press <code>i</code>.</p></li>
+              <li><h3>Approve once</h3><p>Tap Authorize in Grok Bot, sign in from the Grok Build app, or open <code>/mcps</code> in the terminal and press <code>i</code>.</p></li>
               <li><h3>Send this</h3>${copyBox("say-grok", "Set up Cutroom", "Copy message")}</li>
             </ol>
           </div>
@@ -1179,11 +1179,11 @@ export function renderConnectPage(mcpUrl: string): string {
             <div class="setup-act">
               <h2>Muse</h2>
               <p>Meta's app. Works on the free plan, but not in every country. Your drafts come as text in the chat.</p>
-              ${copyBox("muse-add", `Create a custom connector named Cutroom using the remote MCP server at ${mcpUrl} with Streamable HTTP and OAuth sign-in.`, "Copy Muse message")}
+              ${copyBox("muse-add", `Set up Cutroom MCP using ${siteUrl("/llms.txt")}`, "Copy Muse message")}
             </div>
             <ol class="steps setup-steps">
-              <li><h3>Add it</h3><p>Copy the message and send it in a Muse chat.</p></li>
-              <li><h3>Approve once</h3><p>If Muse asks for a client ID, enter <code>muse</code>. Leave the secret empty.</p></li>
+              <li><h3>Add it</h3><p>Send the message in a Muse chat. Tap Add on the card.</p></li>
+              <li><h3>Approve once</h3><p>For Client ID, enter <code>muse</code>. Tap Add again, then approve in the browser.</p></li>
               <li><h3>Then send this</h3>${copyBox("say-muse", "Set up Cutroom", "Copy message")}</li>
             </ol>
           </div>
