@@ -270,7 +270,7 @@ ul { padding-left: 18px; color: var(--ink-2); }
         if (!body) throw new Error("The draft is empty.");
         var item = { externalId: d.externalId, channel: d.channel, title: d.title, topHook: body.split("\n")[0].slice(0, 500), body: body };
         if (d.mediaItemId) item.mediaItemId = d.mediaItemId;
-        return callTool("save_content_drafts", { drafts: [item] }).then(function () { editing = null; d.body = body; note("Saved."); render(); refresh(); });
+        return callTool("save_content_drafts", { drafts: [item] }).then(function () { editing = null; d.body = body; note(state.documentUrl && !isChatGpt ? "Saved here. Select Update my Claude Doc to change it there too." : "Saved."); render(); refresh(); });
       }, true), button("Cancel", function () { editing = null; render(); })]));
       return card;
     }
@@ -291,12 +291,12 @@ ul { padding-left: 18px; color: var(--ink-2); }
   function documentRow() {
     if (isChatGpt || !state.drafts.length) return [];
     var url = state.documentUrl;
-    var row = [button(url ? "Update my Claude Doc" : "Keep my drafts in a Claude Doc", function () {
-      return say(url
-        ? "Update my drafts document " + url + " with my current Cutroom drafts. Read them with list_drafts first. Do not create a new document."
-        : "Create one Claude Doc with all my current Cutroom drafts. Read them with list_drafts first. Save its link with save_drafts_document. Update that same doc after every change to my drafts.");
-    })];
-    if (url) row.push(button("Open my Claude Doc", function () { return request("ui/open-link", { url: url }); }));
+    var create = "Create one Claude Doc with all my current Cutroom drafts. Read them with list_drafts first. Save its link with save_drafts_document. Update that same doc after every change to my drafts.";
+    var row = url ? [
+      button("Update my Claude Doc", function () { return say("Update my drafts document " + url + " with my current Cutroom drafts. Read them with list_drafts first. Do not create a new document."); }),
+      button("Open my Claude Doc", function () { return request("ui/open-link", { url: url }); }),
+      button("Start a new Claude Doc", function () { return say(create); })
+    ] : [button("Keep my drafts in a Claude Doc", function () { return say(create); })];
     return [el("div", { className: "row" }, row)];
   }
   function draftsView() {

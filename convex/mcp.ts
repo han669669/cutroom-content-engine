@@ -70,6 +70,15 @@ function byteLength(value: unknown): number {
   return new TextEncoder().encode(JSON.stringify(value)).length;
 }
 
+// This link returns to the assistant inside an instruction, so it must hold nothing but a Claude address.
+function assertClaudeDocUrl(raw: string): string {
+  const link = raw.trim();
+  if (!/^https:\/\/claude\.ai\/[\w\-./]+$/.test(link) || link.length > 200) {
+    throw new ConvexError("Send only the claude.ai link of the document.");
+  }
+  return link;
+}
+
 function makeExternalId(prefix: string): string {
   return `${prefix}-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`;
 }
@@ -258,7 +267,7 @@ const GUIDE = [
   "5. DRAFTS: call get_brand_voice, write 3 distinct drafts (LinkedIn, X, Contra) for that video, and call save_content_drafts with its mediaItemId.",
   "6. After a save, do not paste the full drafts into the chat when the Cutroom page is visible. Say in one or two lines what you wrote and ask what to change. If the page cannot show, give the drafts in the chat.",
   "7. CHANGES: when the user asks for a change, call list_drafts first, because the user can edit drafts on the page. Then call save_content_drafts with the same externalId so the draft updates in place. Do not create a second copy.",
-  "8. DOCUMENT: if the user wants the drafts in a document and you have your own document tool, such as Claude Docs, keep one document for all drafts, with one section for each video and one part for each channel. Create it once and call save_drafts_document with its link. After every save, update that same document. The Cutroom page is always the current copy.",
+  "8. DOCUMENT: if the user wants the drafts in a document and you have the Claude Docs tool, keep one document for all drafts, with one section for each video and one part for each channel. Create it once and call save_drafts_document with its link. After every save, update that same document. The Cutroom page is always the current copy.",
   "",
   "2026 DRAFTING RULES:",
   "- Pick the single strongest idea, tension, or creative risk (CORE_TENSION). Never summarize chronologically.",
@@ -273,7 +282,7 @@ const GUIDE = [
 function documentStep(url: string | null): string {
   return url
     ? `The user keeps these drafts in one document: ${url}. Update that same document now with the saved text. Do not create another one. If you cannot edit it, say so.`
-    : "If the user asked for a document and you have your own document tool, such as Claude Docs, create one document with all current drafts, then call save_drafts_document with its link. If the user did not ask, offer it once. Without such a tool, the Cutroom page is the document.";
+    : "If the user asked for a document and you have the Claude Docs tool, create one document with all current drafts, then call save_drafts_document with its link. If the user did not ask, offer it once. Without such a tool, the Cutroom page is the document.";
 }
 
 // Convex-hosted MCP server (2026-07-28 + built-in OAuth 2.1). One private workspace for each person.
@@ -799,7 +808,7 @@ export const mcp: McpServer = new McpServer(components.mcp, {
     save_drafts_document: tool({
       title: "Save Drafts Document",
       description:
-        "Remember the link of the one document, such as a Claude Doc, that holds the user's Cutroom drafts, so that later chats update the same document. Call it after you create that document. Cutroom stores only the link.",
+        "Remember the claude.ai link of the one Claude Doc that holds the user's Cutroom drafts, so that later chats update the same document. Call it after you create that document. Cutroom stores only the link.",
       args: { url: v.string() },
       annotations: { destructiveHint: false, openWorldHint: false },
       scope: "cutroom:write",
@@ -813,8 +822,7 @@ export const mcp: McpServer = new McpServer(components.mcp, {
         if (!rate.allowed) {
           throw new ConvexError(`Rate limit reached. Retry in ${rate.retryAfterSec} seconds.`);
         }
-        const url = assertSafeHttpUrl(sanitizeText(args.url, MAX_FIELD_CHARS, "url"));
-        if (!url.startsWith("https://")) throw new ConvexError("The document link must start with https://.");
+        const url = assertClaudeDocUrl(args.url);
         await ctx.runMutation(internal.drafts.saveDocument, { businessId, url });
         return { ok: true, documentUrl: url };
       },
