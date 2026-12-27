@@ -22,7 +22,7 @@ Tagline: **Cutroom, your written content that made the cut.**
 - **Keep the documents true:** a pull request that changes behaviour, setup steps, pages, limits or a decision updates the matching documents in that same pull request. A reviewer treats an out-of-date document as a finding.
   - Pages, tools, limits, setup and access: `README.md`. Rules and decisions for agents: this file. Open checks and caveats: `docs/handover.md`. Assistants: `docs/assistants.md`. Draft rules: `docs/copywriting.md`. Deferred work: `docs/backlog.md`. Public log: `hackathon.md`.
   - The live `/llms.txt`, `/robots.txt` and `/sitemap.xml` come from `convex/site.ts`. Edit that file. `web/public/llms.txt` describes only the local Studio.
-  - `tests/docs.test.ts` and `tests/mcp-e2e.ts` compare the documents with the code. They cannot check meaning, so read the text too. Write a number in one document only, and link to it from the others.
+  - `tests/docs.test.ts` and `tests/mcp-e2e.ts` compare the documents with the code. They cannot check meaning, so read the text too. Do not add a second copy of a number unless a test checks both copies.
   - `docs/brainstorms/` and `docs/plans/` are historical. Do not update them.
 - Stdio cleanliness (`server/`): all logs write to `stderr`; `stdout` is strictly reserved for JSON-RPC.
 - Anchor Browser safety: never hardcode or print `ANCHORBROWSER_API_KEY`, never log `cdp_url`, always check task `status`, always delete sessions in `finally`, and use no proxy, captcha or stealth option until Starter/Growth is confirmed. Set a credit limit and a maximum duration on each research session. Never store raw passwords or cookies in code or env; use Anchor Managed Auth after upgrading to Starter.
