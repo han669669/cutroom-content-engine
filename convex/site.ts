@@ -1,6 +1,8 @@
 // Facts about the public site for people, search engines and AI assistants.
 // The pricing page, its structured data and /llms.txt all read this file, so they cannot disagree.
 
+import { NAME } from "./brand";
+
 const PRODUCTION_URL = "https://colorless-dodo-671.convex.site";
 export const GITHUB_URL = "https://github.com/han669669/cutroom-content-engine";
 const STUDIO_URL = "https://commercial.a11studio.pro";
@@ -67,7 +69,7 @@ function jsonLd(data: object): string {
 export function appData(): string {
   return jsonLd({
     "@type": "SoftwareApplication",
-    name: "Cutroom",
+    name: NAME,
     url: siteUrl(),
     description: WHAT_IT_IS,
     applicationCategory: "BusinessApplication",
@@ -95,13 +97,13 @@ export function renderRobots(): string {
 }
 
 export function renderSitemap(): string {
-  const urls = ["/", "/pricing", "/connect", "/subprocessors"].map((path) => `  <url><loc>${siteUrl(path)}</loc></url>`);
+  const urls = ["/", "/pricing", "/connect", "/subprocessors", "/brand"].map((path) => `  <url><loc>${siteUrl(path)}</loc></url>`);
   return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.join("\n")}\n</urlset>\n`;
 }
 
 /** Follows the format on llmstxt.org. */
 export function renderLlmsTxt(limits: PricingLimits): string {
-  return `# Cutroom
+  return `# ${NAME}
 
 > ${WHAT_IT_IS} No email, no account and no payment card.
 
@@ -137,6 +139,7 @@ ${[...DRAFT_QUESTIONS, ...COST_QUESTIONS].map(({ q, a }) => `- **${q}** ${plain(
 - [Pricing and questions](${siteUrl("/pricing")}): why it is free, what you need, limits, privacy
 - [Connect](${siteUrl("/connect")}): steps for Claude, ChatGPT, Grok Bot, Grok Build, Muse and Claude Code
 - [Sub-processors](${siteUrl("/subprocessors")}): the services that handle Cutroom data
+- [Brand kit](${siteUrl("/brand")}): the logo, colours, slogan and link preview, with files to download. Change nothing in the logo
 
 ## Source
 

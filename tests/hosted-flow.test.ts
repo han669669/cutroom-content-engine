@@ -665,7 +665,7 @@ it("gives every app its own setup steps and links pricing from each public page"
   }
   expect(connect).toContain('href="https://claude.ai/new?q=Set%20up%20Cutroom"');
   expect(connect).toContain('href="https://chatgpt.com/?prompt=Set%20up%20Cutroom"');
-  for (const path of ["/", "/connect", "/pricing", "/subprocessors"]) {
+  for (const path of ["/", "/connect", "/pricing", "/subprocessors", "/brand"]) {
     const html = await (await t.fetch(path)).text();
     expect(html).toContain('href="/pricing"');
     expect(html).toContain('href="/subprocessors"');
@@ -692,7 +692,7 @@ it("gives search engines and assistants the same facts as the pages", async () =
   }
   expect(await get("/robots.txt")).toContain("Sitemap: ");
   const listed = [...(await get("/sitemap.xml")).matchAll(/<loc>(.*?)<\/loc>/g)].map(([, url]) => new URL(url).pathname);
-  expect(listed).toEqual(["/", "/pricing", "/connect", "/subprocessors"]);
+  expect(listed).toEqual(["/", "/pricing", "/connect", "/subprocessors", "/brand"]);
   for (const path of listed) {
     const response = await t.fetch(path);
     expect(response.headers.get("X-Robots-Tag")).toBeNull();
@@ -707,12 +707,12 @@ it("gives search engines and assistants the same facts as the pages", async () =
 
 it("serves every photo from this deployment", async () => {
   const photos = new Set<string>();
-  for (const path of ["/", "/connect", "/pricing", "/subprocessors"]) {
+  for (const path of ["/", "/connect", "/pricing", "/subprocessors", "/brand"]) {
     const html = await (await t.fetch(path)).text();
     expect(html).not.toMatch(/pexels/i);
     for (const [photo] of html.matchAll(/\/images\/[\w.-]+/g)) photos.add(photo);
   }
-  expect(photos.size).toBe(12);
+  expect(photos.size).toBe(13);
   // The check after a deploy requests a photo by name. A renamed photo must not break it.
   const deployCheck = readFileSync(".github/workflows/ci.yml", "utf8").match(/\/images\/[\w.-]+/g) ?? [];
   expect(deployCheck.length).toBeGreaterThan(0);
@@ -727,7 +727,7 @@ it("serves every photo from this deployment", async () => {
 });
 
 it("gives every public page the same link preview picture", async () => {
-  for (const path of ["/", "/connect", "/pricing", "/subprocessors"]) {
+  for (const path of ["/", "/connect", "/pricing", "/subprocessors", "/brand"]) {
     const html = await (await t.fetch(path)).text();
     const tag = (name: string) => html.match(new RegExp(`<meta (?:property|name)="${name}" content="([^"]*)"`))?.[1] ?? "";
     expect(tag("twitter:card")).toBe("summary_large_image");
