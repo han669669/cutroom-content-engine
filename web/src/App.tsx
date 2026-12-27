@@ -9,6 +9,19 @@ import type {
   StudioTab,
 } from "./types";
 
+async function apiJson<T>(url: string, init?: RequestInit): Promise<T> {
+  const res = await fetch(url, {
+    ...init,
+    headers: {
+      "Content-Type": "application/json",
+      ...init?.headers,
+    },
+  });
+  const data = (await res.json()) as T & { error?: string };
+  if (!res.ok) throw new Error(data.error ?? `Request failed (${res.status})`);
+  return data;
+}
+
 export function App() {
   if (typeof window !== "undefined" && window.location.pathname === "/connect") {
     return <ConnectConsentPage />;
@@ -17,57 +30,12 @@ export function App() {
 }
 
 function StudioApp() {
-  // Object identity distinguishes sessions even when a key is reused.
-  const [session, setSession] = useState<{ key: string } | "expired" | null>(null);
-  const signOut = useCallback(() => {
-    setSession((current) => current === session ? "expired" : current);
-  }, [session]);
-
-  if (!session || session === "expired") {
-    return (
-      <form onSubmit={(event) => {
-        event.preventDefault();
-        const value = String(new FormData(event.currentTarget).get("key") ?? "").trim();
-        event.currentTarget.reset();
-        if (value.length >= 32) setSession({ key: value });
-      }}>
-        <label>Local Studio access key <input type="password" name="key" autoComplete="off" required minLength={32} /></label>
-        <button type="submit">Open Studio</button>
-        {session === "expired" && <p role="alert">Access denied. Enter a valid local key.</p>}
-      </form>
-    );
-  }
-
-  return <Workspace accessKey={session.key} signOut={signOut} />;
-}
-
-// Unmount on any 401 to discard private data and pending child state.
-function Workspace({ accessKey, signOut }: { accessKey: string; signOut: () => void }) {
   const [data, setData] = useState<StudioPayload | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [selectedTab, setSelectedTab] = useState<StudioTab>("queue");
   const [channelFilter, setChannelFilter] = useState<ChannelId | "all">("all");
   const [selectedDraftId, setSelectedDraftId] = useState<string | null>(null);
-
-  const apiJson = useCallback(async <T,>(url: string, init?: RequestInit): Promise<T> => {
-    const res = await fetch(url, {
-      ...init,
-      redirect: "error",
-      headers: {
-        "Content-Type": "application/json",
-        ...init?.headers,
-        Authorization: `Bearer ${accessKey}`,
-      },
-    });
-    if (res.status === 401) {
-      signOut();
-      throw new Error("Access denied");
-    }
-    const data = (await res.json()) as T & { error?: string };
-    if (!res.ok) throw new Error(data.error ?? `Request failed (${res.status})`);
-    return data;
-  }, [accessKey, signOut]);
 
   const refresh = useCallback(async () => {
     try {
@@ -79,7 +47,7 @@ function Workspace({ accessKey, signOut }: { accessKey: string; signOut: () => v
     } finally {
       setLoading(false);
     }
-  }, [apiJson]);
+  }, []);
 
   useEffect(() => {
     void refresh();
