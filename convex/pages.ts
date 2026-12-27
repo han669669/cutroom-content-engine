@@ -571,7 +571,7 @@ a { color: inherit; }
 }
 /* A phone on its side is wide but short. */
 @media (max-height: 480px) and (orientation: landscape) {
-  .hero-band { min-height: 340px; }
+  .hero-band { min-height: 356px; }
   .hero { padding: 24px 24px calc(24px + var(--lap)); }
   .hero-price { font-size: 80px; }
 }
@@ -868,6 +868,7 @@ a { color: inherit; }
 .site-foot nav { display: grid; grid-template-columns: auto auto; grid-template-rows: repeat(3, auto); grid-auto-flow: column; gap: 0 44px; }
 .site-foot nav a { display: inline-flex; align-items: center; min-height: 44px; font-size: 15px; color: var(--foot-ink-2); text-decoration: none; transition: color var(--spring-fast); }
 .site-foot nav a:hover { color: var(--foot-ink); }
+.site-foot :focus-visible { outline-color: var(--foot-ink); }
 @media (max-width: 760px) {
   .site-foot { grid-template-columns: minmax(0, 1fr); gap: 20px; padding: 28px 24px 20px; }
   .site-foot nav { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 16px; }
