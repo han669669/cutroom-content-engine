@@ -102,3 +102,26 @@ export const upsert = internalMutation({
     });
   },
 });
+
+export const getDocument = internalQuery({
+  args: { businessId: v.string() },
+  handler: async (ctx, args) => {
+    const row = await ctx.db
+      .query("draftDocuments")
+      .withIndex("by_business", (q) => q.eq("businessId", args.businessId))
+      .unique();
+    return row?.url ?? null;
+  },
+});
+
+export const saveDocument = internalMutation({
+  args: { businessId: v.string(), url: v.string() },
+  handler: async (ctx, args) => {
+    const row = await ctx.db
+      .query("draftDocuments")
+      .withIndex("by_business", (q) => q.eq("businessId", args.businessId))
+      .unique();
+    if (row) await ctx.db.patch(row._id, args);
+    else await ctx.db.insert("draftDocuments", args);
+  },
+});

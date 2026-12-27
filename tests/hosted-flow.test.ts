@@ -124,6 +124,24 @@ it("guides a new person from sign-in to three drafts that update in place", asyn
   expect((await call(client, "get_brand_voice")).profile).toMatchObject({ tagline: "Sea first", toneTraits: ["warm"] });
 });
 
+it("gives the guide in a tool result and keeps one document link for later chats", async () => {
+  const [client, other] = [await signIn({}, { workspace: "new" }), await signIn({}, { workspace: "new" })];
+  const start = await call(client, "get_onboarding_status");
+  expect(start.guide).toContain("GUIDED FLOW");
+  expect(start.guide).toBe(client.getInstructions());
+  const save = () => call(client, "save_content_drafts", { drafts: [draft("x_company", "One")] });
+  expect((await save()).nextAction).toContain("save_drafts_document");
+
+  const url = "https://claude.ai/artifact/example";
+  await call(client, "save_drafts_document", { url: "https://claude.ai/artifact/first" });
+  await call(client, "save_drafts_document", { url });
+  expect((await save()).nextAction).toContain(`Update that same document now`);
+  expect((await save()).nextAction).toContain(url);
+  expect((await call(client, "open_drafts")).documentUrl).toBe(url);
+  expect((await call(other, "get_onboarding_status")).documentUrl).toBeNull();
+  await expect(call(client, "save_drafts_document", { url: "javascript:alert(1)" })).rejects.toThrow("Only http and https");
+});
+
 it("serves the drafts page to MCP Apps hosts and hides owner tools", async () => {
   const client = await signIn({}, { workspace: "new" });
   expect(client.getServerCapabilities()).toMatchObject({ resources: {}, tools: {} });
@@ -239,7 +257,7 @@ it("stops guests from filling the database, but never the owner", async () => {
   const [ana, ben] = [await signIn({}, { workspace: "new" }), await signIn({}, { workspace: "new" })];
   const big = { title: "Big", rawText: "\u6f6e".repeat(40_000) };
   for (let i = 0; i < 8; i += 1) await call(ana, "ingest_video_source", big);
-  await expect(call(ana, "ingest_video_source", big)).rejects.toThrow("Rate limit reached");
+  await expect(call(ana, "ingest_video_source", big)).rejects.toThrow("daily storage limit");
   await call(ben, "ingest_video_source", big);
   const stored = await t.run((ctx) => ctx.db.query("mediaItems").first());
   expect(stored).toMatchObject({ transcript: big.rawText });
@@ -249,7 +267,7 @@ it("stops guests from filling the database, but never the owner", async () => {
     const all = (await ctx.db.query("guestUsage").collect()).find((row) => row.scope === "all")!;
     await ctx.db.patch(all._id, { day: "2020-01-01", totalBytes: 250_000_000 });
   });
-  await expect(call(ben, "save_content_drafts", { drafts: [draft("x_company", "No room")] })).rejects.toThrow("Rate limit reached");
+  await expect(call(ben, "save_content_drafts", { drafts: [draft("x_company", "No room")] })).rejects.toThrow("storage for guests is full");
   const { workspaceKey } = await t.action(internal.workspace.createOwnerWorkspaceKey, {});
   const owner = await signIn({}, { workspace: "key", key: workspaceKey });
   expect((await call(owner, "save_content_drafts", { drafts: [draft("x_company", "Owner")] })).saved).toBe(1);

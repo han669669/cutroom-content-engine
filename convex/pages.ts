@@ -822,7 +822,7 @@ export function renderConnectPage(mcpUrl: string): string {
           <ul class="tools-list steps">
             <li><code>1</code><span>Select Add to Claude, then confirm the name and address.</span></li>
             <li><code>2</code><span>Select Connect and create your private workspace.</span></li>
-            <li><code>3</code><span>Start a chat and say &ldquo;Set up Cutroom&rdquo;.</span></li>
+            <li><code>3</code><span>Start a chat and say &ldquo;Set up Cutroom and keep my drafts in one Claude Doc&rdquo;.</span></li>
           </ul>
           <div class="cta-row">
             <a class="btn btn-primary btn-sm" href="${safeAddToClaudeUrl}" target="_blank" rel="noreferrer">Add to Claude</a>
@@ -861,8 +861,8 @@ export function renderConnectPage(mcpUrl: string): string {
         <h2>What happens next</h2>
         <ul class="tools-list steps">
           <li><code>1</code><span>Your assistant asks about your brand and 3 to 5 things you wrote. It saves your writing rules.</span></li>
-          <li><code>2</code><span>You add a video. ChatGPT can watch an attached video on supported plans. Claude cannot, so Cutroom gives you a prompt for your own Gemini tab.</span></li>
-          <li><code>3</code><span>Your LinkedIn, X and Contra drafts appear on one Cutroom page. The page updates itself, so you do not search the chat.</span></li>
+          <li><code>2</code><span>Cutroom gives you a prompt. Run it with your video in your own Gemini tab, then paste the reply in the chat.</span></li>
+          <li><code>3</code><span>Your LinkedIn, X and Contra drafts appear on one Cutroom page. The page updates itself, so you do not search the chat. In Claude, you can also keep them in one Claude Doc.</span></li>
           <li><code>4</code><span>You copy each post and publish it yourself.</span></li>
         </ul>
       </div>
