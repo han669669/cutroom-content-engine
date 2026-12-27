@@ -311,7 +311,7 @@ export function ConnectConsentPage() {
                     backgroundColor: "var(--color-background-secondary)",
                   }}
                 >
-                  <p className="text-[11px]" style={{ color: "var(--color-text-tertiary)" }}>
+                  <p className="text-xs" style={{ color: "var(--color-text-tertiary)" }}>
                     Device verification code
                   </p>
                   <p className="mt-1 font-mono text-base font-bold tracking-widest tabular-nums">
@@ -433,13 +433,13 @@ export function ConnectConsentPage() {
               }}
             >
               <p className="font-semibold">Copy this API key now (shown once):</p>
-              <code className="mt-1 block break-anywhere font-mono text-[11px]">{issuedApiKey}</code>
+              <code className="mt-1 block break-anywhere font-mono text-xs">{issuedApiKey}</code>
             </div>
           ) : null}
 
           <div className="mt-3 rounded-lg border p-3" style={{ borderColor: "var(--color-border-tertiary)", backgroundColor: "var(--color-background-tertiary)" }}>
             <p className="font-semibold">Owner CLI fallback (while browser sign-in is off):</p>
-            <code className="mt-1 block break-anywhere font-mono text-[11px]">{cliMintCommand}</code>
+            <code className="mt-1 block break-anywhere font-mono text-xs">{cliMintCommand}</code>
           </div>
 
           {connections.length > 0 ? (
@@ -461,7 +461,7 @@ export function ConnectConsentPage() {
                   <button
                     type="button"
                     onClick={() => void handleRevoke(conn.id)}
-                    className="btn-press inline-flex min-h-[38px] items-center gap-1 rounded border px-2.5 text-[11px]"
+                    className="btn-press inline-flex min-h-[38px] items-center gap-1 rounded border px-2.5 text-xs"
                     style={{ borderColor: "var(--color-border-secondary)" }}
                   >
                     <Trash2 className="h-3 w-3" />

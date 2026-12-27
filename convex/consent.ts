@@ -35,6 +35,7 @@ function page(title: string, body: string, status = 200): Response {
     .consent h2 { font-size: 18px; margin: 28px 0 6px; padding-top: 24px; border-top: 1px solid var(--ring); }
     .consent p { margin: 0 0 12px; color: var(--ink-2); overflow-wrap: anywhere; }
     .consent p:last-child { margin-bottom: 0; }
+    .consent .back { margin-top: 28px; }
     .consent .warn { padding: 12px 14px; background: var(--sunken); border-radius: var(--r-inner); color: var(--ink); }
     .consent label { display: flex; align-items: flex-start; gap: 12px; min-height: 44px; padding: 10px 0; }
     .consent input[type="radio"], .consent input[type="checkbox"] { flex: none; width: 20px; height: 20px; margin: 2px 0 0; accent-color: var(--ink); }
@@ -318,7 +319,7 @@ export async function showSettings(ctx: ActionCtx, req: Request): Promise<Respon
       </form>
     </details>`
     }
-    <p><a href="/connect">Back to the connection guide</a></p>`,
+    <p class="back"><a href="/connect">Back to the connection guide</a></p>`,
   );
 }
 

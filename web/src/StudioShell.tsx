@@ -95,50 +95,50 @@ export interface StudioShellProps {
 export function StudioSkeleton() {
   return (
     <div
-      className="mx-auto max-w-[1008px] px-[10.5px] py-[14px] sm:p-[21px]"
+      className="mx-auto max-w-[1152px] px-[12px] py-[16px] sm:p-[24px]"
       aria-busy="true"
       aria-label="Loading workspace"
     >
       <div
-        className="flex flex-wrap items-start justify-between gap-3 border-b pb-[14px] sm:items-center"
+        className="flex flex-wrap items-start justify-between gap-3 border-b pb-[16px] sm:items-center"
         style={{ borderColor: "var(--color-border-tertiary)" }}
       >
-        <div className="flex items-center gap-[10.5px]">
-          <div className="skeleton h-[35px] w-[35px] shrink-0 rounded-[10px]" />
+        <div className="flex items-center gap-[12px]">
+          <div className="skeleton h-[40px] w-[40px] shrink-0 rounded-[11.43px]" />
           <div className="space-y-1.5">
             <div className="flex flex-wrap items-center gap-2">
-              <div className="skeleton h-[24px] w-[63px]" />
-              <div className="skeleton h-[23px] w-[87px] rounded-full" />
-              <div className="skeleton h-[23px] w-[123px] rounded-full" />
+              <div className="skeleton h-[27.43px] w-[72px]" />
+              <div className="skeleton h-[26.29px] w-[99.43px] rounded-full" />
+              <div className="skeleton h-[26.29px] w-[140.57px] rounded-full" />
             </div>
-            <div className="skeleton h-[14px] w-[260px] sm:w-[360px]" />
+            <div className="skeleton h-[16px] w-[297.14px] sm:w-[411.43px] max-w-full" />
           </div>
         </div>
-        <div className="skeleton h-[44px] w-[79px] rounded-full" />
+        <div className="skeleton h-[50.29px] w-[90.29px] rounded-full" />
       </div>
 
-      <div className="mt-[14px] flex gap-2 overflow-hidden pb-[3.5px]">
-        <div className="skeleton h-[44px] w-[142px] shrink-0 rounded-full" />
-        <div className="skeleton h-[44px] w-[114px] shrink-0 rounded-full" />
-        <div className="skeleton h-[44px] w-[113px] shrink-0 rounded-full" />
-        <div className="skeleton h-[44px] w-[119px] shrink-0 rounded-full" />
-        <div className="skeleton h-[44px] w-[129px] shrink-0 rounded-full" />
+      <div className="mt-[16px] flex gap-2 overflow-hidden pb-[4px]">
+        <div className="skeleton h-[50.29px] w-[162.29px] shrink-0 rounded-full" />
+        <div className="skeleton h-[50.29px] w-[130.29px] shrink-0 rounded-full" />
+        <div className="skeleton h-[50.29px] w-[129.14px] shrink-0 rounded-full" />
+        <div className="skeleton h-[50.29px] w-[136px] shrink-0 rounded-full" />
+        <div className="skeleton h-[50.29px] w-[147.43px] shrink-0 rounded-full" />
       </div>
 
-      <div className="mt-[14px] flex flex-wrap gap-2">
-        <div className="skeleton h-[44px] w-[68px] rounded-full" />
-        <div className="skeleton h-[44px] w-[116px] rounded-full" />
-        <div className="skeleton h-[44px] w-[92px] rounded-full" />
-        <div className="skeleton h-[44px] w-[112px] rounded-full" />
+      <div className="mt-[16px] flex flex-wrap gap-2">
+        <div className="skeleton h-[50.29px] w-[77.71px] rounded-full" />
+        <div className="skeleton h-[50.29px] w-[132.57px] rounded-full" />
+        <div className="skeleton h-[50.29px] w-[105.14px] rounded-full" />
+        <div className="skeleton h-[50.29px] w-[128px] rounded-full" />
       </div>
 
-      <div className="mt-[14px] grid gap-[14px] md:grid-cols-[320px_1fr]">
-        <div className="space-y-[7px]">
-          <div className="skeleton h-[114px] w-full rounded-[10.5px]" />
-          <div className="skeleton h-[114px] w-full rounded-[10.5px]" />
-          <div className="skeleton h-[100px] w-full rounded-[10.5px]" />
+      <div className="mt-[16px] grid gap-[16px] lg:grid-cols-[320px_minmax(0,1fr)]">
+        <div className="space-y-[8px]">
+          <div className="skeleton h-[130.29px] w-full rounded-[12px]" />
+          <div className="skeleton h-[130.29px] w-full rounded-[12px]" />
+          <div className="skeleton h-[114.29px] w-full rounded-[12px]" />
         </div>
-        <div className="skeleton h-[474px] w-full rounded-[10.5px] md:h-[449px]" />
+        <div className="skeleton h-[541.71px] w-full rounded-[12px] lg:h-[513.14px]" />
       </div>
     </div>
   );
@@ -342,7 +342,7 @@ export function StudioShell({
                   Cutroom
                 </h1>
                 <span
-                  className="rounded-full px-2 py-0.5 text-[11px] font-medium"
+                  className="rounded-full px-2 py-0.5 text-xs font-medium"
                   style={{
                     backgroundColor: "var(--color-background-secondary)",
                     color: "var(--color-text-secondary)",
@@ -351,7 +351,7 @@ export function StudioShell({
                   {data?.backend === "convex" ? "Convex live" : "Local fallback"}
                 </span>
                 <span
-                  className="rounded-full px-2 py-0.5 text-[11px] font-medium"
+                  className="rounded-full px-2 py-0.5 text-xs font-medium"
                   style={{
                     backgroundColor: "var(--accent-signal-soft)",
                     color: "var(--accent-signal)",
@@ -407,7 +407,10 @@ export function StudioShell({
                 <button
                   key={tab.id}
                   type="button"
-                  onClick={() => onTabChange(tab.id)}
+                  onClick={(event) => {
+                    event.currentTarget.scrollIntoView({ inline: "center", block: "nearest" });
+                    onTabChange(tab.id);
+                  }}
                   className="btn-press inline-flex min-h-[44px] shrink-0 items-center gap-2 rounded-lg border px-3.5 text-xs font-medium"
                   style={{
                     borderColor: active ? "var(--color-border-primary)" : "var(--color-border-tertiary)",
@@ -421,7 +424,7 @@ export function StudioShell({
                   <span>{tab.label}</span>
                   {typeof tab.badge === "number" && tab.badge > 0 ? (
                     <span
-                      className="rounded-full px-1.5 py-0.5 text-[10px] font-semibold tabular-nums"
+                      className="rounded-full px-1.5 py-0.5 text-xs font-semibold tabular-nums"
                       style={{
                         backgroundColor: active ? "var(--accent-signal)" : "var(--accent-signal-soft)",
                         color: active ? "#ffffff" : "var(--accent-signal)",
@@ -512,7 +515,7 @@ export function StudioShell({
                 </p>
               </div>
             ) : (
-              <div className="grid gap-4 lg:grid-cols-[320px_1fr]">
+              <div className="grid gap-4 grid-cols-[minmax(0,1fr)] lg:grid-cols-[320px_minmax(0,1fr)]">
                 <div className="space-y-2">
                   {filteredDrafts.map((draft) => {
                     const selected = activeDraft?.id === draft.id;
@@ -534,7 +537,7 @@ export function StudioShell({
                         <div className="flex items-start justify-between gap-2">
                           <div className="flex min-w-0 items-center gap-2">
                             <span
-                              className="flex h-6 w-6 shrink-0 items-center justify-center rounded-md text-[11px] font-bold"
+                              className="flex h-6 w-6 shrink-0 items-center justify-center rounded-md text-xs font-bold"
                               style={{
                                 backgroundColor: "var(--color-background-secondary)",
                                 color: "var(--color-text-primary)",
@@ -545,7 +548,7 @@ export function StudioShell({
                             <span className="truncate text-xs font-semibold">{draft.title}</span>
                           </div>
                           <span
-                            className="shrink-0 rounded-full px-2 py-0.5 text-[10px] font-medium"
+                            className="shrink-0 rounded-full px-2 py-0.5 text-xs font-medium"
                             style={{ backgroundColor: badge.bg, color: badge.fg }}
                           >
                             {badge.label}
@@ -558,7 +561,7 @@ export function StudioShell({
                           {draft.topHook}
                         </p>
                         <div
-                          className="mt-2.5 flex flex-wrap items-center gap-3 text-[11px] tabular-nums"
+                          className="mt-2.5 flex flex-wrap items-center gap-3 text-xs tabular-nums"
                           style={{ color: "var(--color-text-tertiary)" }}
                         >
                           <span>Voice {draft.voiceLint.score}/100</span>
@@ -583,7 +586,7 @@ export function StudioShell({
                     <div className="flex flex-wrap items-start justify-between gap-3">
                       <div className="min-w-0">
                         <p
-                          className="text-[11px] font-medium uppercase tracking-wider"
+                          className="text-xs font-medium uppercase tracking-wider"
                           style={{ color: "var(--color-text-tertiary)" }}
                         >
                           {CHANNEL_LABELS[activeDraft.channel]} · Manual posting
@@ -892,7 +895,7 @@ export function StudioShell({
                             {activeKit.tags.map((tag) => (
                               <span
                                 key={tag}
-                                className="rounded-full px-2 py-0.5 text-[11px]"
+                                className="rounded-full px-2 py-0.5 text-xs"
                                 style={{ backgroundColor: "var(--color-background-primary)" }}
                               >
                                 #{tag}
@@ -947,7 +950,7 @@ export function StudioShell({
 
         {/* TAB 2: INGEST & CLIPS */}
         {selectedTab === "ingest" ? (
-          <section className="panel-enter mt-4 grid gap-4 lg:grid-cols-2">
+          <section className="panel-enter mt-4 grid grid-cols-[minmax(0,1fr)] gap-4 lg:grid-cols-2">
             <div
               className="rounded-xl border p-4 sm:p-5"
               style={{
@@ -1126,7 +1129,7 @@ export function StudioShell({
                       type="number"
                       value={qaDrift}
                       onChange={(e) => setQaDrift(Number(e.target.value))}
-                      className="min-h-[38px] w-20 rounded border px-2 text-xs"
+                      className="min-h-[44px] w-20 rounded border px-2 text-xs"
                       style={{
                         borderColor: "var(--color-border-secondary)",
                         backgroundColor: "var(--color-background-tertiary)",
@@ -1191,7 +1194,7 @@ export function StudioShell({
                       <div className="flex items-center justify-between gap-2">
                         <span className="font-semibold break-anywhere">{clip.title}</span>
                         <span
-                          className="rounded-full px-2 py-0.5 text-[10px] font-semibold uppercase"
+                          className="rounded-full px-2 py-0.5 text-xs font-semibold uppercase"
                           style={{
                             backgroundColor:
                               clip.qaStatus === "flagged"
@@ -1209,14 +1212,14 @@ export function StudioShell({
                       <p className="mt-1" style={{ color: "var(--color-text-secondary)" }}>
                         Top hook: &ldquo;{clip.topTextHook}&rdquo; · {clip.aspectRatio} {clip.framing}
                       </p>
-                      <p className="mt-1 text-[11px]" style={{ color: "var(--color-text-tertiary)" }}>
+                      <p className="mt-1 text-xs" style={{ color: "var(--color-text-tertiary)" }}>
                         Cleaned: {clip.cleanedCaptions[0]?.text ?? "—"}
                       </p>
                       <ul className="mt-2 space-y-1">
                         {clip.qaIssues.map((issue) => (
                           <li
                             key={`${clip.id}-${issue.code}`}
-                            className="break-anywhere text-[11px]"
+                            className="break-anywhere text-xs"
                             style={{
                               color:
                                 issue.severity === "error"
@@ -1243,13 +1246,13 @@ export function StudioShell({
                     >
                       <div className="flex items-center justify-between gap-2">
                         <span className="font-semibold break-anywhere">{item.title}</span>
-                        <span className="rounded bg-black/5 px-1.5 py-0.5 text-[10px] uppercase">{item.type}</span>
+                        <span className="rounded bg-black/5 px-1.5 py-0.5 text-xs uppercase">{item.type}</span>
                       </div>
                       <p className="mt-1 tabular-nums" style={{ color: "var(--color-text-tertiary)" }}>
                         Fillers: {item.fillerCount} · Landing pauses: {item.keptPauses.length}
                       </p>
                       {item.linkDossiers.length > 0 ? (
-                        <p className="mt-1 break-anywhere text-[11px]" style={{ color: "var(--color-text-secondary)" }}>
+                        <p className="mt-1 break-anywhere text-xs" style={{ color: "var(--color-text-secondary)" }}>
                           Links: {item.linkDossiers.map((d) => `${d.title} (${d.source})`).join(", ")}
                         </p>
                       ) : null}
@@ -1263,7 +1266,7 @@ export function StudioShell({
 
         {/* TAB 3: VOICE & SKILLS */}
         {selectedTab === "voice" ? (
-          <section className="panel-enter mt-4 grid gap-4 lg:grid-cols-[340px_1fr]">
+          <section className="panel-enter mt-4 grid grid-cols-[minmax(0,1fr)] gap-4 lg:grid-cols-[340px_minmax(0,1fr)]">
             <div
               className="rounded-xl border p-4 sm:p-5"
               style={{
@@ -1271,7 +1274,7 @@ export function StudioShell({
                 backgroundColor: "var(--color-background-primary)",
               }}
             >
-              <p className="text-[11px] font-medium uppercase tracking-wider" style={{ color: "var(--color-text-tertiary)" }}>
+              <p className="text-xs font-medium uppercase tracking-wider" style={{ color: "var(--color-text-tertiary)" }}>
                 Brand Voice Pack
               </p>
               <h2 className="mt-0.5 text-sm font-semibold">{voice?.name}</h2>
@@ -1281,11 +1284,11 @@ export function StudioShell({
                   <li key={rule}>{rule}</li>
                 ))}
               </ul>
-              <p className="mt-3 text-[11px]" style={{ color: "var(--color-text-tertiary)" }}>
+              <p className="mt-3 text-xs" style={{ color: "var(--color-text-tertiary)" }}>
                 5–10 real published voice samples deferred to backlog.
               </p>
               <div className="mt-4">
-                <p className="text-[11px] font-semibold" style={{ color: "var(--color-text-danger)" }}>
+                <p className="text-xs font-semibold" style={{ color: "var(--color-text-danger)" }}>
                   Prohibited verticals
                 </p>
                 <p className="mt-1 text-xs" style={{ color: "var(--color-text-tertiary)" }}>
@@ -1458,7 +1461,7 @@ export function StudioShell({
                       <span className="break-anywhere">
                         <strong>{CHANNEL_LABELS[log.channel]}</strong> · {log.provider} — {log.message}
                       </span>
-                      <span className="text-[10px] uppercase" style={{ color: "var(--color-text-tertiary)" }}>
+                      <span className="text-xs uppercase" style={{ color: "var(--color-text-tertiary)" }}>
                         {log.action.replace("_", " ")}
                       </span>
                     </div>
@@ -1471,7 +1474,7 @@ export function StudioShell({
 
         {/* TAB 5: CONNECT & MVP STACK */}
         {selectedTab === "connect" ? (
-          <section className="panel-enter mt-4 grid gap-4 md:grid-cols-2">
+          <section className="panel-enter mt-4 grid grid-cols-[minmax(0,1fr)] gap-4 md:grid-cols-2">
             <div
               className="rounded-xl border p-4 sm:p-5"
               style={{
@@ -1497,14 +1500,14 @@ export function StudioShell({
                     <button
                       type="button"
                       onClick={() => copySnippet("url", remoteMcpUrl)}
-                      className="btn-press inline-flex min-h-[38px] items-center gap-1 rounded px-2.5 text-[11px]"
+                      className="btn-press inline-flex min-h-[44px] items-center gap-1 rounded px-2.5 text-xs"
                       style={{ backgroundColor: "var(--color-background-secondary)" }}
                     >
                       <Clipboard className="h-3 w-3" />
                       {copiedId === "url" ? "Copied" : "Copy"}
                     </button>
                   </div>
-                  <code className="mt-1 block break-anywhere font-mono text-[11px]">{remoteMcpUrl}</code>
+                  <code className="mt-1 block break-anywhere font-mono text-xs">{remoteMcpUrl}</code>
                 </div>
 
                 <div
@@ -1520,14 +1523,14 @@ export function StudioShell({
                       href="/llms.txt"
                       target="_blank"
                       rel="noreferrer"
-                      className="inline-flex items-center gap-1 font-medium underline"
+                      className="inline-flex min-h-[44px] items-center gap-1 font-medium underline"
                       style={{ color: "var(--color-text-info)" }}
                     >
                       Open
                       <ExternalLink className="h-3 w-3" />
                     </a>
                   </div>
-                  <code className="mt-1 block break-anywhere font-mono text-[11px]">{llmsTxtUrl}</code>
+                  <code className="mt-1 block break-anywhere font-mono text-xs">{llmsTxtUrl}</code>
                 </div>
 
                 <div
@@ -1542,18 +1545,18 @@ export function StudioShell({
                     <button
                       type="button"
                       onClick={() => copySnippet("grok", grokDesktopConfig)}
-                      className="btn-press inline-flex min-h-[38px] items-center gap-1 rounded px-2.5 text-[11px]"
+                      className="btn-press inline-flex min-h-[44px] items-center gap-1 rounded px-2.5 text-xs"
                       style={{ backgroundColor: "var(--color-background-secondary)" }}
                     >
                       <Clipboard className="h-3 w-3" />
                       {copiedId === "grok" ? "Copied" : "Copy"}
                     </button>
                   </div>
-                  <pre className="mt-1.5 overflow-x-auto font-mono text-[11px]">{grokDesktopConfig}</pre>
+                  <pre className="mt-1.5 overflow-x-auto font-mono text-xs">{grokDesktopConfig}</pre>
                   {!embedded ? (
                     <a
                       href="/connect"
-                      className="mt-2 inline-flex items-center gap-1 font-medium underline"
+                      className="mt-2 inline-flex min-h-[44px] items-center gap-1 font-medium underline"
                       style={{ color: "var(--color-text-info)" }}
                     >
                       Open /connect OAuth consent page
@@ -1573,14 +1576,14 @@ export function StudioShell({
                     <button
                       type="button"
                       onClick={() => copySnippet("cmd", inspectorCmd)}
-                      className="btn-press inline-flex min-h-[38px] items-center gap-1 rounded px-2.5 text-[11px]"
+                      className="btn-press inline-flex min-h-[44px] items-center gap-1 rounded px-2.5 text-xs"
                       style={{ backgroundColor: "var(--color-background-secondary)" }}
                     >
                       <Clipboard className="h-3 w-3" />
                       {copiedId === "cmd" ? "Copied" : "Copy"}
                     </button>
                   </div>
-                  <code className="mt-1 block break-anywhere font-mono text-[11px]">{inspectorCmd}</code>
+                  <code className="mt-1 block break-anywhere font-mono text-xs">{inspectorCmd}</code>
                 </div>
               </div>
             </div>
@@ -1606,7 +1609,7 @@ export function StudioShell({
                     <div className="flex items-center justify-between gap-2">
                       <span className="font-semibold">{item.label}</span>
                       <span
-                        className="rounded-full px-2 py-0.5 text-[10px] font-medium uppercase"
+                        className="rounded-full px-2 py-0.5 text-xs font-medium uppercase"
                         style={{
                           backgroundColor:
                             item.mode === "live"
@@ -1625,7 +1628,7 @@ export function StudioShell({
                         {item.mode.replace("_", " ")}
                       </span>
                     </div>
-                    <p className="mt-1 text-[11px] break-anywhere" style={{ color: "var(--color-text-tertiary)" }}>
+                    <p className="mt-1 text-xs break-anywhere" style={{ color: "var(--color-text-tertiary)" }}>
                       {item.detail}
                     </p>
                   </div>

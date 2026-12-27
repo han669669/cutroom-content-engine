@@ -3,6 +3,8 @@ import { Client, StreamableHTTPClientTransport } from "@modelcontextprotocol/cli
 import mcpTest from "@convex-dev/mcp/test";
 import { convexTest } from "convex-test";
 import { beforeEach, expect, it, vi } from "vitest";
+import { GUEST_LIMITS } from "../convex/notifications";
+import { GUEST_WORKSPACE_DAY_PAGES } from "../convex/research";
 import schema from "../convex/schema";
 
 const SITE = "https://cutroom.test";
@@ -536,4 +538,28 @@ it("keeps workspaces from before the access value working until their key is rep
   expect((await call(old, "open_drafts")).drafts).toEqual([]);
   await change(mine, { action: "replace", key: await nextKeyOn(mine), disconnect: "yes" });
   await expect(call(old, "open_drafts")).rejects.toThrow();
+});
+
+it("shows the pricing page with the limits that the code applies", async () => {
+  const response = await t.fetch("/pricing");
+  const html = await response.text();
+  expect(response.status).toBe(200);
+  expect(html).toContain("Cutroom is free.");
+  expect(html).toContain(`<dt>Text saved each day</dt><dd>${GUEST_LIMITS.dayMb} MB</dd>`);
+  expect(html).toContain(`<dt>Web pages read each day</dt><dd>${GUEST_WORKSPACE_DAY_PAGES}</dd>`);
+});
+
+it("gives every app its own setup steps and links pricing from each public page", async () => {
+  const connect = await (await t.fetch("/connect")).text();
+  for (const id of ["claude", "chatgpt", "other"]) {
+    expect(connect).toContain(`aria-controls="${id}"`);
+    expect(connect).toContain(`id="${id}" role="tabpanel"`);
+  }
+  expect(connect).toContain(`connectorUrl=${encodeURIComponent("https://cutroom.test/mcp")}`);
+  expect(connect).toContain("grok mcp add --transport http cutroom https://cutroom.test/mcp");
+  expect(connect).toContain('href="https://claude.ai/new?q=Set%20up%20Cutroom"');
+  expect(connect).toContain('href="https://chatgpt.com/?prompt=Set%20up%20Cutroom"');
+  for (const path of ["/", "/connect", "/pricing"]) {
+    expect(await (await t.fetch(path)).text()).toContain('href="/pricing"');
+  }
 });

@@ -73,6 +73,12 @@ function copyBox(id: string, text: string, label: string): string {
           </div>`;
 }
 
+/** The chat opens with the message filled in. The copy box stays, because only Claude Desktop documents this link. */
+function startChat(app: string, url: string, id: string, message: string, help: string): string {
+  return `<a class="btn btn-secondary step-btn" href="${escapeHtml(url + encodeURIComponent(message))}" target="_blank" rel="noreferrer">Start in ${app}</a>
+                <p>${help}</p>${copyBox(id, message, "Copy message")}`;
+}
+
 export const SHARED_STYLES = `
 :root {
   --floor: #fafafa;
@@ -188,13 +194,7 @@ a { color: inherit; }
 }
 .nav-text:hover, .nav-text[aria-current] { color: var(--ink); }
 .nav-text:hover { background: var(--hover); }
-@media (max-width: 640px) {
-  .nav-text { display: inline-flex; align-items: center; min-height: 44px; }
-}
-@media (max-width: 480px) {
-  .nav { gap: 8px; }
-  .nav-wide { display: none; }
-}
+
 
 .btn {
   display: inline-flex;
@@ -232,7 +232,7 @@ a { color: inherit; }
   position: relative;
   width: 100%;
   overflow: hidden;
-  background: linear-gradient(180deg, #dbe9f5 0%, #c9dff0 52%, #b59a58 100%);
+  background: linear-gradient(180deg, #eef0f2 0%, #dfe3e6 52%, #b9bfc2 100%);
   background-repeat: no-repeat;
   background-clip: padding-box;
   border-top: 1px solid var(--ring);
@@ -260,7 +260,7 @@ a { color: inherit; }
 }
 @media (prefers-color-scheme: dark) {
   .hero-band {
-    background: linear-gradient(180deg, #1b222c 0%, #242b33 52%, #3a3322 100%);
+    background: linear-gradient(180deg, #1b1b1b 0%, #232425 52%, #2f3132 100%);
     background-repeat: no-repeat;
     background-clip: padding-box;
   }
@@ -521,8 +521,17 @@ a { color: inherit; }
   .hero-price { font-size: 80px; }
 }
 @media (pointer: coarse) {
-  .tab-btn { min-height: 44px; }
-  .btn-sm { min-height: 44px; }
+  .tab-btn, .btn-sm, .brand, .nav-text, footer a { min-width: 44px; min-height: 44px; }
+  .nav-text { display: inline-flex; align-items: center; }
+}
+@media (max-width: 480px) {
+  .nav { gap: 8px; }
+  .nav-text.nav-wide { display: none; }
+}
+@media (max-width: 359px) {
+  .nav .nav-text { padding: 8px; }
+  .nav .btn { padding: 0 12px; }
+  .tab-btn { padding: 0 8px; }
 }
 
 .hero-short { padding-bottom: 132px; }
@@ -544,6 +553,7 @@ a { color: inherit; }
 .setup-act h2, .section h2 { margin: 0; font-size: 26px; font-weight: 600; letter-spacing: -0.03em; line-height: 1.15; }
 .setup-act p { margin: 0; color: var(--ink-2); }
 .setup-act .small, .small { font-size: 14px; color: var(--ink-3); }
+.step-btn { margin: 8px 0 10px; }
 .setup-act .btn { min-height: 52px; font-size: 16px; margin-top: 8px; }
 .steps {
   margin: 0;
@@ -787,7 +797,7 @@ export function renderLandingPage(): string {
 
   <main>
     <section class="hero-band">
-      ${heroPhoto(31934685, "center 54%")}
+      ${heroPhoto(36499252, "center 45%")}
       <div class="hero">
         <h1>One video in. Three drafts you&rsquo;d actually post.</h1>
         <p class="sub">LinkedIn, X, and Contra. Connects to Claude, ChatGPT or Grok Build over MCP.</p>
@@ -970,7 +980,7 @@ export function renderConnectPage(mcpUrl: string): string {
             <ol class="steps setup-steps">
               <li><h3>Add it</h3><p>Select Add to Claude, then confirm the name and address.</p></li>
               <li><h3>Approve once</h3><p>Select Connect. Cutroom creates your private workspace.</p></li>
-              <li><h3>Start a chat and send this</h3>${copyBox("say-claude", "Set up Cutroom and keep my drafts in one Claude Doc", "Copy message")}</li>
+              <li><h3>Start your first draft</h3>${startChat("Claude", "https://claude.ai/new?q=", "say-claude", "Set up Cutroom", "The message is filled in. Select Send. If the box is empty, copy this:")}</li>
             </ol>
           </div>
 
@@ -986,7 +996,7 @@ export function renderConnectPage(mcpUrl: string): string {
               <li><h3>Add a server</h3><p>In Plugins, select plus, then Add custom MCP server.</p></li>
               <li><h3>Paste the address</h3><p>Name it Cutroom. Paste the address under Connection and select OAuth.</p></li>
               <li><h3>Create and approve</h3><p>Read the warning, select Create as a plugin, install it, then connect your workspace.</p></li>
-              <li><h3>Start a chat, type @, select Cutroom and send this</h3>${copyBox("say-chatgpt", "Set up Cutroom", "Copy message")}</li>
+              <li><h3>Start your first draft</h3>${startChat("ChatGPT", "https://chatgpt.com/?prompt=", "say-chatgpt", "Set up Cutroom", "The message is filled in. Type @, select Cutroom, then select Send. If the box is empty, copy this:")}</li>
             </ol>
           </div>
 
@@ -1009,11 +1019,11 @@ export function renderConnectPage(mcpUrl: string): string {
       </section>
 
       <section class="section">
-        <h2>Then, in the chat</h2>
+        <h2>From your video to three drafts</h2>
         <div class="trio">
           <div><h3>Your voice</h3><p>Paste 3 to 5 things you wrote. Cutroom saves your writing rules.</p></div>
           <div><h3>Your video</h3><p>Run our prompt with your video in your own Gemini tab. Paste the reply.</p></div>
-          <div><h3>Your drafts</h3><p>LinkedIn, X and Contra drafts appear on one page. You copy and post them yourself.</p></div>
+          <div><h3>Your drafts</h3><p>LinkedIn, X and Contra drafts appear on one card in the chat. You copy and post them yourself.</p></div>
         </div>
       </section>
 
@@ -1073,6 +1083,9 @@ export interface PricingLimits {
   allDayMb: number;
   allTotalMb: number;
   writesPerMinute: number;
+  dayPages: number;
+  allDayPages: number;
+  allMonthPages: number;
 }
 
 export function renderPricingPage(limits: PricingLimits): string {
@@ -1117,7 +1130,7 @@ export function renderPricingPage(limits: PricingLimits): string {
       </section>
 
       <section class="section">
-        <h2>What you bring</h2>
+        <h2>What you need</h2>
         <div class="trio">
           <div><h3>An assistant</h3><p>Claude works on every plan, Free included. ChatGPT needs a plan that allows custom MCP servers. Grok Build also works.</p></div>
           <div><h3>A Google account</h3><p>You open Gemini in your own browser to watch the video.</p></div>
@@ -1128,19 +1141,20 @@ export function renderPricingPage(limits: PricingLimits): string {
 
       <section class="section split">
         <div>
-          <h2 style="margin-bottom:20px">The limits</h2>
+          <h2 style="margin-bottom:20px">What free includes</h2>
           <dl class="limits">
             <div><dt>Text saved each day</dt><dd>${limits.dayMb} MB</dd></div>
             <div><dt>Text saved in total</dt><dd>${limits.totalMb} MB</dd></div>
             <div><dt>Changes each minute</dt><dd>${limits.writesPerMinute}</dd></div>
+            <div><dt>Web pages read each day</dt><dd>${limits.dayPages}</dd></div>
           </dl>
-          <p class="small">1 MB is about 150,000 English words. All free workspaces also share ${limits.allDayMb} MB a day and ${limits.allTotalMb} MB in total. At a limit you cannot save, but you can still read and copy your drafts.</p>
+          <p class="small">1 MB is about 150,000 English words. All free workspaces also share ${limits.allDayMb} MB a day, ${limits.allTotalMb} MB in total, and ${limits.allDayPages} web pages a day or ${limits.allMonthPages} a month. If storage is full you cannot save, but you can still read and copy your drafts.</p>
         </div>
 
         <div class="faq">
-          <h2 style="margin-bottom:20px">Before you ask</h2>
+          <h2 style="margin-bottom:20px">Charges, privacy and leaving</h2>
           <details><summary>Can Cutroom charge me later?</summary><p>There is no paid plan today. Cutroom never asks for a payment card, so it has nothing to charge.</p></details>
-          <details><summary>What does Cutroom keep?</summary><p>Your brand voice, video notes and drafts, in a private workspace. A cookie in your browser holds the key. To stop abuse, Cutroom keeps a scrambled form of your network address for 24 hours.</p></details>
+          <details><summary>What does Cutroom keep?</summary><p>Your brand voice, video notes, drafts and the names of the apps you connect, in a private workspace. A cookie in your browser holds the key. To stop abuse, Cutroom keeps a scrambled form of your network address for 24 hours.</p></details>
           <details><summary>What if I lose my workspace key?</summary><p>Nobody can recover it, because Cutroom has no email address for you. Save a copy from your <a href="/connect/settings">workspace settings</a>.</p></details>
           <details><summary>How do I leave?</summary><p>Delete everything from your <a href="/connect/settings">workspace settings</a>. You do not need to contact anyone.</p></details>
         </div>

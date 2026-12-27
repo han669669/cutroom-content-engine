@@ -4,6 +4,7 @@ import { changeSettings, decideConnect, showConnect, showSettings } from "./cons
 import { registerMcpRoutes } from "./mcpHttp";
 import { GUEST_LIMITS } from "./notifications";
 import { renderLandingPage, renderPricingPage } from "./pages";
+import { GUEST_DAY_PAGES, GUEST_MONTH_PAGES, GUEST_WORKSPACE_DAY_PAGES } from "./research";
 
 const http = httpRouter();
 
@@ -25,7 +26,7 @@ http.route({
   path: "/pricing",
   method: "GET",
   handler: httpAction(async () => {
-    return new Response(renderPricingPage(GUEST_LIMITS), {
+    return new Response(renderPricingPage({ ...GUEST_LIMITS, dayPages: GUEST_WORKSPACE_DAY_PAGES, allDayPages: GUEST_DAY_PAGES, allMonthPages: GUEST_MONTH_PAGES }), {
       status: 200,
       headers: { "Content-Type": "text/html; charset=utf-8" },
     });
