@@ -693,7 +693,7 @@ export function renderLandingPage(): string {
                 <div class="post-body" id="art-copy"></div>
               </div>
               <div class="post-foot">
-                <span class="post-meta" id="art-meta">602 chars · No hashtags</span>
+                <span class="post-meta" id="art-meta">547 chars · No hashtags</span>
                 <div class="cta-row">
                   <button class="btn btn-primary btn-sm copy-fixed" type="button" id="art-copy-btn">Copy post</button>
                   <a class="btn btn-secondary btn-sm" href="/connect">Connect MCP</a>
@@ -722,18 +722,18 @@ export function renderLandingPage(): string {
       var samples = {
         linkedin: {
           channel: "LinkedIn Company",
-          meta: "602 chars · No hashtags",
-          text: "Most software ads give away the worst part in the first two seconds: the interface.\\n\\nWhen I made a 15-second ad for Papa., I left the product out until the very end. No screen recordings or cursors gliding across a dashboard. Two old friends at a diner, talking like real people.\\n\\nThat felt risky when you only have 15 seconds to explain what you sell.\\n\\nOnce you stop explaining every button, people actually stay to the end. A quick end card lands harder after a story than a walkthrough ever does.\\n\\nIf your product looks boring on a screen, what scene in your customer's week would you shoot instead?"
+          meta: "547 chars · No hashtags",
+          text: "For 41 years, he ordered the same breakfast. Then he saw a photo of the jam.\\n\\nThat is my 15-second ad for Papa., my ad-photo tool. Two regulars sit at a diner counter. One adds the wild blueberry jam to his usual order and gives his reason: \\"I saw the photograph.\\" His friend says, \\"Make that two.\\"\\n\\nI left the app out. You can watch the whole ad and still not know how Papa. works. You do see what a good photo is for.\\n\\nIf your product looks dull on a screen, find the moment when somebody does something different because of it. Film that first."
         },
         x: {
           channel: "X Company",
-          meta: "229/280 chars · No link",
-          text: "Everyone wants their software ad to show the dashboard in the first second.\\n\\nFor Papa., we hid the app until the last three seconds and let two regulars talk over coffee instead.\\n\\nPeople skip feature tours. They stay for a scene."
+          meta: "259/280 chars · No link",
+          text: "The only sales pitch in my ad for Papa. is four words: \\"I saw the photograph.\\"\\n\\nA man has ordered the same breakfast for 41 years. Today he adds the jam. That is his reason.\\n\\nHis friend says, \\"Make that two.\\"\\n\\nPapa. is an ad-photo tool. The app never appears."
         },
         contra: {
           channel: "Contra Community",
-          meta: "600 chars · 4 tags",
-          text: "New 15s commercial for Papa. (heypapa.pro).\\n\\nThe brief was simple: explain an ad-photo tool without making another forgettable screen recording.\\n\\nAlmost every app commercial plays it safe and shows the dashboard immediately. We went the other way and spent the spot on a small-town diner conversation, holding the product reveal for the final three seconds.\\n\\nMade solo using AI video tools and careful manual editing so every frame, label, and line holds up on a real feed. If your brand needs a story-led 30s spot or a pair of 15s ads, I am opening five founding slots at $490 before moving to $990."
+          meta: "310 chars · 4 tags",
+          text: "I made a 15-second ad for an app and left the app out.\\n\\nThe obvious route for Papa., an ad-photo tool, was a screen recording. I wrote a diner scene instead. After 41 years, a man changes his breakfast order because he saw a photo.\\n\\nI wrote, directed and edited it alone, with AI video tools and a manual edit."
         }
       };
 
