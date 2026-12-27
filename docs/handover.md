@@ -22,7 +22,7 @@ Use the README for local access and CI. Studio uses a local-only store and binds
 - **Public routes:**
   - `GET /` (`200`): Mobbin + Fluid Functionalism monochrome landing page, Pexels `31934685` hero with high-contrast mist scrim, autoplaying 15s `Make That Two` spot (`https://commercial.a11studio.pro/media/make-that-two.mp4`, `1280x720`, `1.27 MB`), click-only tab pill, 2026 idea-led LinkedIn/X/Contra drafts.
   - `GET /connect` (`200`): human MCP setup page with `Add to Claude` deep link, inline copy-icon-to-tick buttons inside both code boxes, `Add to ChatGPT` steps, and the consent page for sign-in.
-  - `GET /mcp` (`200` markdown / JSON-RPC): `@convex-dev/mcp` 2026-07-28 endpoint (`15` tools, one private workspace for each person, zero BYOK, `30`/min write rate limit, payload caps, `get_video_analysis_prompt`).
+  - `GET /mcp` (`200` markdown / JSON-RPC): `@convex-dev/mcp` 2026-07-28 endpoint (`20` tools, one private workspace for each person, zero BYOK, `30`/min write rate limit, payload caps, `get_video_analysis_prompt`).
   - `GET /api/voice` (`200`): public distilled brand voice JSON (zero em dashes, zero private-note quotes, zero UEN).
   - `GET /llms.txt` (`200`), `GET /health` (`200`).
   - `GET /demo` (`404`): intentionally deleted.
@@ -38,7 +38,8 @@ Use the README for local access and CI. Studio uses a local-only store and binds
    - Local Studio: load CLS `0` from skeleton to loaded view at `1280x800` and `390x844`.
    - The video autoplays on a normal connection. Under the throttle it had loaded but was still paused 3 seconds after page load. Autoplay on a slow connection is not verified.
 3. **End-to-end Claude and ChatGPT test: ready.** On 27 December 2026 a guest sign-in on the live site saved a voice, a source and three drafts, and updated one draft in place. The real Claude and ChatGPT apps are not verified. Connect from `/connect`, say "Set up Cutroom", add one real video, and confirm that the page shows three drafts and updates after a change. In Claude, also confirm that one Claude Doc updates after a save.
-4. **Build Break Week 2 submission check:** closes **Monday, 28 Dec 2026, 15:59 SGT**. Review `hackathon.md` before submitting.
+4. **Live Anchor Browser check: not done.** Tests use a stand-in for the Anchor API. After deployment, connect as the owner and ask: "Show my Anchor usage, read commercial.a11studio.pro, then research one question." Confirm that the research ends with sources, `creditsUsed` and a replay link.
+5. **Build Break Week 2 submission check:** closes **Monday, 28 Dec 2026, 15:59 SGT**. Review `hackathon.md` before submitting.
 
 ## Key Decisions and Caveats
 

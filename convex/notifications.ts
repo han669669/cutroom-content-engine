@@ -131,8 +131,13 @@ async function reserveGuestStorage(ctx: MutationCtx, workspaceId: string, bytes:
   }
 }
 
-// Gives a deleted workspace's space back to the other guests.
+// Gives a deleted workspace's space back to the other guests. Its page reads still count for everybody.
 export async function releaseGuestStorage(ctx: MutationCtx, workspaceId: string): Promise<void> {
+  const reads = await ctx.db
+    .query("guestPageReads")
+    .withIndex("by_scope", (q) => q.eq("scope", workspaceId))
+    .unique();
+  if (reads) await ctx.db.delete(reads._id);
   const usage = (scope: string) =>
     ctx.db
       .query("guestUsage")

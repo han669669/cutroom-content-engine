@@ -20,6 +20,7 @@ const WORKSPACE_TABLES = [
   ["publishLogs", "by_business"],
   ["notificationOutbox", "by_business"],
   ["agentRuns", "by_business"],
+  ["webResearch", "by_business"],
 ] as const;
 const DELETE_ROWS_PER_TABLE = 20;
 const DISCONNECT_BATCH = 50;

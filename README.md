@@ -21,7 +21,7 @@ Cutroom turns one video into LinkedIn, X, and Contra drafts in your own voice, p
 
 | Part | Path | Deployed? | Details |
 |---|---|---|---|
-| Convex backend + MCP | `convex/` | Yes | `15` tools (`2` for the owner only), one private workspace for each person, `30`/min write limit for each workspace, live drafts page `ui://cutroom/drafts.html`, free-tier Gemini handoff, Anchor Browser REST helper |
+| Convex backend + MCP | `convex/` | Yes | `20` tools (`5` for the owner only), one private workspace for each person, `30`/min write limit for each workspace, live drafts page `ui://cutroom/drafts.html`, free-tier Gemini handoff, Anchor Browser REST helper |
 | Node MCP server | `server/` | No (local only) | `16` tools, `8` resources, `5` prompts, `ui://cutroom/studio.html` Artifacts app, stdio + Streamable HTTP |
 | React Studio UI | `web/` | No (local only) | Human review UI served by `server/` on `127.0.0.1:4317` |
 
@@ -35,7 +35,7 @@ No AWS CLI or Render account is needed.
 | Git + GitHub CLI (`gh`) | Local auth | Push to `han669669/cutroom-content-engine` (triggers Avrea CI) |
 | Convex CLI (`npx convex`) | Local auth or `CONVEX_DEPLOY_KEY` | Deploy `convex/`, inspect logs/data (`cutroom-content-engine`) |
 | `CONVEX_DEPLOY_KEY` | GitHub Actions secret | Used by `.github/workflows/ci.yml` (`deploy-convex`) |
-| `ANCHORBROWSER_API_KEY` | Convex production env | Used by `convex/anchor.ts` (Free plan, empty `{}` body) |
+| `ANCHORBROWSER_API_KEY` | Convex production env | Used by `convex/anchor.ts` (Free plan: no proxy, captcha or stealth options) |
 
 ## Run and Verify Locally
 

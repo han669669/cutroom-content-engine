@@ -47,6 +47,27 @@ export default defineSchema({
     totalBytes: v.number(),
   }).index("by_scope", ["scope"]),
 
+  // Web pages read by guests on the owner's Anchor credits. Same rows as guestUsage.
+  guestPageReads: defineTable({
+    scope: v.string(),
+    day: v.string(),
+    count: v.number(),
+    monthCount: v.number(),
+  }).index("by_scope", ["scope"]),
+
+  webResearch: defineTable({
+    externalId: v.string(),
+    businessId: v.string(),
+    question: v.string(),
+    status: v.union(v.literal("running"), v.literal("done"), v.literal("failed")),
+    resultJson: v.optional(v.string()),
+    error: v.optional(v.string()),
+    creditsUsed: v.optional(v.number()),
+    replayUrl: v.optional(v.string()),
+  })
+    .index("by_business", ["businessId"])
+    .index("by_externalId", ["externalId"]),
+
   voiceProfiles: defineTable({
     businessId: v.string(),
     slug: v.string(),

@@ -7,7 +7,13 @@ import { isOwner } from "./owner";
 
 // @convex-dev/mcp 0.1.0 serves tools only. This layer adds the one read-only
 // UI resource that MCP Apps hosts need, and hides owner-only tools from guests.
-export const OWNER_TOOLS = new Set(["extract_url_with_anchor", "record_morning_tick"]);
+export const OWNER_TOOLS = new Set([
+  "start_web_research",
+  "get_web_research",
+  "capture_page_image",
+  "get_anchor_usage",
+  "record_morning_tick",
+]);
 const MODERN_VERSION = "2026-07-28";
 const TTL_MS = 5 * 60_000;
 
