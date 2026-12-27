@@ -633,7 +633,6 @@ a { color: inherit; }
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 210px), 1fr));
   gap: 24px 32px;
 }
-.trio > div { border-top: 1px solid var(--ring-strong); padding-top: 14px; }
 .doc { padding-top: 56px; }
 .doc h1 { margin: 0 0 14px; font-size: clamp(32px, 6vw, 48px); line-height: 1.08; letter-spacing: -0.035em; font-weight: 600; }
 .doc h1 + .lead { margin-bottom: 48px; }
@@ -641,7 +640,7 @@ a { color: inherit; }
 .services > div { padding: 24px; border-radius: 16px; background: var(--surface); box-shadow: 0 0 0 1px var(--ring); }
 .services h3 { margin: 0 0 8px; font-size: 20px; font-weight: 600; letter-spacing: -0.02em; }
 .services dl { margin: 0; }
-.services dl > div { padding: 12px 0; border-top: 1px solid var(--ring); }
+.services dl > div { padding: 8px 0; }
 .services dt { font-size: 13px; color: var(--ink-3); }
 .services dd { margin: 2px 0 0; }
 .services a { display: inline-block; padding: 11px 0; margin: -9px 0; color: var(--ink); text-underline-offset: 3px; }
@@ -664,10 +663,12 @@ a { color: inherit; }
 .bill dl > div:last-child { border-bottom: none; font-size: 22px; font-weight: 600; letter-spacing: -0.02em; padding-top: 18px; }
 .bill dl > div:last-child > * { color: var(--ink); font-weight: 600; }
 .bill-why { padding: 32px; background: var(--floor); border-left: 1px solid var(--ring); }
-.bill-why { display: flex; flex-direction: column; justify-content: center; }
-.bill-why h2 { margin: 0 0 12px; font-size: 16px; font-weight: 500; color: var(--ink-2); }
-.bill-why p { margin: 0; font-size: 26px; font-weight: 600; line-height: 1.2; letter-spacing: -0.03em; text-wrap: balance; }
-.bill-why p + p { margin-top: 10px; color: var(--ink-3); }
+.bill-why { display: flex; flex-direction: column; justify-content: space-between; gap: 20px; }
+.bill-why h2 { margin: 0; font-size: 16px; font-weight: 500; color: var(--ink-2); }
+.bill-why p { margin: 0; font-size: clamp(32px, 3.6vw, 44px); font-weight: 600; line-height: 1.08; letter-spacing: -0.035em; text-wrap: balance; }
+.bill-why p span { display: block; margin-top: 12px; color: var(--ink-3); }
+.bill-why ul { display: flex; gap: 20px; margin: 0; padding: 0; list-style: none; }
+.bill-why .logo { width: 36px; height: 36px; }
 
 .logo { display: inline-flex; flex: none; width: 28px; height: 28px; }
 .logo svg { width: 100%; height: 100%; }
@@ -698,7 +699,7 @@ a { color: inherit; }
 .need-apps strong { font-size: 17px; font-weight: 600; letter-spacing: -0.015em; color: var(--ink); }
 .need-plus { align-self: center; font-size: 32px; font-weight: 300; color: var(--ink-3); }
 .stats { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-.stats > div { display: flex; flex-direction: column-reverse; justify-content: flex-end; gap: 4px; padding-top: 16px; border-top: 1px solid var(--ring-strong); }
+.stats > div { display: flex; flex-direction: column-reverse; justify-content: flex-end; gap: 4px; }
 .stats dt { color: var(--ink-2); }
 .stats dd { margin: 0; font-size: clamp(30px, 4.4vw, 40px); font-weight: 600; line-height: 1.1; letter-spacing: -0.035em; font-variant-numeric: tabular-nums; }
 .fine { margin-top: 18px; color: var(--ink-2); font-size: 15px; }
@@ -708,24 +709,34 @@ a { color: inherit; }
 .plain { color: var(--ink-2); max-width: 65ch; }
 .plain strong { font-weight: 500; color: var(--ink); }
 .split { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 44px 48px; }
-.faq h3 { margin: 0 0 14px; font-size: 16px; font-weight: 600; letter-spacing: -0.01em; }
-.faq details { border-bottom: 1px solid var(--ring); }
-.faq details:first-of-type { border-top: 1px solid var(--ring-strong); }
+.faq h3 { margin: 0 0 8px; font-size: 16px; font-weight: 500; color: var(--ink-2); }
 .faq summary {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 16px;
-  min-height: 52px;
-  padding: 10px 0;
-  font-weight: 500;
+  gap: 14px;
+  min-height: 48px;
   cursor: pointer;
+  font-size: 18px;
+  font-weight: 500;
+  letter-spacing: -0.015em;
   list-style: none;
 }
 .faq summary::-webkit-details-marker { display: none; }
-.faq summary::after { content: "+"; font-size: 20px; font-weight: 400; color: var(--ink-3); }
-.faq details[open] summary::after { content: "\\2212"; }
-.faq p { margin: 0; padding: 0 32px 18px 0; color: var(--ink-2); max-width: 65ch; }
+.faq summary::before {
+  content: "+";
+  flex: none;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: var(--sunken);
+  font-size: 18px;
+  font-weight: 400;
+  line-height: 25px;
+  text-align: center;
+  color: var(--ink-2);
+}
+.faq details[open] summary::before { content: "\\2212"; background: var(--ink); color: var(--surface); }
+.faq p { margin: 0; padding: 0 0 16px 40px; color: var(--ink-2); max-width: 65ch; }
 @media (max-width: 780px) {
   .setup, .bill, .split { grid-template-columns: minmax(0, 1fr); }
   .setup { min-height: 0; }
@@ -1222,8 +1233,13 @@ export function renderPricingPage(limits: PricingLimits): string {
           </dl>
           <div class="bill-why">
             <h2>Why is it free?</h2>
-            <p>Your AI apps do the heavy work.</p>
-            <p>We only store text.</p>
+            <p>Your AI apps do the heavy work. <span>We only store text.</span></p>
+            <ul aria-hidden="true">
+              <li><span class="logo">${LOGOS.claude}</span></li>
+              <li><span class="logo">${LOGOS.chatgpt}</span></li>
+              <li><span class="logo">${LOGOS.grok}</span></li>
+              <li><span class="logo">${LOGOS.gemini}</span></li>
+            </ul>
           </div>
         </div>
       </section>
