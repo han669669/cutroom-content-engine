@@ -134,6 +134,31 @@ it("guides a new person from sign-in to three drafts that update in place", asyn
   expect((await call(client, "get_brand_voice")).profile).toMatchObject({ tagline: "Sea first", toneTraits: ["warm"] });
 });
 
+it("gives the copy guide before writing and asks for one correction of weak copy", async () => {
+  const client = await signIn({}, { workspace: "new" });
+  expect((await call(client, "get_brand_voice")).copyGuide).toContain("WRITE THE OPENING FIRST");
+  await call(client, "save_brand_voice", { name: "Tide", toneTraits: ["plain"], writingRules: ["Short lines"], proofPoints: ["Used by 12 cafes"] });
+  expect((await call(client, "get_brand_voice")).copyGuide).toContain("WRITE THE OPENING FIRST");
+  const { prompt } = await call(client, "get_video_analysis_prompt");
+  for (const field of ["STRONGEST_LINES:", "EXACT_FACTS:", "WHO_WOULD_CARE:", "WHAT_CHANGES:"]) expect(prompt).toContain(field);
+
+  const { mediaItemId, nextAction } = await call(client, "ingest_video_source", { title: "Diner", rawText: "EXACT_FACTS:\nForty-one years, the same breakfast." });
+  expect(nextAction).toContain("copyGuide");
+  const weak = await call(client, "save_content_drafts", { drafts: [draft("x_company", "Sales rose 37% in 12 cafes after 41 years.", { mediaItemId })] });
+  expect(weak.results[0].channelValidation.warnings).toEqual([expect.stringContaining("Check 37:")]);
+  expect(weak.nextAction).toContain("same externalId");
+  expect(weak.nextAction).toContain("Claude Docs");
+
+  await expect(call(client, "save_content_drafts", { drafts: [draft("x_company", "Hello", { mediaItemId: "media-unknown" })] })).rejects.toThrow("Source not found");
+
+  const { externalId } = weak.results[0];
+  const again = await call(client, "save_content_drafts", { drafts: [draft("x_company", "Sales rose 38%.", { externalId })] });
+  expect(again.results[0].channelValidation.warnings).toEqual([expect.stringContaining("Check 38:")]);
+  const good = await call(client, "save_content_drafts", { drafts: [draft("x_company", "The same breakfast for 41 years.", { externalId })] });
+  expect(good.nextAction).not.toContain("same externalId");
+  expect((await call(client, "open_drafts")).drafts[0].issues).toEqual([]);
+});
+
 it("gives the guide in a tool result and keeps one document link for later chats", async () => {
   const [client, other] = [await signIn({}, { workspace: "new" }), await signIn({}, { workspace: "new" })];
   const start = await call(client, "get_onboarding_status");
