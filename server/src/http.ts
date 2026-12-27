@@ -68,8 +68,13 @@ async function start(): Promise<void> {
     legacy: "stateless",
   });
 
-  app.use(["/api", "/mcp"], (_req, res, next) => {
+  app.use(["/api", "/mcp"], (req, res, next) => {
     res.set("Cache-Control", "no-store");
+    // Website forms cannot send JSON, so this also covers browsers that omit Origin.
+    if (req.method === "POST" && !/^application\/json\b/i.test(req.headers["content-type"] ?? "")) {
+      res.status(415).json({ error: "Send application/json" });
+      return;
+    }
     next();
   });
 

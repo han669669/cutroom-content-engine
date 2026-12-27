@@ -160,6 +160,13 @@ async function verifyHttp(dataDir: string): Promise<void> {
       });
       assert(status === 403, `Foreign Host accepted for ${method} ${route}`);
     }
+    // Older browsers can send a cross-site form without Origin or Sec-Fetch-Site.
+    for (const route of ["/api/routines/morning", "/mcp"]) {
+      for (const type of ["application/x-www-form-urlencoded", "text/plain", "multipart/form-data"]) {
+        const res = await fetch(base + route, { method: "POST", headers: { "Content-Type": type }, body: "a=1" });
+        assert(res.status === 415, `Form content type ${type} accepted for ${route}`);
+      }
+    }
     for (const address of Object.values(networkInterfaces()).flat()) {
       if (!address || address.internal || address.family !== "IPv4") continue;
       const reachable = await fetch(`http://${address.address}:${port}/api/health`).then(() => true, () => false);
