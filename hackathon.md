@@ -91,3 +91,6 @@ Rebuilt the connection page with one tab for each app and one main action, and a
 
 ### 2026-12-27 - a card that leads the whole journey
 The Cutroom card in the chat now leads each step, so a person clicks and pastes and does not type in the chat. The person can give a website address or answer 3 questions, paste the Gemini reply, and change a draft with one click. Saves go straight to Convex, and only work for the assistant passes through the chat. Claude can list a start prompt in its menu. The owner can run the Anchor Browser check from the card. Evidence: `convex/draftsApp.ts`, `convex/mcpHttp.ts`, `convex/mcp.ts` and `tests/hosted-flow.test.ts`. The real Claude and ChatGPT apps are not yet verified.
+
+### 2026-12-27 - the cut C logo
+Han chose a new logo, "the cut C". It is now in the site header and footer, the sign-in pages, the browser icon, the card in the chat and the local Studio. The link preview shows it too, with the Claude, ChatGPT, Grok Bot and Muse logos and the line "Connects over MCP". Evidence: `convex/logos.ts`, `convex/pages.ts`, `convex/draftsApp.ts`, `convex/imageData.ts` and `web/src/StudioShell.tsx`.
