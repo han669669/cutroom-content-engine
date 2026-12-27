@@ -1,10 +1,10 @@
 import { StdioServerTransport } from "@modelcontextprotocol/server/stdio";
-import { createStore } from "./data/convex-store.js";
+import { LocalFileStore } from "./data/local-store.js";
 import { logger } from "./logger.js";
 import { createCutroomMcpServer } from "./mcp/create-server.js";
 
 async function main(): Promise<void> {
-  const store = createStore();
+  const store = new LocalFileStore();
   const server = createCutroomMcpServer(store);
   const transport = new StdioServerTransport();
 

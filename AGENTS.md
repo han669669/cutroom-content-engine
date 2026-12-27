@@ -19,6 +19,7 @@ Tagline: **Cutroom, your written content that made the cut.**
 - Keep requirements in `docs/brainstorms/`, milestones in `docs/plans/`, deferred work in `docs/backlog.md`, and current handover state in `docs/handover.md`.
 - Stdio cleanliness (`server/`): all logs write to `stderr`; `stdout` is strictly reserved for JSON-RPC.
 - Anchor Browser safety: never hardcode or print `ANCHORBROWSER_API_KEY`, never log `cdp_url`, always check task `status`, always delete sessions in `finally`, and default to Free-plan empty session body `{}` until Starter/Growth is confirmed. Never store raw passwords or cookies in code or env; use Anchor Managed Auth after upgrading to Starter.
-- GitHub CI: `han669669/cutroom-content-engine` is a SHA-256 GitHub repo using `avrea-ubuntu-latest` runners and `actions/checkout@v7` (do not downgrade to `@v4`). Pushes to `main` auto-deploy `convex/` and run `seed:seedCommercialA11` + `seed:refreshSeedDrafts`.
+- GitHub CI uses pinned checkout v7 on this SHA-256 repository. Only verified main builds deploy via the production environment. Never seed production from CI.
 - Before pushing: run `npm run check:public && npm run build && npm test && npm run test:mcp-e2e`.
 - Do not rewrite git history or force-push without Han's explicit approval.
+- Maintain the root `hackathon.md` from public repository evidence after material changes. Keep partner evidence accurate. Do not download remote skills, publish private data or submit entries automatically.

@@ -46,9 +46,9 @@ export class LocalFileStore implements CutroomStore {
   private async persist(db: CutroomDatabase): Promise<void> {
     const payload = JSON.stringify(db, null, 2);
     this.writeChain = this.writeChain.then(async () => {
-      await mkdir(path.dirname(this.filePath), { recursive: true });
+      await mkdir(path.dirname(this.filePath), { recursive: true, mode: 0o700 });
       const tempPath = `${this.filePath}.${process.pid}.${Date.now()}.tmp`;
-      await writeFile(tempPath, payload, "utf-8");
+      await writeFile(tempPath, payload, { encoding: "utf-8", mode: 0o600, flag: "wx" });
       await rename(tempPath, this.filePath);
     });
     await this.writeChain;

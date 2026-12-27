@@ -1,7 +1,7 @@
 "use node";
 
 import { v } from "convex/values";
-import { action } from "./_generated/server";
+import { internalAction } from "./_generated/server";
 
 const ANCHOR_API_BASE = "https://api.anchorbrowser.io";
 
@@ -56,7 +56,7 @@ async function deleteSessionSafely(apiKey: string, sessionId: string): Promise<v
 
 // Calls Anchor Browser's documented REST API directly inside Convex Node actions
 // to avoid bundling playwright-core (a transitive dep of the SDK's local browser helper).
-export const extractPageTitle = action({
+export const extractPageTitle = internalAction({
   args: { url: v.string() },
   handler: async (_ctx, args) => {
     const apiKey = getAnchorKey();
@@ -71,13 +71,11 @@ export const extractPageTitle = action({
         body: JSON.stringify(buildSessionBody()),
       });
       if (!createRes.ok) {
-        const reqId = createRes.headers.get("x-request-id") ?? "unknown";
-        const body = await createRes.text();
-        throw new Error(`Anchor createSession failed (${createRes.status}, x-request-id=${reqId}): ${body.slice(0, 300)}`);
+        throw new Error(`Anchor createSession failed (${createRes.status})`);
       }
       const created = (await createRes.json()) as { data?: { id?: string } };
       sessionId = created.data?.id;
-      // Never log cdp_url.
+      if (!sessionId) throw new Error("Anchor session unavailable");
       const taskUrl = sessionId
         ? `${ANCHOR_API_BASE}/v1/tools/perform-web-task?sessionId=${encodeURIComponent(sessionId)}`
         : `${ANCHOR_API_BASE}/v1/tools/perform-web-task`;
@@ -92,15 +90,13 @@ export const extractPageTitle = action({
         }),
       });
       if (!taskRes.ok) {
-        const reqId = taskRes.headers.get("x-request-id") ?? "unknown";
-        const body = await taskRes.text();
-        throw new Error(`Anchor perform-web-task failed (${taskRes.status}, x-request-id=${reqId}): ${body.slice(0, 300)}`);
+        throw new Error(`Anchor perform-web-task failed (${taskRes.status})`);
       }
       const payload = (await taskRes.json()) as { data?: { status?: string; result?: unknown } };
-      if (payload.data?.status && payload.data.status !== "success") {
-        throw new Error(String(payload.data.result ?? "Anchor task returned non-success status"));
+      if (payload.data?.status !== "success") {
+        throw new Error("Anchor task did not succeed");
       }
-      return { ok: true, result: payload.data?.result ?? payload };
+      return { ok: true, result: payload.data.result ?? null };
     } finally {
       if (sessionId) {
         await deleteSessionSafely(apiKey, sessionId);
@@ -109,7 +105,7 @@ export const extractPageTitle = action({
   },
 });
 
-export const fetchWebpageHtml = action({
+export const fetchWebpageHtml = internalAction({
   args: { url: v.string() },
   handler: async (_ctx, args) => {
     const apiKey = getAnchorKey();
@@ -122,9 +118,7 @@ export const fetchWebpageHtml = action({
       body: JSON.stringify({ url: args.url }),
     });
     if (!res.ok) {
-      const reqId = res.headers.get("x-request-id") ?? "unknown";
-      const body = await res.text();
-      throw new Error(`Anchor fetchWebpage failed (${res.status}, x-request-id=${reqId}): ${body.slice(0, 300)}`);
+      throw new Error(`Anchor fetchWebpage failed (${res.status})`);
     }
     const html = await res.text();
     return { ok: true, html: html.slice(0, 50000) };

@@ -24,7 +24,7 @@
     "typecheck:convex": "tsc --noEmit -p tsconfig.convex.json",
     "test": "vitest run",
     "test:watch": "vitest",
-    "test:mcp-e2e": "tsx tests/mcp-e2e.ts",
+    "test:mcp-e2e": "node --import tsx tests/mcp-e2e.ts",
     "check:public": "node scripts/check-public.mjs"
   },
   "dependencies": {
@@ -56,6 +56,6 @@
     "typescript": "^5.9.3",
     "vite": "^6.3.0",
     "vite-plugin-singlefile": "^2.3.0",
-    "vitest": "^3.2.0"
+    "vitest": "5.1.2"
   }
 }

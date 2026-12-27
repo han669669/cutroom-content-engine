@@ -10,14 +10,14 @@
 - **Components:** @convex-dev/mcp
 - **Partner stack:** convex, anchorbrowser
 - **Convex features:** schema, tables, indexes, full-text search, queries, mutations, internal mutations, actions, HTTP actions, crons, file storage, registered component
-- **Auth:** none
+- **Auth:** Owner-scoped MCP credentials, local HTTP bearer authentication
 - **AI models:** none
 - **Started:** 2026-12-25T08:24:18Z
-- **Last updated:** 2026-12-26T10:55:00Z
+- **Last updated:** 2026-12-27T01:56:25Z
 
 ## Partner evidence
 
-- **Convex:** schema, queries, mutations, Node actions, crons, HTTP actions (including live `/` landing status page, `/mcp`, `/api/voice`, `/llms.txt`, `/health`), file storage, and `@convex-dev/mcp` component with `mcp.api()` consent functions (`convex/convex.config.ts`, `convex/schema.ts`, `convex/mcp.ts`, `convex/http.ts`, `convex/businesses.ts`, `convex/media.ts`, `convex/clips.ts`, `convex/drafts.ts`, `convex/skills.ts`, `convex/notifications.ts`, `convex/crons.ts`, `convex/seed.ts`, `server/src/data/convex-store.ts`). Deployed to production (`https://colorless-dodo-671.convex.cloud` / `https://colorless-dodo-671.convex.site`) via Avrea CI.
+- **Convex:** schema, queries, mutations, Node actions, crons, HTTP actions (including live `/` landing status page, `/mcp`, `/api/voice`, `/llms.txt`, `/health`), file storage, and `@convex-dev/mcp` component with `mcp.api()` consent functions (`convex/convex.config.ts`, `convex/schema.ts`, `convex/mcp.ts`, `convex/http.ts`, `convex/businesses.ts`, `convex/media.ts`, `convex/clips.ts`, `convex/drafts.ts`, `convex/skills.ts`, `convex/notifications.ts`, `convex/crons.ts`, `convex/seed.ts`). Deployed to production (`https://colorless-dodo-671.convex.cloud` / `https://colorless-dodo-671.convex.site`) via Avrea CI.
 - **Anchor Browser:** Node Convex actions using Anchor Browser REST API (`convex/anchor.ts`), SDK server adapter (`server/src/adapters/anchorbrowser.ts`), and E2E script (`scripts/anchor-verify.mjs`). Reads `ANCHORBROWSER_API_KEY` from env, deletes every session in `finally`, never logs `cdp_url`, checks task `status`, and defaults to Free-plan empty session body `{}`. Verified live in Convex production against `commercial.a11studio.pro` via Avrea CI (~3.4s).
 
 ## Log
@@ -30,3 +30,8 @@ Added `/connect` OAuth consent page wired to `mcp.api()` (`web/src/ConnectConsen
 
 ### 2026-12-26 - working tree
 Added agent-agnostic handover docs (`docs/handover.md`), refreshed `AGENTS.md` and `README.md` to match the live 13-tool zero-BYOK Convex architecture (no AWS, no Render, `/demo` deleted, `/connect` with `Add to Claude` and inline copy icons), and added `npm run check:public` (`scripts/check-public.mjs`) to catch secrets, tokens, emails, UEN patterns, `/demo` links, and em dashes before pushes.
+
+### 2026-12-27 - working tree
+Restricted hosted MCP operations to the verified workspace owner and moved backend operations to internal Convex functions. Kept the public demo independent of private records. Retained the Anchor Browser integration for owner-led research. Isolated local Studio storage and added authentication checks. Updated test dependencies and CI. Removed automatic client configuration and the setup skill. This public log is maintained directly from repository evidence.
+
+Evidence includes `convex/owner.ts`, `convex/mcp.ts`, `convex/anchor.ts`, `convex/http.ts`, `server/src/http.ts`, `tests/security.test.ts` and `tests/mcp-e2e.ts`. Local verification passed 21 tests, the MCP transport checks and the dependency audit.

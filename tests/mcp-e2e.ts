@@ -1,3 +1,4 @@
+import { randomBytes } from "node:crypto";
 import { spawn } from "node:child_process";
 import { mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
@@ -33,7 +34,13 @@ async function verifyStdio(dataDir: string): Promise<void> {
         },
       })}\n`,
     );
-    setTimeout(() => {
+    const timeout = setTimeout(() => {
+      child.kill("SIGTERM");
+      reject(new Error("MCP initialisation timed out"));
+    }, 10000);
+    child.stdout.on("data", () => {
+      if (!stdout.includes("\n")) return;
+      clearTimeout(timeout);
       child.kill("SIGTERM");
       const lines = stdout.split("\n").map((l) => l.trim()).filter(Boolean);
       try {
@@ -47,7 +54,7 @@ async function verifyStdio(dataDir: string): Promise<void> {
       } catch (err) {
         reject(err);
       }
-    }, 900);
+    });
   });
 
   const transport = new StdioClientTransport({
@@ -103,12 +110,15 @@ async function verifyStdio(dataDir: string): Promise<void> {
 }
 
 async function verifyHttp(dataDir: string): Promise<void> {
+  const key = randomBytes(32).toString("hex");
+  const headers = { Authorization: `Bearer ${key}` };
   const port = 4392;
   const child = spawn(process.execPath, [path.resolve("dist/server/http.js")], {
     env: {
       ...process.env,
       PORT: String(port),
-      HOST: "127.0.0.1",
+      HOST: "0.0.0.0",
+      CUTROOM_API_KEY: key,
       CUTROOM_DATA_DIR: dataDir,
       CUTROOM_AUTH_MODE: "none",
     },
@@ -139,8 +149,17 @@ async function verifyHttp(dataDir: string): Promise<void> {
     });
     assert(csrfRes.status === 403, `Expected 403 for cross-site POST, got ${csrfRes.status}`);
 
+    for (const [route, method] of [["/api/studio", "GET"], ["/API/studio", "GET"], ["/api/ingest", "POST"], ["/mcp", "POST"]]) {
+      const res = await fetch(base + route, { method });
+      assert(res.status === 401, `Access not denied for ${method} ${route}`);
+    }
+    const studio = base + "/api/studio";
+    assert((await fetch(studio, { headers: { Authorization: "Bearer incorrect" } })).status === 401, "Invalid key accepted");
+    assert((await fetch(studio, { headers: { ...headers, Origin: "https://example.org" } })).status === 403, "Foreign origin accepted");
+    assert((await fetch(studio, { headers })).ok, "Local Studio access failed");
+
     const httpClient = new Client({ name: "cutroom-e2e-http", version: "1.0.0" });
-    await httpClient.connect(new StreamableHTTPClientTransport(new URL(`${base}/mcp`)));
+    await httpClient.connect(new StreamableHTTPClientTransport(new URL(`${base}/mcp`), { requestInit: { headers } }));
     const listed = await httpClient.listTools();
     assert(listed.tools.length === 16, `Expected 16 tools over HTTP, got ${listed.tools.length}`);
     await httpClient.close();

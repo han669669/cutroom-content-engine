@@ -1,7 +1,6 @@
 import type { IntegrationStatus } from "../domain/types.js";
 
 export function getIntegrationStatuses(): IntegrationStatus[] {
-  const hasConvex = Boolean(process.env.CONVEX_URL?.trim());
   const hasAnchor = Boolean(process.env.ANCHORBROWSER_API_KEY?.trim());
   const anchorPlan = (process.env.ANCHORBROWSER_PLAN ?? "free").trim().toLowerCase();
 
@@ -9,11 +8,9 @@ export function getIntegrationStatuses(): IntegrationStatus[] {
     {
       id: "convex",
       label: "Convex + @convex-dev/mcp",
-      configured: hasConvex,
-      mode: hasConvex ? "live" : "fallback",
-      detail: hasConvex
-        ? "Connected to Convex project cutroom-content-engine (colorless-dodo-671)."
-        : "Project cutroom-content-engine created (https://colorless-dodo-671.convex.cloud); using local fallback store until convex/ is deployed.",
+      configured: false,
+      mode: "fallback",
+      detail: "Local store only. Use the hosted MCP service separately for Convex.",
     },
     {
       id: "anchorbrowser",
@@ -22,7 +19,7 @@ export function getIntegrationStatuses(): IntegrationStatus[] {
       mode: hasAnchor ? "live" : "fallback",
       detail: hasAnchor
         ? `Ready (plan=${anchorPlan}, empty session body default; deletes sessions in finally, never logs cdp_url).`
-        : "Key saved in Convex production env (Free plan, empty session body default). Local runtime uses SSRF-safe direct fetch fallback; live Anchor verification deferred to backlog.",
+        : "External URL retrieval is disabled without a local Anchor key.",
     },
     {
       id: "linkedin",

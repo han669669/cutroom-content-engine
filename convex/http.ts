@@ -1,39 +1,18 @@
 import { httpRouter } from "convex/server";
 import { httpAction } from "./_generated/server";
-import { api } from "./_generated/api";
 import { mcp } from "./mcp";
 import { renderConnectPage, renderLandingPage } from "./pages";
 
 const http = httpRouter();
-const DEFAULT_BUSINESS_ID = "commercial-a11studio-pro";
 
 // Mount @convex-dev/mcp Streamable HTTP + OAuth 2.1 discovery routes at origin root.
 mcp.registerRoutes(http);
 
-async function loadLandingContext(ctx: Parameters<Parameters<typeof httpAction>[0]>[0]) {
-  const [profile, skills, drafts] = await Promise.all([
-    ctx.runQuery(api.businesses.getByBusinessId, { businessId: DEFAULT_BUSINESS_ID }),
-    ctx.runQuery(api.skills.listByBusiness, { businessId: DEFAULT_BUSINESS_ID }),
-    ctx.runQuery(api.drafts.listByBusiness, { businessId: DEFAULT_BUSINESS_ID }),
-  ]);
-  return {
-    tagline: profile?.tagline ?? "Cutroom, your written content that made the cut.",
-    coreThesis: profile?.coreThesis ?? "Your product is not the story. Your customer is.",
-    domain: profile?.domain ?? "https://commercial.a11studio.pro",
-    bannedCliches: profile?.bannedCliches ?? ["game-changer", "revolutionary", "supercharge", "leverage"],
-    prohibitedVerticals: profile?.prohibitedVerticals ?? ["scam", "vape", "gambling", "prediction market"],
-    maxAvgSentenceWords: profile?.maxAvgSentenceWords ?? 14,
-    draftCount: drafts.length,
-    skillCount: skills.length,
-  };
-}
-
 http.route({
   path: "/",
   method: "GET",
-  handler: httpAction(async (ctx) => {
-    const data = await loadLandingContext(ctx);
-    return new Response(renderLandingPage(data), {
+  handler: httpAction(async () => {
+    return new Response(renderLandingPage(), {
       status: 200,
       headers: { "Content-Type": "text/html; charset=utf-8" },
     });
@@ -111,13 +90,12 @@ Box.com watch folder, live LinkedIn/X API publishing, post analytics, Sunday win
 http.route({
   path: "/api/voice",
   method: "GET",
-  handler: httpAction(async (ctx, req) => {
-    const url = new URL(req.url);
-    const businessId = url.searchParams.get("businessId") ?? DEFAULT_BUSINESS_ID;
-    const profile = await ctx.runQuery(api.businesses.getByBusinessId, { businessId });
-    return new Response(JSON.stringify(profile ?? null), {
-      status: profile ? 200 : 404,
-      headers: { "Content-Type": "application/json" },
+  // Public demo content is independent of all live workspace records.
+  handler: httpAction(async () => {
+    return Response.json({
+      tagline: "Cutroom, your written content that made the cut.",
+      coreThesis: "Your product is not the story. Your customer is.",
+      domain: "https://commercial.a11studio.pro",
     });
   }),
 });

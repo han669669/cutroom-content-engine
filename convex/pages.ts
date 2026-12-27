@@ -7,17 +7,6 @@ export function escapeHtml(value: string): string {
     .replace(/'/g, "&#39;");
 }
 
-export interface LandingContextData {
-  tagline: string;
-  coreThesis: string;
-  domain: string;
-  bannedCliches: string[];
-  prohibitedVerticals: string[];
-  maxAvgSentenceWords: number;
-  draftCount: number;
-  skillCount: number;
-}
-
 const FAVICON_LINK = `<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23141414'/%3E%3Crect x='7' y='9' width='18' height='14' rx='2.5' fill='none' stroke='%23fafafa' stroke-width='2'/%3E%3Ccircle cx='22' cy='10' r='2.8' fill='%23fafafa'/%3E%3C/svg%3E" />`;
 
 const COPY_ICON_SVG = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>`;
@@ -612,8 +601,7 @@ function wireTabs(groupEl, onSelect) {
 }
 `;
 
-export function renderLandingPage(data: LandingContextData): string {
-  void data;
+export function renderLandingPage(): string {
 
   return `<!doctype html>
 <html lang="en">

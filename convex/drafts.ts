@@ -1,7 +1,7 @@
-import { query, mutation } from "./_generated/server";
+import { internalQuery, internalMutation } from "./_generated/server";
 import { v } from "convex/values";
 
-export const listByBusiness = query({
+export const listByBusiness = internalQuery({
   args: { businessId: v.string() },
   handler: async (ctx, args) => {
     return await ctx.db
@@ -11,7 +11,7 @@ export const listByBusiness = query({
   },
 });
 
-export const searchBody = query({
+export const searchBody = internalQuery({
   args: {
     businessId: v.string(),
     searchQuery: v.string(),
@@ -26,7 +26,7 @@ export const searchBody = query({
   },
 });
 
-export const upsert = mutation({
+export const upsert = internalMutation({
   args: {
     externalId: v.string(),
     businessId: v.string(),

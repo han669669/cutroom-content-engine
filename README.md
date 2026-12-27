@@ -11,7 +11,7 @@ Cutroom turns one video into LinkedIn, X, and Contra drafts in your own voice, p
 | Landing page | `https://colorless-dodo-671.convex.site/` | Pexels hero, autoplaying 15s `Make That Two` spot, interactive channel preview |
 | Connect page | `https://colorless-dodo-671.convex.site/connect` | One-click `Add to Claude`, inline copy icons, 4-step flow, 13 tools |
 | MCP endpoint | `https://colorless-dodo-671.convex.site/mcp` | `@convex-dev/mcp` Streamable HTTP (2026-07-28 + OAuth 2.1) |
-| Voice JSON | `https://colorless-dodo-671.convex.site/api/voice` | Public distilled voice profile |
+| Voice JSON | `https://colorless-dodo-671.convex.site/api/voice` | Fixed public sample, independent of private data |
 | Index | `https://colorless-dodo-671.convex.site/llms.txt` | Machine-readable overview |
 | Health | `https://colorless-dodo-671.convex.site/health` | Service status JSON |
 
@@ -41,14 +41,21 @@ No AWS CLI or Render account is needed.
 ## Run and Verify Locally
 
 ```bash
-npm ci
+npm ci --ignore-scripts
+npm audit --audit-level=moderate
 npm run check:public
 npm run build
 npm test
 npm run test:mcp-e2e
 ```
 
-Optional local Studio and MCP Inspector checks:
+## Local Studio and access
+
+Use Node 24. Inject a unique random local `CUTROOM_API_KEY` of at least 32 characters through a secret manager before starting HTTP. Enter it only in the loopback Studio form. HTTP MCP clients use the same local bearer key. The server binds to 127.0.0.1 and ignores legacy `HOST` and `CUTROOM_AUTH_MODE` overrides. Use SSH forwarding for remote work. Stdio uses local process access.
+
+Local data stays in the local file store even if `CONVEX_URL` is present. Keep production keys out of development. Enable a hosted MCP connection explicitly in your client only when needed. All hosted tools require the verified owner identity, defaulting to the original CLI owner ID `owner-han`. Set `CUTROOM_OWNER_ID` on Convex to change it. Browser consent requires a configured identity provider. The public site is a demonstration and grants no workspace permissions.
+
+Optional local checks
 
 ```bash
 PORT=4317 HOST=127.0.0.1 npm start
@@ -65,12 +72,11 @@ Claude chat does not accept `.mp4`/`.mov` uploads natively. Instead of storing t
 3. Ask for `get_video_analysis_prompt`, run it with your video in your own free-tier Gemini web app (`gemini.google.com`) or AI Studio, and paste the reply back into Claude.
 4. Claude calls `ingest_video_source` and `save_content_drafts` to produce LinkedIn, X, and Contra drafts for manual posting.
 
-## CI (Avrea Runners)
+## CI and deployment
 
-`.github/workflows/ci.yml` runs on `avrea-ubuntu-latest` with `actions/checkout@v7` (required for SHA-256 GitHub repos):
+PR checks use GitHub-hosted runners. The workflow pins checkout and Node setup, disables installation scripts and gates deployment on the public file scan, npm audit, build and tests. Only verified main runs deploy through the production environment on Avrea. The deploy key is scoped to the Convex CLI step. The smoke test checks public responses without printing them. Deployment never seeds records or calls Anchor.
 
-- `verify`: `npm ci`, `npm run build`, `npm test`, `npm run test:mcp-e2e`, Inspector CLI `tools/list`.
-- `deploy-convex` (`main` only): `npx convex deploy --yes`, `seed:seedCommercialA11`, `seed:refreshSeedDrafts`, HTTP smoke checks, and non-blocking Anchor Browser check.
+Configure environment review rules and branch protection in GitHub. Keep the deployment runner ephemeral, rotate credentials through provider dashboards and review service activity. The workflow does not configure account settings.
 
 ## Docs
 
