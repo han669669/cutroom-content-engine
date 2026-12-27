@@ -443,15 +443,10 @@ a:hover > .out, a:focus-visible > .out { transform: translate(2px, -2px); }
   box-shadow: 0 0 0 1px var(--ring);
   overflow: hidden;
 }
-.artifact-bar {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  padding: 14px 20px;
-  border-bottom: 1px solid var(--ring);
-  flex-wrap: wrap;
-}
+.artifact-chip, .artifact-tabs { display: flex; align-items: center; padding: 14px 20px; border-bottom: 1px solid var(--ring); }
+.artifact-tabs { justify-content: flex-end; }
+#hero-tabs .tab-btn { display: inline-flex; align-items: center; justify-content: center; gap: 7px; }
+#hero-tabs svg { width: 14px; height: 14px; flex: none; }
 .file-chip { font-size: 12px; color: var(--ink-2); letter-spacing: -0.01em; }
 
 .tab-group {
@@ -499,7 +494,12 @@ a:hover > .out, a:focus-visible > .out { transform: translate(2px, -2px); }
 .artifact-grid {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
+  grid-template-areas: "chip tabs" "video post";
 }
+.artifact-chip { grid-area: chip; }
+.artifact-tabs { grid-area: tabs; }
+.col-in { grid-area: video; }
+.col-out { grid-area: post; }
 .col-in {
   padding: 24px;
   border-right: 1px solid var(--ring);
@@ -550,11 +550,8 @@ a:hover > .out, a:focus-visible > .out { transform: translate(2px, -2px); }
   gap: 20px;
   min-width: 0;
 }
-/* Reserved height prevents tab switching from shifting Copy post or footer. */
-.post-card {
-  min-height: 368px;
-  transition: opacity var(--spring-mod), transform var(--spring-mod);
-}
+/* The card fits its post. The script moves the height smoothly when the tab changes. */
+.post-card { transition: opacity var(--spring-mod), transform var(--spring-mod), height var(--spring-mod); }
 .post-swap { opacity: 0; transform: translateY(4px); }
 .post-head { margin-bottom: 14px; }
 .post-who strong {
@@ -577,6 +574,9 @@ a:hover > .out, a:focus-visible > .out { transform: translate(2px, -2px); }
   letter-spacing: -0.005em;
   overflow-wrap: anywhere;
 }
+.post-tags { display: flex; flex-wrap: wrap; gap: 6px; margin: 16px 0 0; padding: 0; list-style: none; }
+.post-tags[hidden] { display: none; }
+.post-tags li { padding: 4px 10px; border-radius: var(--r-pill); background: var(--sunken); font-size: 13px; color: var(--ink-2); }
 .post-foot {
   display: flex;
   align-items: center;
@@ -596,19 +596,19 @@ a:hover > .out, a:focus-visible > .out { transform: translate(2px, -2px); }
 .copy-fixed { min-width: 96px; }
 
 @media (max-width: 900px) {
-  .artifact-grid { grid-template-columns: 1fr; }
+  .artifact-grid { grid-template-columns: minmax(0, 1fr); grid-template-areas: "video" "tabs" "post"; }
+  /* One column: the tabs sit directly above the post that they change. */
+  .artifact-chip { display: none; }
+  .artifact-tabs { justify-content: flex-start; padding: 20px 20px 0; border-bottom: none; }
   .col-in { border-right: none; border-bottom: 1px solid var(--ring); padding: 20px; }
   .col-out { padding: 20px; }
-  .post-card { min-height: 410px; }
 }
 @media (max-width: 640px) {
   .hero-band { min-height: 440px; --lap: 36px; }
   .hero { padding: 40px 20px calc(40px + var(--lap)); }
   .shell { margin-top: -36px; padding: 5px; }
-  .artifact-bar { padding: 12px 16px; }
   .tab-group { width: 100%; justify-content: space-between; }
   .tab-btn { flex: 1; text-align: center; }
-  .post-card { min-height: 500px; }
 }
 /* A phone on its side is wide but short. */
 @media (max-height: 480px) and (orientation: landscape) {
@@ -921,7 +921,7 @@ a:hover > .out, a:focus-visible > .out { transform: translate(2px, -2px); }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .btn, .tab-btn, .tab-pill, .post-card, .copy-icon-btn { transition: none; }
+  .btn, .tab-btn, .tab-pill, .post-card, .copy-icon-btn, .nav-git, .out, .tip { transition: none; }
   .post-swap { opacity: 1; transform: none; }
 }
 `;
@@ -982,6 +982,7 @@ const SAMPLES = {
   contra: {
     channel: "Contra Community",
     meta: "310 chars · 4 tags",
+    tags: ["VideoProduction", "Commercials", "AIVideo", "Storytelling"],
     text: "I made a 15-second ad for an app and left the app out.\n\nThe obvious route for Papa., an ad-photo tool, was a screen recording. I wrote a diner scene instead. After 41 years, a man changes his breakfast order because he saw a photo.\n\nI wrote, directed and edited it alone, with AI video tools and a manual edit."
   }
 };
@@ -1013,16 +1014,8 @@ export function renderLandingPage(): string {
     <div class="wrap">
       <section class="shell" aria-label="Sample output from Make That Two">
         <div class="shell-inner">
-          <div class="artifact-bar">
-            <span class="file-chip mono">Make That Two</span>
-            <div class="tab-group" role="tablist" aria-label="Channel preview" id="hero-tabs">
-              <div class="tab-pill" aria-hidden="true"></div>
-              <button class="tab-btn" type="button" role="tab" aria-controls="art-card" aria-selected="true" data-ch="linkedin">LinkedIn</button>
-              <button class="tab-btn" type="button" role="tab" aria-controls="art-card" aria-selected="false" data-ch="x">X</button>
-              <button class="tab-btn" type="button" role="tab" aria-controls="art-card" aria-selected="false" data-ch="contra">Contra</button>
-            </div>
-          </div>
           <div class="artifact-grid">
+            <div class="artifact-chip"><span class="file-chip mono">Make That Two</span></div>
             <div class="col-in">
               <video
                 class="spot-video"
@@ -1045,6 +1038,15 @@ export function renderLandingPage(): string {
               </dl>
             </div>
 
+            <div class="artifact-tabs">
+              <div class="tab-group" role="tablist" aria-label="Channel preview" id="hero-tabs">
+                <div class="tab-pill" aria-hidden="true"></div>
+                <button class="tab-btn" type="button" role="tab" aria-controls="art-card" aria-selected="true" data-ch="linkedin">${LOGOS.linkedin}LinkedIn</button>
+                <button class="tab-btn" type="button" role="tab" aria-controls="art-card" aria-selected="false" aria-label="X" data-ch="x">${LOGOS.x}</button>
+                <button class="tab-btn" type="button" role="tab" aria-controls="art-card" aria-selected="false" data-ch="contra">${LOGOS.contra}Contra</button>
+              </div>
+            </div>
+
             <div class="col-out">
               <div class="post-card" id="art-card" role="tabpanel" aria-label="Sample post">
                 <div class="post-head">
@@ -1054,6 +1056,7 @@ export function renderLandingPage(): string {
                   </div>
                 </div>
                 <div class="post-body" id="art-copy">${escapeHtml(SAMPLES.linkedin.text)}</div>
+                <ul class="post-tags" id="art-tags" aria-label="Tags" hidden>${SAMPLES.contra.tags.map((tag) => `<li>${tag}</li>`).join("")}</ul>
               </div>
               <div class="post-foot">
                 <span class="post-meta" id="art-meta">${SAMPLES.linkedin.meta}</span>
@@ -1097,31 +1100,41 @@ export function renderLandingPage(): string {
       var copyEl = document.getElementById("art-copy");
       var copyBtn = document.getElementById("art-copy-btn");
 
-      function render(key, animate) {
+      var tagsEl = document.getElementById("art-tags");
+      var swapTimer, heightTimer;
+
+      function fill(s) {
+        chEl.textContent = s.channel;
+        metaEl.textContent = s.meta;
+        copyEl.textContent = s.text;
+        tagsEl.hidden = !s.tags;
+      }
+
+      function render(key) {
         currentKey = key;
-        var s = samples[key] || samples.linkedin;
-        if (animate) {
-          card.classList.add("post-swap");
-          setTimeout(function () {
-            chEl.textContent = s.channel;
-            metaEl.textContent = s.meta;
-            copyEl.textContent = s.text;
-            card.classList.remove("post-swap");
-          }, 80);
-        } else {
-          chEl.textContent = s.channel;
-          metaEl.textContent = s.meta;
-          copyEl.textContent = s.text;
-        }
+        clearTimeout(swapTimer);
+        clearTimeout(heightTimer);
+        card.classList.add("post-swap");
+        swapTimer = setTimeout(function () {
+          var from = card.offsetHeight;
+          card.style.height = "auto";
+          fill(samples[key]);
+          var to = card.offsetHeight;
+          card.style.height = from + "px";
+          void card.offsetHeight;
+          card.style.height = to + "px";
+          card.classList.remove("post-swap");
+          heightTimer = setTimeout(function () { card.style.height = ""; }, 500);
+        }, 80);
       }
 
       wireTabs(document.getElementById("hero-tabs"), function (btn) {
         var next = btn.getAttribute("data-ch");
-        if (next !== currentKey) render(next, true);
+        if (next !== currentKey) render(next);
       });
 
       copyBtn.addEventListener("click", function () {
-        var text = (samples[currentKey] || samples.linkedin).text;
+        var text = samples[currentKey].text;
         if (navigator.clipboard) {
           navigator.clipboard.writeText(text).then(function () {
             copyBtn.textContent = "Copied";
@@ -1130,7 +1143,6 @@ export function renderLandingPage(): string {
         }
       });
 
-      render("linkedin", false);
     })();
   </script>
 </body>

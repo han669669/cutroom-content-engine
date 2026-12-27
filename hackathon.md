@@ -31,6 +31,9 @@ Added `/connect` OAuth consent page wired to `mcp.api()` (`web/src/ConnectConsen
 ### 2026-12-26 - working tree
 Added agent-agnostic handover docs (`docs/handover.md`), refreshed `AGENTS.md` and `README.md` to match the live 13-tool zero-BYOK Convex architecture (no AWS, no Render, `/demo` deleted, `/connect` with `Add to Claude` and inline copy icons), and added `npm run check:public` (`scripts/check-public.mjs`) to catch secrets, tokens, emails, UEN patterns, `/demo` links, and em dashes before pushes.
 
+### 2026-12-27 - a sample card that fits each post
+The sample card on the home page now fits the length of each post. On narrow screens the channel tabs sit directly above the post that they change, and the Contra sample shows its 4 tags. Evidence: `convex/pages.ts`.
+
 ### 2026-12-27 - a GitHub link that shows it leaves the site
 The header link to GitHub is now the GitHub mark with an outward arrow and an "Opens GitHub" label on hover and keyboard focus. The footer link has the same mark and arrow. Evidence: `convex/pages.ts`.
 
