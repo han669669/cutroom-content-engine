@@ -9,6 +9,8 @@ import { GUEST_DAY_PAGES, GUEST_MONTH_PAGES, GUEST_WORKSPACE_DAY_PAGES } from ".
 import schema from "../convex/schema";
 import { siteUrl } from "../convex/site";
 import { MAX_NEW_WORKSPACES_PER_HOUR, MAX_NEW_WORKSPACES_PER_SOURCE_DAY } from "../convex/workspace";
+import { BRAND_MARK } from "../convex/logos";
+import { FAVICON_LINK } from "../convex/pages";
 
 // These tests compare the documents with the code. When one fails, correct the document or the code, whichever is wrong.
 const LIVE = new URL(siteUrl()).origin;
@@ -114,6 +116,17 @@ it("names only files and commands that exist", () => {
 
 it("links every current document from the README", () => {
   for (const doc of CURRENT.filter((path) => path.startsWith("docs/"))) expect(README).toContain(`\`${doc}\``);
+});
+
+it("draws one Cutroom logo on the site and in the local Studio", () => {
+  const paths = [...BRAND_MARK.matchAll(/ d="([^"]+)"/g)].map((match) => match[1]!);
+  expect(paths).toHaveLength(2);
+  for (const path of paths) expect(read("web/src/StudioShell.tsx")).toContain(path);
+  expect(FAVICON_LINK).toContain(paths[0]!);
+  expect(read("web/index.html")).toContain(FAVICON_LINK);
+  for (const path of ["convex/pages.ts", "convex/draftsApp.ts", "web/src/styles.css"]) {
+    expect([...read(path).matchAll(/--(?:brand-)?cut: ?(#\w+)/g)].map((match) => match[1]).slice(0, 2)).toEqual(["#3c9a22", "#7fd64a"]);
+  }
 });
 
 it("keeps the hackathon log in the organiser's format", () => {

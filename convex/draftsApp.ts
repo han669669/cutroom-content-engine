@@ -1,3 +1,5 @@
+import { BRAND_MARK } from "./logos";
+
 export const DRAFTS_APP_URI = "ui://cutroom/drafts.html";
 
 // One MCP Apps view for Claude, ChatGPT, Grok Bot and Grok Build. It talks to the host over the
@@ -22,13 +24,15 @@ const DRAFTS_APP_HTML = String.raw`<!doctype html>
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>Cutroom drafts</title>
 <style>
-:root { --floor:#fafafa; --sunken:#f4f4f4; --surface:#fff; --ring:rgba(20,20,20,.12); --ink:#141414; --ink-2:#525252; --ink-3:#595959; --cta:#141414; --cta-ink:#fff; --warn:#8a4b00; color-scheme: light; }
-:root[data-theme="dark"] { --floor:#141414; --sunken:#1b1b1b; --surface:#1f1f1f; --ring:rgba(255,255,255,.14); --ink:#fafafa; --ink-2:#b5b5b5; --ink-3:#a3a3a3; --cta:#fafafa; --cta-ink:#141414; --warn:#f0b35c; color-scheme: dark; }
+:root { --floor:#fafafa; --sunken:#f4f4f4; --surface:#fff; --ring:rgba(20,20,20,.12); --ink:#141414; --ink-2:#525252; --ink-3:#595959; --cut:#3c9a22; --cta:#141414; --cta-ink:#fff; --warn:#8a4b00; color-scheme: light; }
+:root[data-theme="dark"] { --floor:#141414; --sunken:#1b1b1b; --surface:#1f1f1f; --ring:rgba(255,255,255,.14); --ink:#fafafa; --ink-2:#b5b5b5; --ink-3:#a3a3a3; --cut:#7fd64a; --cta:#fafafa; --cta-ink:#141414; --warn:#f0b35c; color-scheme: dark; }
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
 body { margin: 0; background: var(--floor); color: var(--ink); -webkit-text-size-adjust: 100%; text-size-adjust: 100%; font: 16px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, Roboto, Helvetica, Arial, sans-serif; }
 #app { max-width: 760px; margin: 0 auto; padding: clamp(12px, 4vw, 24px); min-height: 420px; }
-header { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 40px; }
+header { display: flex; align-items: center; gap: 10px; min-height: 40px; }
+.brand-mark { width: 26px; height: 26px; flex: none; }
+#expand { margin-left: auto; }
 h1 { font-size: 18px; font-weight: 600; letter-spacing: -.02em; margin: 0; overflow-wrap: anywhere; }
 h2 { font-size: 20px; font-weight: 600; letter-spacing: -.02em; line-height: 1.25; margin: 0 0 8px; }
 p { margin: 0 0 12px; color: var(--ink-2); }
@@ -64,7 +68,7 @@ ul { padding-left: 18px; color: var(--ink-2); }
 </head>
 <body>
 <div id="app">
-  <header><h1 id="name">Cutroom</h1><button class="btn" id="expand" type="button" hidden>Open larger</button></header>
+  <header>${BRAND_MARK}<h1 id="name">Cutroom</h1><button class="btn" id="expand" type="button" hidden>Open larger</button></header>
   <div class="tabs" role="tablist" id="steps" aria-label="Cutroom steps"></div>
   <div id="note" role="status">Loading your workspace.</div>
   <div id="help"></div>

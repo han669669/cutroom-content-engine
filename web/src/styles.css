@@ -24,6 +24,7 @@
   --color-border-secondary: rgba(20, 20, 20, 0.12);
   --color-border-tertiary: rgba(20, 20, 20, 0.08);
 
+  --brand-cut: #3c9a22;
   --accent-signal: #141414;
   --accent-signal-soft: rgba(20, 20, 20, 0.06);
 
@@ -72,6 +73,7 @@
     --color-border-secondary: rgba(255, 255, 255, 0.14);
     --color-border-tertiary: rgba(255, 255, 255, 0.09);
 
+    --brand-cut: #7fd64a;
     --accent-signal: #fafafa;
     --accent-signal-soft: rgba(255, 255, 255, 0.08);
   }
