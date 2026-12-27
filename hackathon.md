@@ -13,7 +13,7 @@
 - **Auth:** Other (@convex-dev/mcp)
 - **AI models:** none
 - **Started:** 2026-12-25T11:28:50Z
-- **Last updated:** 2026-12-27T09:10:33Z
+- **Last updated:** 2026-12-27T14:12:02Z
 
 ## Partner evidence
 
@@ -42,3 +42,6 @@ The card in the chat now leads the whole journey: a person clicks and pastes, an
 
 ### 2026-12-27 - 191b545
 Added Grok Bot, Grok Build and Muse, with a one-message setup for Grok Bot and Muse. Redesigned the public pages for screens from 320 to 2560 pixels wide, with setup steps for each app, a pricing page with the real guest limits, 13 answered questions, structured data and `/llms.txt`. The sample card fits each post without text overlap. Added a new logo, "the cut C", and a link preview picture. Tests use stand-in clients; the real Grok and Muse apps, real phones and real link previews are not verified (`convex/pages.ts`, `convex/site.ts`, `convex/logos.ts`, `convex/mcpHttp.ts`, `docs/assistants.md`, `tests/hosted-flow.test.ts`).
+
+### 2026-12-27 - e4cbce4
+Added a public brand kit page with the logo, app icon, colours, slogan, background, link preview and example LinkedIn and X posts. Logos download as SVG or PNG, and a click copies a colour. The name, slogan, logo and colours now come from one file, which the header, footer, browser icon and chat card also read. Every download was checked on the live page in Chromium; Safari and real phones are not verified (`convex/brand.ts`, `convex/pages.ts`, `convex/http.ts`, `tests/docs.test.ts`).
