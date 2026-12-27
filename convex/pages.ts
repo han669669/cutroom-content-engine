@@ -1018,7 +1018,7 @@ export function renderConnectPage(mcpUrl: string): string {
           <div class="setup" id="claude" role="tabpanel" aria-labelledby="tab-claude">
             <div class="setup-act">
               <h2>Claude</h2>
-              <p>Works on every plan. The Free plan allows one custom connector.</p>
+              <p>Works on every plan. Free allows one custom connector. On Team and Enterprise, an owner adds it first.</p>
               <a class="btn btn-primary" href="${escapeHtml(addToClaudeUrl)}" target="_blank" rel="noreferrer">Add to Claude</a>
               <p class="small">Opens Claude with the address filled in.</p>
             </div>
@@ -1032,7 +1032,7 @@ export function renderConnectPage(mcpUrl: string): string {
           <div class="setup" id="chatgpt" role="tabpanel" aria-labelledby="tab-chatgpt" hidden>
             <div class="setup-act">
               <h2>ChatGPT</h2>
-              <p>Use a computer. Your plan or workspace must allow custom MCP servers.</p>
+              <p>Use a computer. OpenAI lists custom MCP servers for Business, Enterprise and Edu. Other plans can differ.</p>
               <a class="btn btn-primary" id="add-chatgpt" href="https://chatgpt.com/plugins" target="_blank" rel="noreferrer">Add to ChatGPT</a>
               <p class="small" id="chatgpt-note" role="status">Copies the address and opens ChatGPT.</p>
               ${copyBox("chatgpt-url", mcpUrl, "Copy server address")}
@@ -1167,7 +1167,7 @@ export function renderPricingPage(limits: PricingLimits): string {
       <section class="section">
         <h2>What you need</h2>
         <div class="trio">
-          <div><h3>An assistant</h3><p>Claude works on every plan, Free included. ChatGPT needs a plan that allows custom MCP servers. Grok Build also works.</p></div>
+          <div><h3>An assistant</h3><p>Claude works on every plan, Free included. ChatGPT needs custom MCP servers, which OpenAI lists for Business, Enterprise and Edu. Grok Build also works.</p></div>
           <div><h3>A Google account</h3><p>You open Gemini in your own browser to watch the video.</p></div>
           <div><h3>Your own words</h3><p>Paste 3 to 5 posts, emails or messages, so the drafts sound like you.</p></div>
         </div>
@@ -1178,12 +1178,12 @@ export function renderPricingPage(limits: PricingLimits): string {
         <h2>What free includes</h2>
         <div>
           <dl class="limits">
-            <div><dt>Text saved each day</dt><dd>${limits.dayMb} MB</dd></div>
-            <div><dt>Text saved in total</dt><dd>${limits.totalMb} MB</dd></div>
+            <div><dt>Storage each day</dt><dd>${limits.dayMb} MB</dd></div>
+            <div><dt>Storage in total</dt><dd>${limits.totalMb} MB</dd></div>
             <div><dt>Changes each minute</dt><dd>${limits.writesPerMinute}</dd></div>
             <div><dt>Web pages read each day</dt><dd>${limits.dayPages}</dd></div>
           </dl>
-          <p class="small">1 MB is about 150,000 English words. All free workspaces also share ${limits.allDayMb} MB a day, ${limits.allTotalMb} MB in total, and ${limits.allDayPages} web pages a day or ${limits.allMonthPages} a month. If storage is full you cannot save, but you can still read and copy your drafts.</p>
+          <p class="small">1 MB holds about 70,000 English words, because search needs a second copy of your text. Each saved edit counts. All free workspaces also share ${limits.allDayMb} MB a day, ${limits.allTotalMb} MB in total, and ${limits.allDayPages} web pages a day or ${limits.allMonthPages} a month. If storage is full you cannot save, but you can still read and copy your drafts.</p>
         </div>
       </section>
 
@@ -1232,9 +1232,9 @@ export function renderSubprocessorsPage(): string {
           <div>
             <h3>Anchor Browser</h3>
             <dl>
-              <div><dt>Job</dt><dd>Opens public web pages, so your assistant can read them.</dd></div>
-              <div><dt>Receives</dt><dd>The addresses of those pages, such as your website or a post you published. Cutroom does not send it your saved voice, notes or drafts.</dd></div>
-              <div><dt>When</dt><dd>Only when your assistant reads a web page or checks a published post.</dd></div>
+              <div><dt>Job</dt><dd>Opens public web pages, so your assistant can read them. Also researches questions for the owner of this site.</dd></div>
+              <div><dt>Receives</dt><dd>The addresses of those pages, such as your website or a post you published. For the owner, also the research question. Cutroom does not send it your saved voice, notes or drafts.</dd></div>
+              <div><dt>When</dt><dd>Only when your assistant reads a web page or checks a published post. Research is for the owner only.</dd></div>
               <div><dt>Their pages</dt><dd><a href="https://docs.anchorbrowser.io/security">Security</a> and <a href="https://trust.anchorbrowser.io/">trust portal</a></dd></div>
             </dl>
           </div>

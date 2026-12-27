@@ -570,7 +570,7 @@ it("shows the pricing page with the limits that the code applies", async () => {
   const html = await response.text();
   expect(response.status).toBe(200);
   expect(html).toContain("Cutroom is free.");
-  expect(html).toContain(`<dt>Text saved each day</dt><dd>${GUEST_LIMITS.dayMb} MB</dd>`);
+  expect(html).toContain(`<dt>Storage each day</dt><dd>${GUEST_LIMITS.dayMb} MB</dd>`);
   expect(html).toContain(`<dt>Web pages read each day</dt><dd>${GUEST_WORKSPACE_DAY_PAGES}</dd>`);
 });
 
@@ -632,4 +632,11 @@ it("serves every photo from this deployment", async () => {
     expect(String.fromCharCode(...bytes.slice(photo.endsWith(".jpg") ? 6 : 8, photo.endsWith(".jpg") ? 10 : 12))).toBe(photo.endsWith(".jpg") ? "JFIF" : "WEBP");
   }
   expect((await t.fetch("/images/constructor")).status).toBe(404);
+});
+
+it("connects when a person presses Enter in the key field", async () => {
+  const start = await startSignIn("https://claude.ai/api/mcp/auth_callback");
+  const html = await (await t.fetch(start.consent.pathname + start.consent.search)).text();
+  // Enter uses the first submit button in the form.
+  expect(html.match(/<button[^>]*type="submit"[^>]*>/)![0]).toContain('value="allow"');
 });

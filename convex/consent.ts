@@ -160,8 +160,8 @@ export async function showConnect(ctx: ActionCtx, req: Request): Promise<Respons
         </div>
       </div>
       <div class="actions decide">
-        <button class="btn btn-secondary" type="submit" name="decision" value="deny" formnovalidate>Cancel</button>
         <button class="btn btn-primary" type="submit" name="decision" value="allow">Connect</button>
+        <button class="btn btn-secondary" type="submit" name="decision" value="deny" formnovalidate>Cancel</button>
       </div>
     </form>`,
   );

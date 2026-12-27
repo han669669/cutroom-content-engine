@@ -67,7 +67,7 @@ export const DRAFT_QUESTIONS: Question[] = [
 export const COST_QUESTIONS: Question[] = [
   {
     q: "Do I need another subscription?",
-    a: "No. Cutroom costs $0 and works with the Free plan of Claude. ChatGPT needs a plan that allows custom MCP servers. Those apps keep their own usage limits.",
+    a: "No. Cutroom costs $0 and works with the Free plan of Claude. ChatGPT needs custom MCP servers, which OpenAI lists for Business, Enterprise and Edu. Those apps keep their own usage limits.",
   },
   {
     q: "Can Cutroom charge me later?",
@@ -144,8 +144,8 @@ ${WHO_IT_IS_FOR} Made by a11 Studio, Singapore.
 - MCP address: ${siteUrl("/mcp")} (Streamable HTTP, OAuth 2.1 sign-in)
 - Start: connect the address, approve once in the browser, then send "Set up Cutroom".
 - Output: one LinkedIn draft, one X draft and one Contra draft for each video. The person copies and posts them. Cutroom never posts.
-- The person needs Claude (any plan), ChatGPT (a plan that allows custom MCP servers) or Grok Build, and a Google account to open Gemini.
-- Free limits for each workspace: ${limits.dayMb} MB of text a day, ${limits.totalMb} MB in total, ${limits.writesPerMinute} changes a minute and ${limits.dayPages} web pages read a day. All free workspaces share ${limits.allDayPages} web pages a day and ${limits.allMonthPages} a month.
+- The person needs Claude (any plan), ChatGPT (custom MCP servers, which OpenAI lists for Business, Enterprise and Edu) or Grok Build, and a Google account to open Gemini.
+- Free limits for each workspace: ${limits.dayMb} MB of storage a day (about 70,000 English words for each MB, and each saved edit counts), ${limits.totalMb} MB in total, ${limits.writesPerMinute} changes a minute and ${limits.dayPages} web pages read a day. All free workspaces share ${limits.allDayPages} web pages a day and ${limits.allMonthPages} a month.
 
 ### How it works
 
