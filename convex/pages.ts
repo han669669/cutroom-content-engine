@@ -38,14 +38,17 @@ function siteHead(path: string, title: string, description: string): string {
   <style>${SHARED_STYLES}</style>`;
 }
 
+// Shows that a link leaves the site.
+const OUT_ARROW = `<svg class="out" viewBox="0 0 12 12" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l6-6M4 3h5v5"/></svg>`;
+
 function siteNav(current?: "home" | "connect" | "pricing"): string {
   const here = (page: string) => (page === current ? ` aria-current="page"` : "");
   return `<div class="wrap">
     <header class="nav">
       ${BRAND_LINK}
       <nav class="nav-links" aria-label="Primary">
-        <a class="nav-text nav-wide" href="${GITHUB_URL}" target="_blank" rel="noreferrer">GitHub</a>
         <a class="nav-text" href="/pricing"${here("pricing")}>Pricing</a>
+        <a class="nav-git" href="${GITHUB_URL}" target="_blank" rel="noreferrer" aria-label="Opens GitHub in a new tab">${LOGOS.github}${OUT_ARROW}<span class="tip" aria-hidden="true">Opens GitHub</span></a>
         <a class="btn btn-secondary btn-sm" href="/connect"${here("connect")}>Connect MCP</a>
       </nav>
     </header>
@@ -62,7 +65,7 @@ const SITE_FOOTER = `<footer class="site-foot">
           <a href="/pricing">Pricing</a>
           <a href="/connect/settings">Workspace settings</a>
           <a href="/subprocessors">Sub-processors</a>
-          <a href="${GITHUB_URL}" target="_blank" rel="noreferrer">GitHub</a>
+          <a class="foot-git" href="${GITHUB_URL}" target="_blank" rel="noreferrer" aria-label="GitHub, opens in a new tab">${LOGOS.github}GitHub${OUT_ARROW}</a>
           <a href="/llms.txt">llms.txt</a>
         </nav>
       </footer>`;
@@ -228,6 +231,44 @@ a { color: inherit; }
 }
 .nav-text:hover, .nav-text[aria-current] { color: var(--ink); }
 .nav-text:hover { background: var(--hover); }
+.nav-git {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  min-width: 52px;
+  min-height: 44px;
+  margin-right: 4px;
+  border-radius: var(--r-pill);
+  color: var(--ink-2);
+  text-decoration: none;
+  transition: background-color var(--spring-fast), color var(--spring-fast);
+}
+.nav-git > svg:first-child { width: 20px; height: 20px; }
+.out { width: 11px; height: 11px; flex: none; transition: transform var(--spring-fast); }
+a:hover > .out, a:focus-visible > .out { transform: translate(2px, -2px); }
+.nav-git:hover { color: var(--ink); background: var(--hover); }
+.tip {
+  position: absolute;
+  z-index: 5;
+  top: calc(100% + 4px);
+  left: 50%;
+  padding: 6px 10px;
+  border-radius: 8px;
+  background: var(--cta-bg);
+  color: var(--cta-ink);
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.2;
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 0;
+  visibility: hidden;
+  transform: translate(-50%, -4px);
+  transition: opacity var(--spring-fast), transform var(--spring-fast);
+}
+.nav-git:hover .tip, .nav-git:focus-visible .tip { opacity: 1; visibility: visible; transform: translate(-50%, 0); }
 
 
 .btn {
@@ -581,7 +622,7 @@ a { color: inherit; }
 }
 @media (max-width: 480px) {
   .nav { gap: 8px; }
-  .nav-text.nav-wide { display: none; }
+  .nav-git { display: none; }
 }
 @media (max-width: 359px) {
   .hero-band { min-height: 500px; }
@@ -867,6 +908,8 @@ a { color: inherit; }
 .foot-brand p { margin: 10px 0 0; max-width: 11em; font-size: clamp(30px, 4.4vw, 46px); font-weight: 600; line-height: 1.06; letter-spacing: -0.04em; text-wrap: balance; }
 .site-foot nav { display: grid; grid-template-columns: auto auto; grid-template-rows: repeat(3, auto); grid-auto-flow: column; gap: 0 44px; }
 .site-foot nav a { display: inline-flex; align-items: center; min-height: 44px; font-size: 15px; color: var(--foot-ink-2); text-decoration: none; transition: color var(--spring-fast); }
+.foot-git { gap: 7px; }
+.foot-git > svg:first-child { width: 16px; height: 16px; }
 .site-foot nav a:hover { color: var(--foot-ink); }
 .site-foot :focus-visible { outline-color: var(--foot-ink); }
 @media (max-width: 760px) {
