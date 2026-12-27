@@ -84,6 +84,15 @@ async function reservePages(ctx: ToolCtx, businessId: string, operation: string,
   }
 }
 
+// This link returns to the assistant inside an instruction, so it must hold nothing but a Claude address.
+function assertClaudeDocUrl(raw: string): string {
+  const link = raw.trim();
+  if (!/^https:\/\/claude\.ai\/[\w\-./]+$/.test(link) || link.length > 200) {
+    throw new ConvexError("Send only the claude.ai link of the document.");
+  }
+  return link;
+}
+
 function makeExternalId(prefix: string): string {
   return `${prefix}-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`;
 }
@@ -105,7 +114,7 @@ function buildGeminiVideoPrompt(videoLabel?: string, targetPlatform?: string): s
     : "Target platforms: LinkedIn Company, X Company, and Contra Community.";
 
   return [
-    `Analyze the attached video (${label}) using both audio and visuals. I will paste your output directly into Claude to draft social posts, so be exact and refuse to guess.`,
+    `Analyze the attached video (${label}) using both audio and visuals. I will paste your output directly into my AI assistant to draft social posts, so be exact and refuse to guess.`,
     "",
     focus,
     "",
@@ -236,7 +245,7 @@ function nextStepFor(state: {
     return {
       nextStep: "capture_brand_voice",
       promptForUser:
-        "Ask for the brand name and what it sells. Next, ask for 3 to 5 writing samples. Then ask what to avoid. Distil the rules and call save_brand_voice.",
+        "Ask for the brand name and what it sells. Next, ask for 3 to 5 writing samples, or offer to read their website or public posts with read_web_pages. Then ask what to avoid. Distil the rules and call save_brand_voice.",
     };
   }
   const latest = state.media[0];
@@ -244,7 +253,7 @@ function nextStepFor(state: {
     return {
       nextStep: "add_video",
       promptForUser:
-        "Ask for the video, a transcript or notes. If you cannot watch the video yourself, call get_video_analysis_prompt and give the user the prompt for their own Gemini tab.",
+        "Call get_video_analysis_prompt and give the user the prompt for their own Gemini tab. Ask them to run it with their video and paste the reply here. A transcript or notes also work.",
     };
   }
   if (!state.drafts.some((d) => d.mediaItemId === latest.externalId)) {
@@ -259,6 +268,38 @@ function nextStepFor(state: {
   };
 }
 
+// Claude chat and Claude Desktop do not pass server instructions to the model
+// (github.com/anthropics/claude-ai-mcp/issues/93), so get_onboarding_status returns this text too.
+const GUIDE = [
+  "Cutroom turns one video into LinkedIn, X, and Contra drafts in the brand's own voice. Publishing is manual-only. Cutroom never asks for or stores user API keys (no BYOK).",
+  "",
+  "GUIDED FLOW:",
+  "1. When the user starts with Cutroom, call get_onboarding_status, then call open_drafts once. open_drafts shows the Cutroom page: setup steps and all current drafts in one place. The page updates itself after each save. Do not call open_drafts again after a save. Call it again only when the user asks to see the page.",
+  "2. Do one step at a time and ask one question at a time. After each save, call get_onboarding_status and lead the user to the next step. Do not wait for the user to ask what comes next.",
+  "3. BRAND VOICE: first ask for the brand name and what it sells. Then ask for 3 to 5 posts, emails or messages that the user wrote. If they have a website or public posts, offer to read those with read_web_pages instead, and confirm what you found before you save it. If they have none of these, ask them to describe the brand in their own words, as if to a friend. Then ask which words or topics to avoid. Distil tone traits and writing rules, show them in at most 5 short lines, and call save_brand_voice. Never store private notes, secrets or tax IDs verbatim.",
+  "4. VIDEO: the user runs the video in their own Gemini tab. Call get_video_analysis_prompt, give the user the exact prompt in a copyable block and the link gemini.google.com, and ask them to paste the reply here. Do this in every assistant and on every plan, also when a video file is attached to the chat, because a partial view can miss speech and on-screen text. A transcript, .srt/.vtt captions or story notes also work. Never guess what happens in a video. Ask at most 1 short question if MISSING_CONTEXT needs it, then call ingest_video_source.",
+  "5. DRAFTS: call get_brand_voice, write 3 distinct drafts (LinkedIn, X, Contra) for that video, and call save_content_drafts with its mediaItemId.",
+  "6. After a save, do not paste the full drafts into the chat when the Cutroom page is visible. Say in one or two lines what you wrote and ask what to change. If the page cannot show, give the drafts in the chat.",
+  "7. CHANGES: when the user asks for a change, call list_drafts first, because the user can edit drafts on the page. Then call save_content_drafts with the same externalId so the draft updates in place. Do not create a second copy.",
+  "8. DOCUMENT: if the user wants the drafts in a document and you have the Claude Docs tool, keep one document for all drafts, with one section for each video and one part for each channel. Create it once and call save_drafts_document with its link. After every save, update that same document. The Cutroom page is always the current copy.",
+  "9. WEB: when a video names a page, product or claim that the drafts depend on, read the page with read_web_pages. After the user posts a draft and gives you its address, save it with update_draft_status and call check_published_post. If start_web_research is in your tools, use it only for a question that no known page answers.",
+  "",
+  "2026 DRAFTING RULES:",
+  "- Pick the single strongest idea, tension, or creative risk (CORE_TENSION). Never summarize chronologically.",
+  "- Never dump timestamps (00:07), shot lists, camera moves, frame rates (24fps), or export specs (1920x1080) into social posts.",
+  "- Show ONE vivid detail (ONE_VIVID_DETAIL) and leave room for the reader to picture the rest.",
+  "- Zero em dashes. Zero hashtags on LinkedIn or X. Zero buzzwords or hype.",
+  "- linkedin_company: 120 to 200 words, opener under 140 chars before mobile fold, tension -> creative risk -> takeaway -> natural question (never 'Agree?').",
+  "- x_company: <= 280 chars, one standalone quotable observation, no URL in the main post.",
+  "- contra_community: brief -> rejected obvious choice -> craft/manual review -> clear solo offer, with tags and addWorkToProfile=true.",
+].join("\n");
+
+function documentStep(url: string | null): string {
+  return url
+    ? `The user keeps these drafts in one document: ${url}. Update that same document now with the saved text. Do not create another one. If you cannot edit it, say so.`
+    : "If the user asked for a document and you have the Claude Docs tool, create one document with all current drafts, then call save_drafts_document with its link. If the user did not ask, offer it once. Without such a tool, the Cutroom page is the document.";
+}
+
 // Convex-hosted MCP server (2026-07-28 + built-in OAuth 2.1). One private workspace for each person.
 // Zero BYOK, zero stored third-party LLM keys, strict input caps and write rate limits.
 // Publishing is strictly manual-only across LinkedIn Company, X Company, and Contra Community.
@@ -266,28 +307,7 @@ export const mcp: McpServer = new McpServer(components.mcp, {
   name: "cutroom",
   title: "Cutroom",
   version: "0.4.0",
-  instructions: [
-    "Cutroom turns one video into LinkedIn, X, and Contra drafts in the brand's own voice. Publishing is manual-only. Cutroom never asks for or stores user API keys (no BYOK).",
-    "",
-    "GUIDED FLOW:",
-    "1. When the user starts with Cutroom, call get_onboarding_status, then call open_drafts once. open_drafts shows the Cutroom page: setup steps and all current drafts in one place. The page updates itself after each save. Do not call open_drafts again after a save. Call it again only when the user asks to see the page.",
-    "2. Do one step at a time and ask one question at a time. After each save, call get_onboarding_status and lead the user to the next step. Do not wait for the user to ask what comes next.",
-    "3. BRAND VOICE: first ask for the brand name and what it sells. Then ask for 3 to 5 posts, emails or messages that the user wrote. If they have none, ask them to describe the brand in their own words, as if to a friend. Then ask which words or topics to avoid. Distil tone traits and writing rules, show them in at most 5 short lines, and call save_brand_voice. Never store private notes, secrets or tax IDs verbatim.",
-    "4. VIDEO: ask for the video. If a video file is attached and you can really see and hear it, call get_video_analysis_prompt and answer that prompt yourself. If you cannot, say so, give the user the exact prompt in a copyable block for their own Gemini tab (gemini.google.com), and ask them to paste the reply here. A transcript, .srt/.vtt captions or story notes also work. Never guess what happens in a video. Ask at most 1 short question if MISSING_CONTEXT needs it, then call ingest_video_source.",
-    "5. DRAFTS: call get_brand_voice, write 3 distinct drafts (LinkedIn, X, Contra) for that video, and call save_content_drafts with its mediaItemId.",
-    "6. After a save, do not paste the full drafts into the chat when the Cutroom page is visible. Say in one or two lines what you wrote and ask what to change. If the page cannot show, give the drafts in the chat.",
-    "7. CHANGES: when the user asks for a change, call list_drafts first, because the user can edit drafts on the page. Then call save_content_drafts with the same externalId so the draft updates in place. Do not create a second copy.",
-    "8. Cutroom cannot write to Claude Docs or other document tools. If the user asks for a document and you have your own document tool, create one document and update that same document after each save.",
-    "",
-    "2026 DRAFTING RULES:",
-    "- Pick the single strongest idea, tension, or creative risk (CORE_TENSION). Never summarize chronologically.",
-    "- Never dump timestamps (00:07), shot lists, camera moves, frame rates (24fps), or export specs (1920x1080) into social posts.",
-    "- Show ONE vivid detail (ONE_VIVID_DETAIL) and leave room for the reader to picture the rest.",
-    "- Zero em dashes. Zero hashtags on LinkedIn or X. Zero buzzwords or hype.",
-    "- linkedin_company: 120 to 200 words, opener under 140 chars before mobile fold, tension -> creative risk -> takeaway -> natural question (never 'Agree?').",
-    "- x_company: <= 280 chars, one standalone quotable observation, no URL in the main post.",
-    "- contra_community: brief -> rejected obvious choice -> craft/manual review -> clear solo offer, with tags and addWorkToProfile=true.",
-  ].join("\n"),
+  instructions: GUIDE,
   // The consent page is on this deployment, so no other site can receive a request.
   get consentUrl() {
     return `${process.env.CONVEX_SITE_URL}/connect`;
@@ -301,17 +321,18 @@ export const mcp: McpServer = new McpServer(components.mcp, {
     get_onboarding_status: tool({
       title: "Get Onboarding Status",
       description:
-        "Check which Cutroom setup steps are done (brand voice, writing rules, ingested video, drafted posts) and return the single next step.",
+        "Start here. Call this first when the user wants to set up or use Cutroom, turn a video into posts, or continue earlier drafts. Returns which setup steps are done (brand voice, video, drafts), the single next step, and the guide for the whole flow.",
       args: {},
       annotations: { readOnlyHint: true, openWorldHint: false },
       scope: "cutroom:read",
       handler: async (ctx, _args, user) => {
         const businessId = workspaceFor(user.userId);
-        const [profile, media, drafts, skills] = await Promise.all([
+        const [profile, media, drafts, skills, documentUrl] = await Promise.all([
           ctx.runQuery(internal.businesses.getByBusinessId, { businessId }),
           ctx.runQuery(internal.media.listByBusiness, { businessId }),
           ctx.runQuery(internal.drafts.listByBusiness, { businessId }),
           ctx.runQuery(internal.skills.listByBusiness, { businessId }),
+          ctx.runQuery(internal.drafts.getDocument, { businessId }),
         ]);
 
         const hasVoiceProfile = Boolean(profile);
@@ -332,6 +353,8 @@ export const mcp: McpServer = new McpServer(components.mcp, {
           counts: { media: media.length, drafts: drafts.length, skills: skills.length },
           nextStep,
           promptForUser,
+          documentUrl,
+          guide: GUIDE,
         };
       },
     }),
@@ -360,6 +383,7 @@ export const mcp: McpServer = new McpServer(components.mcp, {
           }),
         ),
         hasOlder: v.boolean(),
+        documentUrl: v.union(v.string(), v.null()),
         nextStep: v.string(),
         videoPrompt: v.string(),
       }),
@@ -371,10 +395,11 @@ export const mcp: McpServer = new McpServer(components.mcp, {
       },
       handler: async (ctx, args, user) => {
         const businessId = workspaceFor(user.userId);
-        const [profile, media, drafts] = await Promise.all([
+        const [profile, media, drafts, documentUrl] = await Promise.all([
           ctx.runQuery(internal.businesses.getByBusinessId, { businessId }),
           ctx.runQuery(internal.media.listByBusiness, { businessId }),
           ctx.runQuery(internal.drafts.listByBusiness, { businessId, before: args.before }),
+          ctx.runQuery(internal.drafts.getDocument, { businessId }),
         ]);
         const hasVoiceRules = Boolean(profile && profile.toneTraits.length > 0 && profile.writingRules.length > 0);
         // Claude stops sending a result to the page above about 150,000 characters.
@@ -406,6 +431,7 @@ export const mcp: McpServer = new McpServer(components.mcp, {
             updatedAt: d.updatedAt,
           })),
           hasOlder: drafts.length > shown.length,
+          documentUrl,
           nextStep: nextStepFor({ hasVoiceRules, media, drafts }).nextStep,
           videoPrompt: buildGeminiVideoPrompt(),
         };
@@ -789,7 +815,31 @@ export const mcp: McpServer = new McpServer(components.mcp, {
             channelValidation,
           });
         }
-        return { saved: results.length, results };
+        const documentUrl = await ctx.runQuery(internal.drafts.getDocument, { businessId });
+        return { saved: results.length, results, nextAction: documentStep(documentUrl) };
+      },
+    }),
+
+    save_drafts_document: tool({
+      title: "Save Drafts Document",
+      description:
+        "Remember the claude.ai link of the one Claude Doc that holds the user's Cutroom drafts, so that later chats update the same document. Call it after you create that document. Cutroom stores only the link.",
+      args: { url: v.string() },
+      annotations: { destructiveHint: false, openWorldHint: false },
+      scope: "cutroom:write",
+      handler: async (ctx, args, user) => {
+        const businessId = workspaceFor(user.userId);
+        const rate = await ctx.runMutation(internal.notifications.enforceWriteRateLimit, {
+          businessId,
+          operation: "save_drafts_document",
+          bytes: byteLength(args),
+        });
+        if (!rate.allowed) {
+          throw new ConvexError(`Rate limit reached. Retry in ${rate.retryAfterSec} seconds.`);
+        }
+        const url = assertClaudeDocUrl(args.url);
+        await ctx.runMutation(internal.drafts.saveDocument, { businessId, url });
+        return { ok: true, documentUrl: url };
       },
     }),
 

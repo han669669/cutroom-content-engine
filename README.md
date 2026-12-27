@@ -21,7 +21,7 @@ Cutroom turns one video into LinkedIn, X, and Contra drafts in your own voice, p
 
 | Part | Path | Deployed? | Details |
 |---|---|---|---|
-| Convex backend + MCP | `convex/` | Yes | `14` tools (`2` for the owner only), one private workspace for each person, `30`/min write limit for each workspace, live drafts page `ui://cutroom/drafts.html`, free-tier Gemini handoff, Anchor Browser REST helper |
+| Convex backend + MCP | `convex/` | Yes | `20` tools (`5` for the owner only), one private workspace for each person, `30`/min write limit for each workspace, live drafts page `ui://cutroom/drafts.html`, free-tier Gemini handoff, Anchor Browser REST helper |
 | Node MCP server | `server/` | No (local only) | `16` tools, `8` resources, `5` prompts, `ui://cutroom/studio.html` Artifacts app, stdio + Streamable HTTP |
 | React Studio UI | `web/` | No (local only) | Human review UI served by `server/` on `127.0.0.1:4317` |
 
@@ -35,7 +35,7 @@ No AWS CLI or Render account is needed.
 | Git + GitHub CLI (`gh`) | Local auth | Push to `han669669/cutroom-content-engine` (triggers Avrea CI) |
 | Convex CLI (`npx convex`) | Local auth or `CONVEX_DEPLOY_KEY` | Deploy `convex/`, inspect logs/data (`cutroom-content-engine`) |
 | `CONVEX_DEPLOY_KEY` | GitHub Actions secret | Used by `.github/workflows/ci.yml` (`deploy-convex`) |
-| `ANCHORBROWSER_API_KEY` | Convex production env | Used by `convex/anchor.ts` (Free plan, empty `{}` body) |
+| `ANCHORBROWSER_API_KEY` | Convex production env | Used by `convex/anchor.ts` (Free plan: no proxy, captcha or stealth options) |
 
 ## Run and Verify Locally
 
@@ -76,7 +76,7 @@ The server gets the workspace from the verified connection, never from a tool ar
 ## Guided flow
 
 1. Say "Set up Cutroom". The assistant asks about the brand and 3 to 5 writing samples, then saves the voice rules.
-2. Add a video. ChatGPT can read an attached video on supported plans. Claude does not accept video files, so Cutroom gives a prompt for your own Gemini tab. A transcript or captions also work.
+2. Add a video. Cutroom gives a prompt for your own Gemini tab, in every assistant and on every plan. Paste the reply in the chat. A transcript or captions also work.
 3. The assistant saves LinkedIn, X and Contra drafts.
 4. `open_drafts` shows one Cutroom page with the steps and all current drafts. The page checks for changes every 5 seconds while you work, and every 20 seconds when nothing changes. You can copy, edit, or ask for another version there.
 
