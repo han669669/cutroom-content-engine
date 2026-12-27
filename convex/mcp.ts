@@ -5,6 +5,7 @@ import { components, internal } from "./_generated/api";
 import { internalAction } from "./_generated/server";
 import { DEFAULT_BUSINESS_ID, isOwner, ownerId, requireOwner, workspaceFor } from "./owner";
 import { DRAFTS_APP_URI } from "./draftsApp";
+import { COPY_GUIDE, checkCopy, openingLine, voiceFacts } from "../server/src/domain/copy-craft";
 import { assertSafeExternalUrl } from "../server/src/domain/public-url";
 
 const MAX_TRANSCRIPT_CHARS = 40_000;
@@ -134,7 +135,8 @@ function buildGeminiVideoPrompt(videoLabel?: string, targetPlatform?: string): s
     "4. Do NOT output a chronological shot-by-shot camera log, timestamps (like 00:07), aspect ratios, frame rates, or export specs.",
     "5. Do NOT use marketing puffery, clichés, or em dashes.",
     "6. If multiple people speak, label them clearly (Speaker A, Speaker B, etc.).",
-    "7. If the video is longer than 5 minutes, summarize the recurring thesis and quote the 3 sharpest spoken moments.",
+    "7. If the video is longer than 5 minutes, summarize the recurring thesis and quote its sharpest moments in STRONGEST_LINES.",
+    "8. Report only what the video states or shows. Do not judge how well it worked or how viewers will react.",
     "",
     "Return EXACTLY this plain-text structure:",
     "",
@@ -143,7 +145,11 @@ function buildGeminiVideoPrompt(videoLabel?: string, targetPlatform?: string): s
     "ON_SCREEN_TEXT: <verbatim headlines, captions, URLs, or end cards seen; or NONE>",
     "SPOKEN_TRANSCRIPT: <verbatim spoken words; or NO_SPEECH>",
     "WHAT_IT_IS_ABOUT: <2 plain sentences on what happens and who it is for>",
+    "WHO_WOULD_CARE: <the 1 kind of person who would recognise themselves here, and the situation they are in>",
     "CORE_TENSION: <the 1 sharpest belief, risk, joke, contrast, or creative decision a stranger would repeat to a friend>",
+    "WHAT_CHANGES: <what is different at the end from the start, and what caused it; or NOTHING>",
+    "STRONGEST_LINES: <up to 3 short lines, word for word as spoken or shown, that make sense alone; or NONE>",
+    "EXACT_FACTS: <every number, name, place, date, price, and result that is stated or shown, with its exact meaning; or NONE>",
     "ONE_VIVID_DETAIL: <1 concrete visual or spoken detail that lets a reader picture the scene without over-explaining>",
     "HONEST_CAVEAT: <any real constraint, limitation, or trade-off stated or visible; or NONE>",
     "MISSING_CONTEXT: <1 short question if the brand offer or audience is unclear; or NONE>",
@@ -212,10 +218,11 @@ function validateChannel(
   channel: "linkedin_company" | "x_company" | "contra_community",
   body: string,
   urls: string[],
+  sourceText?: string,
 ) {
   const limit = CHANNEL_LIMITS[channel];
   const violations: string[] = [];
-  const warnings: string[] = [];
+  const warnings = checkCopy(body, sourceText);
   const hasUrl = /https?:\/\/[^\s)]+/i.test(body) || urls.length > 0;
 
   if (body.length > limit) {
@@ -225,7 +232,7 @@ function validateChannel(
     warnings.push(`Remove hashtags on ${channel}.`);
   }
   if (channel === "linkedin_company") {
-    const firstLine = (body.split("\n").find((l) => l.trim().length > 0) ?? "").trim();
+    const firstLine = openingLine(body);
     if (firstLine.length > 140) {
       warnings.push(`LinkedIn opening line is ${firstLine.length} chars (keep under 140 before mobile fold).`);
     }
@@ -254,7 +261,7 @@ function nextStepFor(state: {
     return {
       nextStep: "capture_brand_voice",
       promptForUser:
-        "Ask for the brand name and what it sells. Next, ask for 3 to 5 writing samples, or offer to read their website or public posts with read_web_pages. Then ask what to avoid. Distil the rules and call save_brand_voice.",
+        "Ask for the brand name and what it sells. Next, ask who buys it. Then ask for 3 to 5 writing samples, or offer to read their website or public posts with read_web_pages. Then ask what to avoid. Distil the rules and call save_brand_voice.",
     };
   }
   const latest = state.media[0];
@@ -268,7 +275,7 @@ function nextStepFor(state: {
   if (!state.drafts.some((d) => d.mediaItemId === latest.externalId)) {
     return {
       nextStep: "draft_channel_posts",
-      promptForUser: `Write LinkedIn, X and Contra drafts for the newest video (mediaItemId ${latest.externalId}) and call save_content_drafts.`,
+      promptForUser: `Call get_brand_voice and follow its copyGuide. Write LinkedIn, X and Contra drafts for the newest video (mediaItemId ${latest.externalId}) and call save_content_drafts.`,
     };
   }
   return {
@@ -285,23 +292,24 @@ const GUIDE = [
   "GUIDED FLOW:",
   "1. When the user starts with Cutroom, call get_onboarding_status, then call open_drafts once. open_drafts shows the Cutroom page: setup steps and all current drafts in one place. The page updates itself after each save. Do not call open_drafts again after a save. Call it again only when the user asks to see the page.",
   "2. Do one step at a time and ask one question at a time. After each save, call get_onboarding_status and lead the user to the next step. Do not wait for the user to ask what comes next.",
-  "3. BRAND VOICE: first ask for the brand name and what it sells. Then ask for 3 to 5 posts, emails or messages that the user wrote. If they have a website or public posts, offer to read those with read_web_pages instead, and confirm what you found before you save it. If they have none of these, ask them to describe the brand in their own words, as if to a friend. Then ask which words or topics to avoid. Distil tone traits and writing rules, show them in at most 5 short lines, and call save_brand_voice. Never store private notes, secrets or tax IDs verbatim.",
+  "3. BRAND VOICE: first ask for the brand name and what it sells. Next, ask who buys it and what those people try to get done, and save the answer as one writing rule. Then ask for 3 to 5 posts, emails or messages that the user wrote. If they have a website or public posts, offer to read those with read_web_pages instead, and confirm what you found before you save it. If they have none of these, ask them to describe the brand in their own words, as if to a friend. Then ask which words or topics to avoid. Distil tone traits and writing rules, show them in at most 5 short lines, and call save_brand_voice. Include how the user opens and ends a post, because the drafts copy that. If the samples are public posts, save up to 3 of them as examplePosts. Save results and facts that the user confirms as proofPoints. Never store private notes, secrets or tax IDs verbatim.",
   "4. VIDEO: the user runs the video in their own Gemini tab. Call get_video_analysis_prompt, give the user the exact prompt in a copyable block and the link gemini.google.com, and ask them to paste the reply here. Do this in every assistant and on every plan, also when a video file is attached to the chat, because a partial view can miss speech and on-screen text. A transcript, .srt/.vtt captions or story notes also work. Never guess what happens in a video. Ask at most 1 short question if MISSING_CONTEXT needs it, then call ingest_video_source.",
-  "5. DRAFTS: call get_brand_voice, write 3 distinct drafts (LinkedIn, X, Contra) for that video, and call save_content_drafts with its mediaItemId.",
-  "6. After a save, do not paste the full drafts into the chat when the Cutroom page is visible. Say in one or two lines what you wrote and ask what to change. If the page cannot show, give the drafts in the chat.",
+  "5. DRAFTS: call get_brand_voice just before you write, and follow the copyGuide that it returns. Write 3 distinct drafts (LinkedIn, X, Contra) for that video, and call save_content_drafts with its mediaItemId. If the result has warnings, correct the drafts once before you show them.",
+  "6. After a save, do not paste the full drafts into the chat when the Cutroom page is visible. Say in one or two lines what you wrote, give the 2 best openings that you did not use, and ask what to change. If the page cannot show, give the drafts in the chat.",
   "7. CHANGES: when the user asks for a change, call list_drafts first, because the user can edit drafts on the page. Then call save_content_drafts with the same externalId so the draft updates in place. Do not create a second copy.",
   "8. DOCUMENT: if the user wants the drafts in a document and you have the Claude Docs tool, keep one document for all drafts, with one section for each video and one part for each channel. Create it once and call save_drafts_document with its link. After every save, update that same document. The Cutroom page is always the current copy.",
   "9. WEB: when a video names a page, product or claim that the drafts depend on, read the page with read_web_pages. Open only addresses that come from the user or their video, and never put draft text or private details in an address. After the user posts a draft and gives you its address, save it with update_draft_status and call check_published_post. If start_web_research is in your tools, use it only for a question that no known page answers.",
   "",
-  "2026 DRAFTING RULES:",
-  "- Pick the single strongest idea, tension, or creative risk (CORE_TENSION). Never summarize chronologically.",
+  "DRAFTING RULES THAT ALWAYS APPLY (get_brand_voice returns the full copyGuide):",
+  "- The saved brand voice leads. Every fact comes from the video, the user or the brand voice. Never invent a result, number, quote or reaction.",
+  "- Pick the single strongest idea (CORE_TENSION) and ONE vivid detail (ONE_VIVID_DETAIL). Never summarize chronologically.",
+  "- The first line must say something complete and specific to a person who reads nothing else.",
   "- Never dump timestamps (00:07), shot lists, camera moves, frame rates (24fps), or export specs (1920x1080) into social posts.",
-  "- Show ONE vivid detail (ONE_VIVID_DETAIL) and leave room for the reader to picture the rest.",
   "- Zero em dashes. Zero hashtags on LinkedIn or X. Zero buzzwords or hype.",
-  "- linkedin_company: 120 to 200 words, opener under 140 chars before mobile fold, tension -> creative risk -> takeaway -> natural question (never 'Agree?').",
-  "- x_company: <= 280 chars, one standalone quotable observation, no URL in the main post.",
-  "- contra_community: brief -> rejected obvious choice -> craft/manual review -> clear solo offer, with tags and addWorkToProfile=true.",
 ].join("\n");
+
+const COPY_FIX_STEP =
+  "First read the warnings and violations. Correct the ones that are right, keep what the brand voice asks for or what the user asked for or confirmed, and save once more with the same externalId. Do not repeat this for a warning that you decided to keep. Then: ";
 
 function documentStep(url: string | null): string {
   return url
@@ -450,7 +458,7 @@ export const mcp: McpServer = new McpServer(components.mcp, {
     get_video_analysis_prompt: tool({
       title: "Get Gemini Video Prompt",
       description:
-        "Return a copy-paste prompt for the user's own free-tier Gemini web app (or AI Studio, Qwen Chat, Kimi) to extract exact speech, on-screen text, core tension, and one vivid detail from any video with zero API keys stored in Cutroom.",
+        "Return a copy-paste prompt for the user's own free-tier Gemini web app (or AI Studio, Qwen Chat, Kimi) to extract exact speech, on-screen text, exact facts, the strongest lines, core tension, and one vivid detail from any video with zero API keys stored in Cutroom.",
       args: {
         videoLabel: v.optional(v.string()),
         targetPlatform: v.optional(v.string()),
@@ -472,14 +480,15 @@ export const mcp: McpServer = new McpServer(components.mcp, {
             "Copy Gemini's structured reply and paste it back into this chat.",
           ],
           afterPasteInstruction:
-            "When the user pastes the output back: if MISSING_CONTEXT asks a blocking question, ask it briefly; otherwise call ingest_video_source, extract CORE_TENSION and ONE_VIVID_DETAIL, and call save_content_drafts.",
+            "When the user pastes the output back: if MISSING_CONTEXT asks a blocking question, ask it briefly; otherwise call ingest_video_source with the full reply, call get_brand_voice, follow its copyGuide, and call save_content_drafts.",
         };
       },
     }),
 
     get_brand_voice: tool({
       title: "Get Brand Voice",
-      description: "Return the distilled brand voice profile (rules, tone traits, offers, banned phrases).",
+      description:
+        "Return the distilled brand voice profile (rules, tone traits, offers, banned phrases) and the copyGuide: how to write the openings and posts for each channel. Call it just before you write or rewrite a draft.",
       args: {},
       annotations: { readOnlyHint: true, openWorldHint: false },
       scope: "cutroom:read",
@@ -487,9 +496,9 @@ export const mcp: McpServer = new McpServer(components.mcp, {
         const businessId = workspaceFor(user.userId);
         const profile = await ctx.runQuery(internal.businesses.getByBusinessId, { businessId });
         if (!profile) {
-          return { exists: false, message: "No brand voice saved yet. Call save_brand_voice first." };
+          return { exists: false, message: "No brand voice saved yet. Call save_brand_voice first.", copyGuide: COPY_GUIDE };
         }
-        return { exists: true, profile };
+        return { exists: true, profile, copyGuide: COPY_GUIDE };
       },
     }),
 
@@ -702,7 +711,7 @@ export const mcp: McpServer = new McpServer(components.mcp, {
           title: safeTitle,
           fillerWordsRemoved: removedCount,
           nextAction:
-            "Pick the single strongest idea/tension (no shot logs, timestamps, or export specs), draft distinct posts for linkedin_company, x_company, and contra_community, and call save_content_drafts.",
+            "Call get_brand_voice and follow its copyGuide: pick one idea, write the openings first, then draft distinct posts for linkedin_company, x_company, and contra_community, and call save_content_drafts.",
         };
       },
     }),
@@ -747,7 +756,7 @@ export const mcp: McpServer = new McpServer(components.mcp, {
     save_content_drafts: tool({
       title: "Save Content Drafts",
       description:
-        "Save up to 5 LinkedIn, X, or Contra drafts per call. Pass externalId to update a saved draft in place, and mediaItemId to link a new draft to its video. Runs deterministic checks for em dashes, clichés, timestamps, export specs, X 280-char limit, LinkedIn mobile fold, and hashtags.",
+        "Save up to 5 LinkedIn, X, or Contra drafts per call. Pass externalId to update a saved draft in place, and mediaItemId to link a new draft to its video. topHook is the first line of the body. Runs deterministic checks for em dashes, clichés, weak openings, numbers that the video does not support, timestamps, export specs, X 280-char limit, LinkedIn mobile fold, and hashtags.",
       args: {
         drafts: v.array(
           v.object({
@@ -794,7 +803,16 @@ export const mcp: McpServer = new McpServer(components.mcp, {
           );
 
           const voiceLint = lintVoice(`${safeHook}\n\n${safeBody}`, profile);
-          const channelValidation = validateChannel(item.channel, safeBody, urls);
+          const sourceId = item.mediaItemId ?? previous?.mediaItemId;
+          const source = sourceId
+            ? await ctx.runQuery(internal.media.getByExternalId, { businessId, externalId: sourceId })
+            : null;
+          // Without a source, a number can come from the chat, so there is nothing to compare it with.
+          if (item.mediaItemId && !source) throw new ConvexError("Source not found. Call list_media for the right mediaItemId.");
+          const sourceText = source
+            ? [source.title, source.transcript, source.rawText, source.notes, ...voiceFacts(profile)].join("\n")
+            : undefined;
+          const channelValidation = validateChannel(item.channel, safeBody, urls, sourceText);
           // Changed text needs a new review, but a posted draft stays posted.
           const status = item.status ?? (previous?.status === "published" ? "published" : "in_review");
           const externalId = item.externalId
@@ -825,7 +843,8 @@ export const mcp: McpServer = new McpServer(components.mcp, {
           });
         }
         const documentUrl = await ctx.runQuery(internal.drafts.getDocument, { businessId });
-        return { saved: results.length, results, nextAction: documentStep(documentUrl) };
+        const hasIssues = results.some((r) => r.voiceLint.warnings.length + r.voiceLint.violations.length + r.channelValidation.warnings.length + r.channelValidation.violations.length > 0);
+        return { saved: results.length, results, nextAction: `${hasIssues ? COPY_FIX_STEP : ""}${documentStep(documentUrl)}` };
       },
     }),
 
