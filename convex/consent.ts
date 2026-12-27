@@ -182,7 +182,7 @@ export async function decideConnect(ctx: ActionCtx, req: Request): Promise<Respo
         ...workspace,
         keyHash: await sha256Hex(key),
       });
-      if (!created) return problem("Too many new workspaces were created from your network or on Cutroom today. Try again later, or use a workspace key that you already have.", 429);
+      if (!created) return problem("Too many new workspaces were created from your network or on Cutroom. Try again in an hour or tomorrow, or use a workspace key that you already have.", 429);
     } else {
       key = choice === "current" ? cookieKey(req) : (form.get("key") ?? "").trim();
       const found = await workspaceForKey(ctx, key);
