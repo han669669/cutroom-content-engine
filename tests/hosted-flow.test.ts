@@ -140,7 +140,7 @@ it("gives the copy guide before writing and asks for one correction of weak copy
   const { prompt } = await call(client, "get_video_analysis_prompt");
   for (const field of ["STRONGEST_LINES:", "EXACT_FACTS:", "WHO_WOULD_CARE:", "WHAT_CHANGES:"]) expect(prompt).toContain(field);
 
-  const { mediaItemId, nextAction } = await call(client, "ingest_video_source", { title: "Diner", rawText: "For forty-one years, the same breakfast." });
+  const { mediaItemId, nextAction } = await call(client, "ingest_video_source", { title: "Diner", rawText: "EXACT_FACTS:\nForty-one years, the same breakfast." });
   expect(nextAction).toContain("copyGuide");
   const weak = await call(client, "save_content_drafts", { drafts: [draft("x_company", "Sales rose 37% in 12 cafes after 41 years.", { mediaItemId })] });
   expect(weak.results[0].channelValidation.warnings).toEqual([expect.stringContaining("Check 37:")]);

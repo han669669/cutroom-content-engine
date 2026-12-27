@@ -309,7 +309,7 @@ const GUIDE = [
 ].join("\n");
 
 const COPY_FIX_STEP =
-  "First read the warnings and violations. Correct the ones that are right, keep what the brand voice asks for, and save once more with the same externalId. Do not repeat this for a warning that you decided to keep. Then: ";
+  "First read the warnings and violations. Correct the ones that are right, keep what the brand voice asks for or what the user asked for or confirmed, and save once more with the same externalId. Do not repeat this for a warning that you decided to keep. Then: ";
 
 function documentStep(url: string | null): string {
   return url
@@ -809,7 +809,7 @@ export const mcp: McpServer = new McpServer(components.mcp, {
             : null;
           // Without a source, a number can come from the chat, so there is nothing to compare it with.
           const sourceText = source
-            ? JSON.stringify([source.title, source.transcript, source.rawText, source.notes, profile?.proofPoints, profile?.offers])
+            ? [source.title, source.transcript, source.rawText, source.notes, ...(profile?.proofPoints ?? []), ...(profile?.offers ?? []).flatMap((o) => [o.name, o.price, o.summary])].join("\n")
             : undefined;
           const channelValidation = validateChannel(item.channel, safeBody, urls, sourceText);
           // Changed text needs a new review, but a posted draft stays posted.

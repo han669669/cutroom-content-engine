@@ -22,6 +22,16 @@ describe("copy checks", () => {
     expect(checkCopy("Read it: https://example.com/2026/99", source)).toEqual([]);
   });
 
+  it.each([
+    "The shop was not open. It was Sunday.",
+    "The film isn't finished yet. We are still grading.",
+    '"Who ordered the jam?"\n\nNobody answered.',
+    "He wrote a comment below the video.",
+    "What we did:\n\n1. Wrote it.\n2. Shot it.\n3) Cut it.\n\nThe diner is open 24/7.",
+  ])("does not warn about: %s", (body) => {
+    expect(checkCopy(body, "no numbers here")).toEqual([]);
+  });
+
   it("stays quiet on plain copy", () => {
     const body = 'For 41 years, he ordered the same breakfast. Then he saw a photo of the jam.\n\nIt was not on the menu when he started. His friend looked over and said, "Make that two."';
     expect(checkCopy(body)).toEqual([]);
