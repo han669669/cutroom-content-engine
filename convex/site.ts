@@ -111,14 +111,14 @@ ${WHO_IT_IS_FOR} Made by a11 Studio, Singapore.
 - MCP address: ${siteUrl("/mcp")} (Streamable HTTP, OAuth 2.1 sign-in)
 - Start: connect the address, approve once in the browser, then send "Set up Cutroom".
 - Output: one LinkedIn draft, one X draft and one Contra draft for each video. The person copies and posts them. Cutroom never posts.
-- The person needs Claude (any plan), ChatGPT (custom MCP servers, which OpenAI lists for Business, Enterprise and Edu) or Grok Build, and a Google account to open Gemini.
+- The person needs Claude (any plan), ChatGPT (custom MCP servers, which OpenAI lists for Business, Enterprise and Edu) or Grok Build, and one way to describe the video: Gemini with a Google account, or a transcript or captions.
 - Free limits for each workspace: ${limits.dayMb} MB of storage a day (about 70,000 English words for each MB, and each saved edit counts), ${limits.totalMb} MB in total, ${limits.writesPerMinute} changes a minute and ${limits.dayPages} web pages read a day. All free workspaces share ${limits.allDayPages} web pages a day and ${limits.allMonthPages} a month.
 
 ### How it works
 
 1. Voice: give a website address or answer 3 questions, and add published posts if you have them. Cutroom saves your writing rules.
 2. Video: run Cutroom's prompt with the video in your own Gemini tab, then paste the reply.
-3. Drafts: three drafts appear on one card in the chat. Change a draft with one click, then copy and post.
+3. Drafts: three drafts appear on one card in the chat. Buttons ask the assistant to change a draft (Claude asks the person to select Send). Then copy and post.
 
 ### Questions and answers
 

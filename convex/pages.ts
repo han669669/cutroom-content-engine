@@ -104,7 +104,7 @@ const HOW_IT_WORKS = `<section class="section">
           </li>
           <li>
             <div class="flow-art" aria-hidden="true"><span class="flow-post">${LOGOS.linkedin}</span><span class="flow-post">${LOGOS.x}</span><span class="flow-post">${LOGOS.contra}</span></div>
-            <h3>Copy. Post. Done.</h3><p>Change any draft with one click.</p>
+            <h3>Copy. Post. Done.</h3><p>Quick buttons change any draft.</p>
           </li>
         </ol>
       </section>`;
@@ -1257,7 +1257,7 @@ export function renderPricingPage(limits: PricingLimits): string {
           </div>
           <div class="need-plus" aria-hidden="true">+</div>
           <div class="need-box">
-            <h3>Add Gemini</h3>
+            <h3>Gemini or a transcript</h3>
             <ul class="need-apps">
               <li><span class="logo">${LOGOS.gemini}</span><strong>Gemini</strong><span>Free plan works</span></li>
             </ul>
