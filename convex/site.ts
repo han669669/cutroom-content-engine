@@ -34,7 +34,7 @@ export interface Question {
 const SETTINGS_LINK = `<a href="/connect/settings">workspace settings</a>`;
 
 export const DRAFT_QUESTIONS: Question[] = [
-  { q: "Will it sound like me?", a: "That is the job. Cutroom learns from your website and posts, then saves your rules. Read each draft before you post." },
+  { q: "Will it sound like me?", a: "That is the job. Cutroom learns from your website, your posts or both, then saves your rules. Read each draft before you post." },
   { q: "What if I don't like a draft?", a: "Click Shorter, Stronger opening, More personal or Different angle. Or edit it yourself." },
   { q: "Will it make up numbers?", a: "It is told not to, and it flags numbers that it cannot find in your video. AI still slips, so check them." },
   { q: "Why not just paste a transcript?", a: "A transcript misses what is on screen. And you would explain your voice again every time." },
@@ -116,7 +116,7 @@ ${WHO_IT_IS_FOR} Made by a11 Studio, Singapore.
 
 ### How it works
 
-1. Voice: give a website address or answer 3 questions, and add published posts if you have them. Cutroom saves your writing rules.
+1. Voice: give a website address, a post you wrote or both, or answer 3 questions. Cutroom saves your writing rules.
 2. Video: run Cutroom's prompt with the video in your own Gemini tab, then paste the reply.
 3. Drafts: three drafts appear on one card in the chat. Buttons ask the assistant to change a draft (Claude asks the person to select Send). Then copy and post.
 

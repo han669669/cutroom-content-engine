@@ -96,7 +96,7 @@ const HOW_IT_WORKS = `<section class="section">
         <ol class="flow">
           <li>
             <div class="flow-art" aria-hidden="true"><span class="flow-field">yourbrand.com</span></div>
-            <h3>Drop your website</h3><p>Add a post you wrote, too.</p>
+            <h3>Drop your website</h3><p>Or a post you wrote. Or both.</p>
           </li>
           <li>
             <div class="flow-art" aria-hidden="true"><span class="flow-video"></span><span class="logo">${LOGOS.gemini}</span></div>
@@ -993,7 +993,7 @@ export function renderLandingPage(): string {
         <ul class="works-in" aria-label="Works in">
           <li><span class="logo">${LOGOS.claude}</span>Claude</li>
           <li><span class="logo">${LOGOS.chatgpt}</span>ChatGPT</li>
-          <li><span class="logo">${LOGOS.grok}</span>Grok Build</li>
+          <li><span class="logo">${LOGOS.grokBuild}</span>Grok Build</li>
         </ul>
       </section>
 
@@ -1237,7 +1237,7 @@ export function renderPricingPage(limits: PricingLimits): string {
             <ul aria-hidden="true">
               <li><span class="logo">${LOGOS.claude}</span></li>
               <li><span class="logo">${LOGOS.chatgpt}</span></li>
-              <li><span class="logo">${LOGOS.grok}</span></li>
+              <li><span class="logo">${LOGOS.grokBuild}</span></li>
               <li><span class="logo">${LOGOS.gemini}</span></li>
             </ul>
           </div>
@@ -1252,7 +1252,7 @@ export function renderPricingPage(limits: PricingLimits): string {
             <ul class="need-apps">
               <li><span class="logo">${LOGOS.claude}</span><strong>Claude</strong><span>Any plan, even Free</span></li>
               <li><span class="logo">${LOGOS.chatgpt}</span><strong>ChatGPT</strong><span>Business, Enterprise, Edu</span></li>
-              <li><span class="logo">${LOGOS.grok}</span><strong>Grok Build</strong><span>One command</span></li>
+              <li><span class="logo">${LOGOS.grokBuild}</span><strong>Grok Build</strong><span>One command</span></li>
             </ul>
           </div>
           <div class="need-plus" aria-hidden="true">+</div>
