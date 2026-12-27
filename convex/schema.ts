@@ -27,7 +27,14 @@ export default defineSchema({
   workspaces: defineTable({
     workspaceId: v.string(),
     keyHash: v.string(),
-  }).index("by_keyHash", ["keyHash"]),
+  })
+    .index("by_keyHash", ["keyHash"])
+    .index("by_workspaceId", ["workspaceId"]),
+
+  // One row for each new workspace, removed after a day. Source is a hash of the network address.
+  workspaceSignups: defineTable({
+    source: v.string(),
+  }).index("by_source", ["source"]),
 
   // Text saved by guests, in bytes. One row for each workspace and one row for all guests together.
   guestUsage: defineTable({

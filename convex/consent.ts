@@ -2,6 +2,7 @@ import type { ActionCtx } from "./_generated/server";
 import { components, internal } from "./_generated/api";
 import { mcp } from "./mcp";
 import { FAVICON_LINK, SHARED_STYLES, escapeHtml, renderConnectPage } from "./pages";
+import { ownerId } from "./owner";
 import { isWorkspaceKey, newWorkspaceKey, randomHex, sha256Hex } from "./workspace";
 
 const COOKIE = "__Host-cutroom_workspace";
@@ -36,6 +37,12 @@ function page(title: string, body: string, status = 200): Response {
     .consent .actions { display: flex; gap: 10px; margin-top: 20px; }
     .consent .actions .btn { min-height: 44px; }
     .consent .warn { padding: 12px; background: var(--sunken); border-radius: var(--r-inner); color: var(--ink); }
+    .consent h2 { font-size: 18px; margin: 28px 0 4px; }
+    .consent summary { min-height: 44px; display: flex; align-items: center; cursor: pointer; text-decoration: underline; }
+    .consent .apps { list-style: none; margin: 0; padding: 0; }
+    .consent .apps li { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 12px 0; border-top: 1px solid var(--ring-strong); }
+    .consent .apps li > div { min-width: 0; overflow-wrap: anywhere; }
+    .consent .btn-danger { background: #b42318; color: #fff; }
     .consent code { overflow-wrap: anywhere; }
   </style>
 </head>
@@ -49,6 +56,14 @@ function problem(message: string, status = 400): Response {
   return page(
     "Cutroom connection",
     `<h1>This connection did not finish.</h1><p>${escapeHtml(message)}</p><p><a href="/connect">Open the connection guide</a></p>`,
+    status,
+  );
+}
+
+function settingsProblem(message: string, status = 400): Response {
+  return page(
+    "Workspace settings",
+    `<h1>Nothing changed.</h1><p>${escapeHtml(message)}</p><p><a href="/connect/settings">Back to settings</a></p>`,
     status,
   );
 }
@@ -123,7 +138,7 @@ export async function showConnect(ctx: ActionCtx, req: Request): Promise<Respons
       <input type="password" name="key" aria-label="Workspace key" placeholder="cutroom_ws_..." autocomplete="off" spellcheck="false" />
       ${
         known
-          ? `<label><input type="checkbox" name="replace" value="yes" /><span>Another key replaces the workspace in this browser. I saved <a href="/connect/key" target="_blank">my current key</a> first.</span></label>`
+          ? `<label><input type="checkbox" name="replace" value="yes" /><span>Another key replaces the workspace in this browser. I saved <a href="/connect/settings" target="_blank">my current key</a> first.</span></label>`
           : ""
       }
       <div class="actions">
@@ -165,7 +180,7 @@ export async function decideConnect(ctx: ActionCtx, req: Request): Promise<Respo
         workspaceId: userId,
         keyHash: await sha256Hex(key),
       });
-      if (!created) return problem("Too many people joined in the last hour. Try again later.", 429);
+      if (!created) return problem("Too many new workspaces were created from your network or on Cutroom today. Try again later, or use a workspace key that you already have.", 429);
     } else {
       key = choice === "current" ? cookieKey(req) : (form.get("key") ?? "").trim();
       const found = await workspaceForKey(ctx, key);
@@ -205,28 +220,132 @@ export async function decideConnect(ctx: ActionCtx, req: Request): Promise<Respo
             ? "<h1>Cutroom is connected.</h1><p>Go back to your assistant.</p>"
             : "<h1>Connection cancelled.</h1><p>Nothing was shared.</p>",
         );
-  if (approved && key) {
-    response.headers.set(
-      "Set-Cookie",
-      `${COOKIE}=${key}; Path=/; Max-Age=${COOKIE_MAX_AGE_SEC}; Secure; HttpOnly; SameSite=Lax`,
-    );
-  }
+  return approved && key ? setCookie(response, key) : response;
+}
+
+function setCookie(response: Response, key: string | null): Response {
+  response.headers.set(
+    "Set-Cookie",
+    `${COOKIE}=${key ?? ""}; Path=/; Max-Age=${key ? COOKIE_MAX_AGE_SEC : 0}; Secure; HttpOnly; SameSite=Lax`,
+  );
   return response;
 }
 
-export async function showWorkspaceKey(ctx: ActionCtx, req: Request): Promise<Response> {
-  const key = cookieKey(req);
-  if (!key || !(await workspaceForKey(ctx, key))) {
-    return page(
-      "Workspace key",
-      `<h1>No workspace in this browser.</h1><p>Connect Claude or ChatGPT first.</p><p><a href="/connect">Open the connection guide</a></p>`,
-    );
-  }
+function noWorkspace(): Response {
   return page(
-    "Workspace key",
-    `<h1>Your workspace key</h1>
-    <p>Use it to open the same brand voice and drafts from another browser. Keep it private. Anyone with this key can read and change your drafts.</p>
+    "Workspace settings",
+    `<h1>No workspace in this browser.</h1><p>Connect Claude or ChatGPT first. If you have a workspace key, enter it on that page.</p><p><a href="/connect">Open the connection guide</a></p>`,
+  );
+}
+
+const DONE: Record<string, string> = {
+  disconnected: "The app is disconnected. It can no longer open this workspace.",
+  replaced: "Your key is replaced. The old key no longer works.",
+};
+
+const day = (ms: number) => new Date(ms).toISOString().slice(0, 10);
+
+export async function showSettings(ctx: ActionCtx, req: Request): Promise<Response> {
+  const key = cookieKey(req);
+  const workspaceId = await workspaceForKey(ctx, key);
+  if (!key || !workspaceId) return noWorkspace();
+
+  const apps = await ctx.runQuery(components.mcp.grants.list, { userId: workspaceId });
+  const rows = apps
+    .map(
+      (app) => `<li>
+        <div><strong>${escapeHtml(app.name)}</strong><br />Connected ${day(app._creationTime)}. ${app.lastUsedAt ? `Last used ${day(app.lastUsedAt)}.` : "Not used yet."}</div>
+        <form method="post" action="/connect/settings">
+          <input type="hidden" name="app" value="${escapeHtml(app._id)}" />
+          <button class="btn btn-secondary btn-sm" type="submit" name="action" value="disconnect" aria-label="Disconnect ${escapeHtml(app.name)}">Disconnect</button>
+        </form>
+      </li>`,
+    )
+    .join("");
+  // The person sees the new key before it takes effect, so a lost response cannot lock them out.
+  const nextKey = newWorkspaceKey();
+  const done = DONE[new URL(req.url).searchParams.get("done") ?? ""];
+
+  return page(
+    "Workspace settings",
+    `<h1>Workspace settings</h1>
+    ${done ? `<p class="warn" role="status">${done}</p>` : ""}
+    <h2>Connected apps</h2>
+    ${rows ? `<p>Each app gave its own name. Cutroom did not verify it. Dates are in UTC.</p><ul class="apps">${rows}</ul>` : "<p>No app is connected.</p>"}
+
+    <h2>Workspace key</h2>
+    <p>Use it to open the same brand voice and drafts from another browser. Keep it private. Anyone with this key can change or delete your workspace.</p>
     <details><summary>Show the key</summary><p><code>${key}</code></p></details>
+    <details><summary>Replace the key</summary>
+      <p>Do this if another person saw your key. Save this new key first:</p>
+      <p><code>${nextKey}</code></p>
+      <form method="post" action="/connect/settings">
+        <input type="hidden" name="key" value="${nextKey}" />
+        <label><input type="checkbox" required /><span>I saved the new key.</span></label>
+        <label><input type="checkbox" name="disconnect" value="yes" checked /><span>Also disconnect every app. That person may have connected one. You then connect your own apps again.</span></label>
+        <div class="actions"><button class="btn btn-primary" type="submit" name="action" value="replace">Replace the key</button></div>
+      </form>
+    </details>
+
+    ${
+      workspaceId === ownerId()
+        ? ""
+        : `<h2>Delete workspace</h2>
+    <details><summary>Delete this workspace</summary>
+      <p>This deletes your brand voice, video notes and drafts from Cutroom, and disconnects every app. You cannot undo it. A Claude Doc in your own account stays there.</p>
+      <form method="post" action="/connect/settings">
+        <label for="confirm">Type DELETE to confirm</label>
+        <input type="text" id="confirm" name="confirm" pattern="DELETE" required autocomplete="off" spellcheck="false" />
+        <div class="actions"><button class="btn btn-danger" type="submit" name="action" value="delete">Delete everything</button></div>
+      </form>
+    </details>`
+    }
     <p><a href="/connect">Back to the connection guide</a></p>`,
   );
+}
+
+export async function changeSettings(ctx: ActionCtx, req: Request): Promise<Response> {
+  // Only this site's own form may change a workspace.
+  if (req.headers.get("Origin") !== mcp.siteUrl) return settingsProblem("Open the settings page again.", 403);
+  const form = new URLSearchParams(await req.text());
+  const action = form.get("action");
+  const nextKey = form.get("key") ?? "";
+  const back = (done: string) =>
+    new Response(null, { status: 303, headers: { "Cache-Control": "no-store", Location: `/connect/settings?done=${done}` } });
+
+  const workspaceId = await workspaceForKey(ctx, cookieKey(req));
+  if (!workspaceId) {
+    // A second click arrives after the first one replaced the key.
+    if (action === "replace" && (await workspaceForKey(ctx, nextKey))) return setCookie(back("replaced"), nextKey);
+    return noWorkspace();
+  }
+
+  if (action === "disconnect") {
+    await ctx.runMutation(components.mcp.grants.revoke, { userId: workspaceId, grantId: form.get("app") ?? "" });
+    return back("disconnected");
+  }
+  if (action === "replace") {
+    if (!isWorkspaceKey(nextKey) || (await workspaceForKey(ctx, nextKey))) {
+      return settingsProblem("That new key cannot be used. Open the settings page again.");
+    }
+    await ctx.runMutation(internal.workspace.replaceKey, {
+      workspaceId,
+      keyHash: await sha256Hex(nextKey),
+      disconnect: form.get("disconnect") === "yes",
+    });
+    return setCookie(back("replaced"), nextKey);
+  }
+  if (action === "delete") {
+    if (workspaceId === ownerId()) return settingsProblem("The owner workspace cannot be deleted here.", 403);
+    if (form.get("confirm") !== "DELETE") return settingsProblem("Type DELETE to confirm. Nothing was deleted.");
+    await ctx.runMutation(internal.workspace.remove, { workspaceId });
+    return setCookie(
+      page(
+        "Workspace deleted",
+        `<h1>Your workspace is deleted.</h1><p>Every app is disconnected and the key no longer works. Cutroom removes the saved text in the next few minutes.</p><p><a href="/connect">Open the connection guide</a></p>`,
+      ),
+      null,
+    );
+  }
+  return settingsProblem("Choose an action on the settings page.");
 }

@@ -49,3 +49,6 @@ Opened hosted Cutroom to any person through OAuth consent, with one private work
 
 ### 2026-12-27 - guided flow in tool results and one Claude Doc
 Claude chat does not pass server instructions to the model, so the first tool now returns the full guide. The drafts page can ask Claude to keep one Claude Doc updated, and Cutroom remembers its link for later chats. Claude and ChatGPT use the same Gemini video prompt on every plan. Guest storage has daily and total limits. Evidence: `convex/mcp.ts`, `convex/drafts.ts`, `convex/draftsApp.ts`, `convex/notifications.ts` and `tests/hosted-flow.test.ts`.
+
+### 2026-12-27 - workspace settings and fairer guest limits
+Added a settings page where a person sees connected apps, disconnects one, replaces the workspace key or deletes the workspace. Each guest now has a smaller storage share, and one network address can create only a few workspaces each day. Evidence: `convex/consent.ts`, `convex/workspace.ts`, `convex/notifications.ts` and `tests/hosted-flow.test.ts`.

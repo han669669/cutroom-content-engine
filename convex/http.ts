@@ -1,6 +1,6 @@
 import { httpRouter } from "convex/server";
 import { httpAction } from "./_generated/server";
-import { decideConnect, showConnect, showWorkspaceKey } from "./consent";
+import { changeSettings, decideConnect, showConnect, showSettings } from "./consent";
 import { registerMcpRoutes } from "./mcpHttp";
 import { renderLandingPage } from "./pages";
 
@@ -22,7 +22,10 @@ http.route({
 
 http.route({ path: "/connect", method: "GET", handler: httpAction(showConnect) });
 http.route({ path: "/connect", method: "POST", handler: httpAction(decideConnect) });
-http.route({ path: "/connect/key", method: "GET", handler: httpAction(showWorkspaceKey) });
+http.route({ path: "/connect/settings", method: "GET", handler: httpAction(showSettings) });
+http.route({ path: "/connect/settings", method: "POST", handler: httpAction(changeSettings) });
+// Older links.
+http.route({ path: "/connect/key", method: "GET", handler: httpAction(showSettings) });
 
 http.route({
   path: "/health",

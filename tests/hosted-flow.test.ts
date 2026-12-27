@@ -259,7 +259,7 @@ it("stops guests from filling the database, but never the owner", async () => {
   const { internal } = await import("./convex/generated-api");
   const [ana, ben] = [await signIn({}, { workspace: "new" }), await signIn({}, { workspace: "new" })];
   const big = { title: "Big", rawText: "\u6f6e".repeat(40_000) };
-  for (let i = 0; i < 8; i += 1) await call(ana, "ingest_video_source", big);
+  for (let i = 0; i < 4; i += 1) await call(ana, "ingest_video_source", big);
   await expect(call(ana, "ingest_video_source", big)).rejects.toThrow("daily storage limit");
   await call(ben, "ingest_video_source", big);
   const stored = await t.run((ctx) => ctx.db.query("mediaItems").first());
@@ -332,10 +332,135 @@ it("asks for sign-in before it lists tools or resources", async () => {
 
 it("limits how many workspaces can be created in one hour", async () => {
   await t.run(async (ctx) => {
-    for (let i = 0; i < 100; i += 1) await ctx.db.insert("workspaces", { workspaceId: `ws_${i}`, keyHash: String(i) });
+    for (let i = 0; i < 100; i += 1) await ctx.db.insert("workspaceSignups", { source: String(i) });
   });
   const start = await startSignIn("https://claude.ai/api/mcp/auth_callback");
   expect((await decide({}, { request: start.requestId, decision: "allow", workspace: "new" })).status).toBe(429);
   const { internal } = await import("./convex/generated-api");
   expect(await t.action(internal.workspace.createOwnerWorkspaceKey, {})).toHaveProperty("workspaceKey");
+});
+
+it("limits new workspaces from one network, but not from others", async () => {
+  const { internal } = await import("./convex/generated-api");
+  const join = (ip: string, id: string) =>
+    t.withRequestMetadata({ ip }).mutation(internal.workspace.create, { workspaceId: `ws_${id}`, keyHash: id });
+  for (let i = 0; i < 10; i += 1) expect(await join(`2001:db8:0:1::${i + 1}`, `a${i}`)).toBe(true);
+  expect(await join("2001:db8::1:0:0:0:9", "a10")).toBe(false);
+  expect(await join("2001:db8:0:2::1", "b")).toBe(true);
+  expect(await join("203.0.113.7", "c")).toBe(true);
+  const signups = await t.run((ctx) => ctx.db.query("workspaceSignups").collect());
+  expect(JSON.stringify(signups)).not.toContain("203.0.113.7");
+  await t.mutation(internal.workspace.forgetSignup, { signup: signups[0]._id });
+  expect(await join("2001:db8:0:1::1", "a11")).toBe(true);
+});
+
+const settings = (browser: Browser) =>
+  t.fetch("/connect/settings", { headers: browser.cookie ? { Cookie: browser.cookie } : {} }).then((r) => r.text());
+
+function change(browser: Browser, fields: Record<string, string>, origin = SITE) {
+  return t.fetch("/connect/settings", {
+    method: "POST",
+    headers: { Origin: origin, "Content-Type": "application/x-www-form-urlencoded", Cookie: browser.cookie ?? "" },
+    body: new URLSearchParams(fields).toString(),
+  });
+}
+
+const appIds = (html: string) => [...html.matchAll(/name="app" value="([^"]+)"/g)].map((m) => m[1]);
+
+it("disconnects one app and leaves the others and other people alone", async () => {
+  const [ana, ben]: Browser[] = [{}, {}];
+  const claude = await signIn(ana, { workspace: "new" });
+  const chatgpt = await signIn(ana, { workspace: "current" }, "https://chatgpt.com/connector/oauth/test");
+  await signIn(ben, { workspace: "new" });
+  const html = await settings(ana);
+  expect(html).not.toContain("<b>client</b>");
+  const [newest, oldest] = appIds(html);
+  expect(appIds(html)).toHaveLength(2);
+
+  await change(ben, { action: "disconnect", app: oldest });
+  expect(appIds(await settings(ana))).toHaveLength(2);
+  expect((await change(ana, { action: "disconnect", app: oldest }, "https://evil.example")).status).toBe(403);
+  expect((await call(claude, "open_drafts")).drafts).toEqual([]);
+
+  expect((await change(ana, { action: "disconnect", app: oldest })).status).toBe(303);
+  await expect(call(claude, "open_drafts")).rejects.toThrow();
+  expect((await call(chatgpt, "open_drafts")).drafts).toEqual([]);
+  expect(appIds(await settings(ana))).toEqual([newest]);
+  expect(await settings({})).toContain("No workspace in this browser");
+});
+
+it("replaces a leaked key, so the old key and its apps lose access", async () => {
+  const mine: Browser = {};
+  await signIn(mine, { workspace: "new" });
+  const stolen: Browser = { cookie: mine.cookie };
+  const intruder = await signIn(stolen, { workspace: "current" });
+  const key = /name="key" value="([^"]+)"/.exec(await settings(mine))![1];
+
+  expect((await change(mine, { action: "replace", key: "cutroom_ws_short" })).status).toBe(400);
+  const replaced = await change(mine, { action: "replace", key, disconnect: "yes" });
+  expect(replaced.headers.get("Set-Cookie")).toContain(key);
+  // A second click with the old cookie still ends with the new key.
+  expect((await change(mine, { action: "replace", key, disconnect: "yes" })).headers.get("Set-Cookie")).toContain(key);
+
+  expect(await settings(stolen)).toContain("No workspace in this browser");
+  await expect(call(intruder, "open_drafts")).rejects.toThrow();
+  const again = await signIn({ cookie: replaced.headers.get("Set-Cookie")!.split(";")[0] }, { workspace: "current" });
+  expect((await call(again, "open_drafts")).drafts).toEqual([]);
+});
+
+it("deletes a workspace completely, and nothing else", async () => {
+  const [ana, ben]: Browser[] = [{}, {}];
+  const [anaApp, benApp] = [await signIn(ana, { workspace: "new" }), await signIn(ben, { workspace: "new" })];
+  for (const app of [anaApp, benApp]) {
+    await call(app, "save_brand_voice", { name: "Tide", toneTraits: ["plain"], writingRules: ["Short lines"] });
+    await call(app, "ingest_video_source", { title: "Launch", rawText: "notes" });
+    await call(app, "save_drafts_document", { url: "https://claude.ai/artifact/example" });
+    for (let i = 0; i < 5; i += 1) {
+      await call(app, "save_content_drafts", { drafts: Array.from({ length: 5 }, () => draft("x_company", "One")) });
+    }
+  }
+  const rows = () =>
+    t.run(async (ctx) => {
+      const found: string[] = [];
+      for (const table of Object.keys(schema.tables) as (keyof typeof schema.tables)[]) {
+        for (const row of (await ctx.db.query(table).collect()) as any[]) {
+          found.push(`${table}:${row.businessId ?? row.workspaceId ?? row.scope ?? "signup"}`);
+        }
+      }
+      return found.sort();
+    });
+  const before = await rows();
+  const all = () => t.run(async (ctx) => (await ctx.db.query("guestUsage").collect()).find((row) => row.scope === "all")!.totalBytes);
+  const used = await all();
+
+  expect((await change(ana, { action: "delete", confirm: "delete" })).status).toBe(400);
+  expect((await change(ana, { action: "delete", confirm: "DELETE" }, "https://evil.example")).status).toBe(403);
+  expect(await rows()).toEqual(before);
+
+  const anaId = (await t.run((ctx) => ctx.db.query("workspaces").first()))!.workspaceId;
+  const deleted = await change(ana, { action: "delete", confirm: "DELETE" });
+  expect(deleted.headers.get("Set-Cookie")).toContain("Max-Age=0");
+  await expect(call(anaApp, "open_drafts")).rejects.toThrow();
+  expect(await settings(ana)).toContain("No workspace in this browser");
+  await vi.waitFor(async () => expect(await rows()).toEqual(before.filter((row) => !row.includes(anaId))), 5_000);
+  expect(await all()).toBeLessThan(used);
+  expect((await call(benApp, "open_drafts")).drafts).toHaveLength(25);
+
+  // A write that was already on its way cannot bring the workspace back.
+  const { internal } = await import("./convex/generated-api");
+  await expect(
+    t.mutation(internal.notifications.enforceWriteRateLimit, { businessId: anaId, operation: "late", bytes: 1 }),
+  ).rejects.toThrow("workspace was deleted");
+});
+
+it("never deletes the owner workspace", async () => {
+  const { internal } = await import("./convex/generated-api");
+  const { workspaceKey } = await t.action(internal.workspace.createOwnerWorkspaceKey, {});
+  const browser: Browser = {};
+  await signIn(browser, { workspace: "key", key: workspaceKey });
+  expect(await settings(browser)).not.toContain("Delete this workspace");
+  expect((await change(browser, { action: "delete", confirm: "DELETE" })).status).toBe(403);
+  await expect(t.mutation(internal.workspace.remove, { workspaceId: "owner-test" })).rejects.toThrow("owner workspace");
+  await expect(t.mutation(internal.workspace.removeRecords, { workspaceId: "commercial-a11studio-pro" })).rejects.toThrow("Only guest");
+  expect(await settings(browser)).toContain("Connected apps");
 });

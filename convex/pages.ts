@@ -868,7 +868,7 @@ export function renderConnectPage(mcpUrl: string): string {
       </div>
 
       <p class="connect-meta">
-        Same drafts in another browser: <a href="/connect/key">workspace key</a>. Raw spec: <a href="/mcp">/mcp</a> · <a href="/llms.txt">/llms.txt</a>
+        Disconnect an app, use another browser or delete your drafts: <a href="/connect/settings">workspace settings</a>. Raw spec: <a href="/mcp">/mcp</a> · <a href="/llms.txt">/llms.txt</a>
       </p>
     </main>
 
