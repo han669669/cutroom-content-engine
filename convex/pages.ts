@@ -693,7 +693,7 @@ export function renderLandingPage(): string {
                 <div class="post-body" id="art-copy"></div>
               </div>
               <div class="post-foot">
-                <span class="post-meta" id="art-meta">602 chars · No hashtags</span>
+                <span class="post-meta" id="art-meta">904 chars · No hashtags</span>
                 <div class="cta-row">
                   <button class="btn btn-primary btn-sm copy-fixed" type="button" id="art-copy-btn">Copy post</button>
                   <a class="btn btn-secondary btn-sm" href="/connect">Connect MCP</a>
@@ -722,18 +722,18 @@ export function renderLandingPage(): string {
       var samples = {
         linkedin: {
           channel: "LinkedIn Company",
-          meta: "602 chars · No hashtags",
-          text: "Most software ads give away the worst part in the first two seconds: the interface.\\n\\nWhen I made a 15-second ad for Papa., I left the product out until the very end. No screen recordings or cursors gliding across a dashboard. Two old friends at a diner, talking like real people.\\n\\nThat felt risky when you only have 15 seconds to explain what you sell.\\n\\nOnce you stop explaining every button, people actually stay to the end. A quick end card lands harder after a story than a walkthrough ever does.\\n\\nIf your product looks boring on a screen, what scene in your customer's week would you shoot instead?"
+          meta: "904 chars · No hashtags",
+          text: "For 41 years, he ordered the same breakfast. Then he saw a photo of the jam.\\n\\nI made that scene into a 15-second ad for Papa., my ad-photo tool.\\n\\nTwo regulars sit at a diner counter. One orders the usual, then adds the wild blueberry jam. He gives his reason in four words: \\"I saw the photograph.\\"\\n\\nHis friend says, \\"Make that two.\\"\\n\\nThe safe version was a screen recording of the app. I left the app out. The name appears only in the last three seconds, beside one line: \\"One really good photo.\\"\\n\\nThat has a cost. You can watch the whole ad and still not know how Papa. works. What you do see is what a good photo is for. A man changes his order after 41 years, and the man beside him copies it.\\n\\nI would try the same test on any product that looks dull on a screen. Find the moment when somebody does something different because of it. Film that moment first, and let the features wait for the website."
         },
         x: {
           channel: "X Company",
-          meta: "229/280 chars · No link",
-          text: "Everyone wants their software ad to show the dashboard in the first second.\\n\\nFor Papa., we hid the app until the last three seconds and let two regulars talk over coffee instead.\\n\\nPeople skip feature tours. They stay for a scene."
+          meta: "259/280 chars · No link",
+          text: "The only sales pitch in my ad for Papa. is four words: \\"I saw the photograph.\\"\\n\\nA man has ordered the same breakfast for 41 years. Today he adds the jam. That is his reason.\\n\\nHis friend says, \\"Make that two.\\"\\n\\nPapa. is an ad-photo tool. The app never appears."
         },
         contra: {
           channel: "Contra Community",
-          meta: "600 chars · 4 tags",
-          text: "New 15s commercial for Papa. (heypapa.pro).\\n\\nThe brief was simple: explain an ad-photo tool without making another forgettable screen recording.\\n\\nAlmost every app commercial plays it safe and shows the dashboard immediately. We went the other way and spent the spot on a small-town diner conversation, holding the product reveal for the final three seconds.\\n\\nMade solo using AI video tools and careful manual editing so every frame, label, and line holds up on a real feed. If your brand needs a story-led 30s spot or a pair of 15s ads, I am opening five founding slots at $490 before moving to $990."
+          meta: "815 chars · 4 tags",
+          text: "I made a 15-second ad for an app and left the app out.\\n\\nThe goal was to explain Papa., an ad-photo tool, without another screen recording. The obvious route was to open on the dashboard. I wrote a scene in a small-town diner.\\n\\nA man has ordered the same breakfast for 41 years. He sees a photo of the jam and adds it. His friend says, \\"Make that two.\\" The name and one line, \\"One really good photo,\\" come in the last three seconds.\\n\\nOne thing you can use: before you list any features, write down what a customer does differently because of the product. Start the script there.\\n\\nI wrote, directed and edited it alone, with AI video tools and a manual edit.\\n\\nI make story-led commercials for brands. The first five projects are $490 each, for one 30-second spot or two 15-second spots. After that, the price is $990."
         }
       };
 
