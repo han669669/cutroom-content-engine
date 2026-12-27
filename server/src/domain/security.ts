@@ -41,9 +41,7 @@ export function assertSafeExternalUrl(rawUrl: string): URL {
     host.endsWith(".local") ||
     host.endsWith(".internal") ||
     isPrivateIpv4(host) ||
-    host.startsWith("fc") ||
-    host.startsWith("fd") ||
-    host.startsWith("fe80:")
+    /^\[(?:f[cd]|fe80:|::ffff:)/.test(host)
   ) {
     throw new Error(`Blocked private or loopback host "${host}" (SSRF guard).`);
   }

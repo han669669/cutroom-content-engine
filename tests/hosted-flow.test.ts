@@ -129,9 +129,9 @@ it("serves the drafts page to MCP Apps hosts and hides owner tools", async () =>
   expect(client.getServerCapabilities()).toMatchObject({ resources: {}, tools: {} });
   const { tools } = await client.listTools();
   const opener: any = tools.find((tool) => tool.name === "open_drafts");
-  expect(tools.map((tool) => tool.name)).not.toContain("extract_url_with_anchor");
+  expect(tools.map((tool) => tool.name)).not.toContain("start_web_research");
   expect(tools.map((tool) => tool.name)).not.toContain("record_morning_tick");
-  await expect(call(client, "extract_url_with_anchor", { url: "https://example.org" })).rejects.toThrow("Owner access required");
+  await expect(call(client, "start_web_research", { question: "Who?" })).rejects.toThrow("Owner access required");
 
   const uri = opener._meta.ui.resourceUri;
   expect((await client.listResources()).resources[0].uri).toBe(uri);
@@ -262,7 +262,7 @@ it("opens the owner's original records only with an owner workspace key", async 
   await call(owner, "save_content_drafts", { drafts: [draft("x_company", "Owner")] });
   const rows = await t.run((ctx) => ctx.db.query("drafts").collect());
   expect(rows[0].businessId).toBe("commercial-a11studio-pro");
-  expect((await owner.listTools()).tools.map((tool) => tool.name)).toContain("extract_url_with_anchor");
+  expect((await owner.listTools()).tools.map((tool) => tool.name)).toContain("start_web_research");
 });
 
 it("refuses forged, reused, cancelled and framed consent", async () => {
