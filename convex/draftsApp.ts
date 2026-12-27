@@ -119,16 +119,16 @@ ul { padding-left: 18px; color: var(--ink-2); }
     return request("ui/message", { role: "user", content: [{ type: "text", text: text }] }).then(function (result) {
       if (result.isError) throw new Error();
       help("");
-      note(isChatGpt ? "ChatGPT is working on it. This card updates by itself." : "If Claude shows Send or Allow, click it. This card then updates by itself.");
+      note(isChatGpt ? "ChatGPT is writing." : "Click Send or Allow if Claude asks.");
     }).catch(function () {
       help(text);
-      throw new Error("The chat did not accept the message. Copy it below and paste it in the chat.");
+      throw new Error("Not sent. Copy this into the chat.");
     });
   }
   function openLink(url) {
     return request("ui/open-link", { url: url }).then(function (result) { if (result.isError) throw new Error(); help(""); }).catch(function () {
       help(url);
-      throw new Error("The chat did not open the link. Copy the address below.");
+      throw new Error("Link blocked. Copy the address.");
     });
   }
   // The way out when the chat refuses a request.
@@ -170,7 +170,7 @@ ul { padding-left: 18px; color: var(--ink-2); }
     if (!editing && !first && changed) { sourceId = changed.mediaItemId || ""; if (!isNew) channel = changed.channel; }
     if (first) joinOthers();
     if (replaced) return;
-    if (first) note(""); else if (learned) note("Your voice is saved. Check it below."); else if (changed && !editing) note(isNew ? "New drafts are ready." : "Updated: " + channelName(changed.channel) + " draft.");
+    if (first) note(""); else if (learned) note("Voice saved. Check it."); else if (changed && !editing) note(isNew ? "Drafts ready." : "Updated: " + channelName(changed.channel) + " draft.");
     render();
   }
   var lastChange = Date.now(), lastPoll = 0;
@@ -237,7 +237,7 @@ ul { padding-left: 18px; color: var(--ink-2); }
       var area = el("textarea", { value: text });
       document.body.append(area); area.select();
       var ok = document.execCommand("copy"); area.remove();
-      if (!ok) throw new Error("Copy is blocked here. Select the text and copy it.");
+      if (!ok) throw new Error("Copy is blocked. Select the text instead.");
     }
     return Promise.resolve().then(function () { return navigator.clipboard.writeText(text); }).catch(fallback).then(function () { note("Copied."); });
   }
@@ -250,7 +250,7 @@ ul { padding-left: 18px; color: var(--ink-2); }
   }
   function firstVoiceView() {
     var card = el("section", { className: "card" }, [
-      el("h2", { textContent: "Show Cutroom how you write" }),
+      el("h2", { textContent: "Your voice" }),
       el("div", { className: "row" }, [
         choice("Use my website", !byForm, function () { byForm = false; render(); }),
         choice("Answer 3 questions", byForm, function () { byForm = true; render(); })
@@ -259,32 +259,32 @@ ul { padding-left: 18px; color: var(--ink-2); }
     function add(nodes) { nodes.forEach(function (n) { card.append(n); }); }
     if (byForm) {
       add(input("brand", "Brand name", "", 160, "line"));
-      add(input("sells", "What do you sell?", "", 300, "line"));
-      add(input("buyer", "Who buys it?", "", 300, "line"));
-      card.append(el("label", { textContent: "How should your posts sound?" }));
+      add(input("sells", "What you sell", "", 300, "line"));
+      add(input("buyer", "Who buys", "", 300, "line"));
+      card.append(el("label", { textContent: "Your sound" }));
       card.append(el("div", { className: "row" }, TONES.map(function (t) {
         return choice(t, tones.indexOf(t) >= 0, function () {
           tones = tones.indexOf(t) >= 0 ? tones.filter(function (x) { return x !== t; }) : tones.concat(t);
           render();
         });
       })));
-    } else add(input("site", "Your website or public profile", "yourbrand.com", 300, "line"));
-    for (var i = 1; i <= samples; i++) add(input("post" + i, i === 1 ? "A post that you published (optional)" : "Post " + i, "Paste one post. Your drafts then sound more like you.", 3500, "short"));
+    } else add(input("site", "Website", "yourbrand.com", 300, "line"));
+    for (var i = 1; i <= samples; i++) add(input("post" + i, i === 1 ? "A post you wrote (optional)" : "Post " + i, "Paste it here", 3500, "short"));
     if (samples < 3) card.append(el("div", { className: "row" }, [button("Add another post", function () { samples += 1; render(); })]));
     var posts = function () { return ["post1", "post2", "post3"].map(typed).filter(Boolean); };
     card.append(el("div", { className: "row" }, [byForm ? button("Save my voice", function () {
-      if (!typed("brand") || !typed("sells") || !typed("buyer")) throw new Error("Answer the 3 questions first.");
-      if (!tones.length) throw new Error("Pick at least one sound.");
+      if (!typed("brand") || !typed("sells") || !typed("buyer")) throw new Error("Fill in all 3.");
+      if (!tones.length) throw new Error("Pick a sound.");
       return callTool("save_brand_voice", {
         name: typed("brand"), toneTraits: tones, examplePosts: posts(),
         writingRules: ["The brand sells: " + typed("sells"), "Write for this reader: " + typed("buyer")]
-      }).then(function () { texts = {}; samples = 1; note("Your voice is saved."); step = "video"; render(); refresh(); });
+      }).then(function () { texts = {}; samples = 1; note("Voice saved."); step = "video"; render(); refresh(); });
     }, true) : button("Learn my voice", function () {
       var site = typed("site");
-      if (!site) throw new Error("Add an address, or answer the 3 questions.");
+      if (!site) throw new Error("Add a website.");
       if (!/^https?:\/\//i.test(site)) site = "https://" + site;
       var pasted = posts().join("\n\n---\n\n");
-      if (pasted.length > 7000) throw new Error("These posts are too long for one message. Remove one.");
+      if (pasted.length > 7000) throw new Error("Too long. Remove a post.");
       return say("Learn my brand voice from " + site + ". Read it with Cutroom read_web_pages, then save it with save_brand_voice straight away. Set domain to this address. I will check it on the Cutroom card. If you cannot read the page, tell me."
         + (pasted ? " These are posts that I published. Copy how they open and end, and save each one as an entry in examplePosts:\n\n" + pasted : "")).then(function () { reviewVoice = true; });
     }, true)]));
@@ -300,7 +300,7 @@ ul { padding-left: 18px; color: var(--ink-2); }
     function data(r) { return JSON.parse(r.content[0].text); }
     function address() {
       var site = typed("check");
-      if (!site) throw new Error("Add an address first.");
+      if (!site) throw new Error("Add an address.");
       return /^https?:\/\//i.test(site) ? site : "https://" + site;
     }
     function follow(id, left) {
@@ -315,23 +315,23 @@ ul { padding-left: 18px; color: var(--ink-2); }
         return new Promise(function (done) { setTimeout(done, 15000); }).then(function () { return follow(id, left - 1); });
       });
     }
-    var card = el("details", { className: "card", open: checkOpen }, [el("summary", { textContent: "Anchor Browser check (only you see this)" })]);
+    var card = el("details", { className: "card", open: checkOpen }, [el("summary", { textContent: "Anchor check (only you)" })]);
     card.addEventListener("toggle", function () { checkOpen = card.open; });
-    input("check", "Address to test", "yourbrand.com", 300, "line").forEach(function (n) { card.append(n); });
+    input("check", "Address", "yourbrand.com", 300, "line").forEach(function (n) { card.append(n); });
     card.append(el("div", { className: "row" }, [
-      button("Show my credits", function () {
+      button("My credits", function () {
         return callTool("get_anchor_usage", {}).then(function (r) { var u = data(r); show("Plan: " + u.plan + "\nCredits left: " + u.creditsLeft + "\nCredits used: " + u.creditsUsed); });
       }),
-      button("Read the page", function () {
+      button("Read page", function () {
         show("Reading the page.");
         return callTool("read_web_pages", { urls: [address()] }).then(function (r) { show(JSON.stringify(data(r).pages, null, 1).slice(0, 1500)); });
       }),
-      button("Research it (up to about $0.30)", function () {
-        if (researching) throw new Error("A research run is already in progress.");
+      button("Research, up to about $0.30", function () {
+        if (researching) throw new Error("Research is already running.");
         var start = address();
         researching = true;
         return callTool("start_web_research", { question: "What does this company offer, and who is it for?", startUrl: start }).then(function (r) {
-          show("The research is running. It can take up to 8 minutes.");
+          show("Researching. Up to 8 minutes.");
           return follow(data(r).researchId, 32);
         }).then(function () { researching = false; }, function (e) { researching = false; throw e; });
       })
@@ -343,20 +343,20 @@ ul { padding-left: 18px; color: var(--ink-2); }
   function voiceView() {
     if (!state.voice) return firstVoiceView();
     var card = el("section", { className: "card" }, [
-      el("h2", { textContent: "Your brand voice" }),
+      el("h2", { textContent: "Your voice" }),
       el("p", { textContent: state.voice.toneTraits.join(", ") }),
       el("ul", {}, state.voice.writingRules.map(function (r) { return el("li", { textContent: r }); }))
     ]);
-    card.append(el("div", { className: "row" }, [button(state.sources.length ? "Add another video" : "Looks right. Add my video", function () { reviewVoice = false; step = "video"; note(""); render(); }, true)]));
-    input("voice", "Add a rule, a correction or a post", "Never use the word...", 6000, "short").forEach(function (n) { card.append(n); });
-    card.append(el("div", { className: "row" }, [button("Save as a rule", function () {
+    card.append(el("div", { className: "row" }, [button(state.sources.length ? "Add a video" : "Looks right", function () { reviewVoice = false; step = "video"; note(""); render(); }, true)]));
+    input("voice", "Add a rule or a post", "Never use the word...", 6000, "short").forEach(function (n) { card.append(n); });
+    card.append(el("div", { className: "row" }, [button("Save rule", function () {
       var rule = typed("voice");
-      if (!rule) throw new Error("Write something first.");
-      if (rule.length > 500) throw new Error("A rule can have 500 characters. For a longer text, select Learn from this post.");
+      if (!rule) throw new Error("Write a rule.");
+      if (rule.length > 500) throw new Error("Too long for a rule. Select Learn from post.");
       return callTool("save_brand_voice", { name: state.workspaceName, toneTraits: state.voice.toneTraits, writingRules: state.voice.writingRules.concat(rule) }).then(function () { texts.voice = ""; note("Rule saved."); render(); refresh(); });
-    }), button("Learn from this post", function () {
+    }), button("Learn from post", function () {
       var text = typed("voice");
-      if (!text) throw new Error("Paste a post first.");
+      if (!text) throw new Error("Paste a post.");
       return say("I published this post. Improve my saved Cutroom brand voice from it and keep my current rules.\n\n" + text).then(function () { reviewVoice = true; });
     })]));
     return [card].concat(ownerCheck());
@@ -365,21 +365,21 @@ ul { padding-left: 18px; color: var(--ink-2); }
   function videoView() {
     var card = el("section", { className: "card" }, [
       el("h2", { textContent: "Add your video" }),
-      el("p", { textContent: "Copy the prompt, run it with your video in your own Gemini tab, and paste the reply here. A transcript or captions also work." }),
+      el("p", { textContent: "Run our prompt with your video in Gemini. Paste the reply." }),
       el("div", { className: "row" }, [
-        button("Copy the Gemini prompt", function () { return copy(state.videoPrompt); }),
+        button("Copy prompt", function () { return copy(state.videoPrompt); }),
         button("Open Gemini", function () { return openLink("https://gemini.google.com"); })
       ])
     ]);
-    input("video", "Gemini reply, transcript or captions", "TITLE: ...", 40000).forEach(function (n) { card.append(n); });
+    input("video", "Gemini reply or transcript", "TITLE: ...", 40000).forEach(function (n) { card.append(n); });
     if (!isChatGpt && !state.documentUrl) {
       var box = el("input", { type: "checkbox", checked: wantsDoc });
       box.addEventListener("change", function () { wantsDoc = box.checked; });
-      card.append(el("label", { className: "check" }, [box, "Also keep my drafts in one Claude Doc"]));
+      card.append(el("label", { className: "check" }, [box, "Also save to a Claude Doc"]));
     }
-    card.append(el("div", { className: "row" }, [button("Save and write my drafts", function () {
+    card.append(el("div", { className: "row" }, [button("Write my drafts", function () {
       var text = typed("video");
-      if (!text) throw new Error("Paste the reply, transcript or captions first.");
+      if (!text) throw new Error("Paste the reply first.");
       var found = /^\W*TITLE\W*:\W*(.+)$/m.exec(text);
       var title = (found && found[1].trim() !== "UNKNOWN" ? found[1] : text.split("\n")[0]).trim().slice(0, 100);
       return callTool("ingest_video_source", { title: title, rawText: text }).then(function (r) {
@@ -408,27 +408,27 @@ ul { padding-left: 18px; color: var(--ink-2); }
       area.setAttribute("aria-label", "Draft text");
       area.addEventListener("input", function () { editing.text = area.value; showCount(area.value); });
       card.append(area);
-      if (editing.updatedAt !== d.updatedAt) card.append(el("p", { textContent: "This draft changed in the chat while you were editing. Save keeps your text. Cancel shows the new one." }));
+      if (editing.updatedAt !== d.updatedAt) card.append(el("p", { textContent: "The chat changed this draft. Save keeps yours. Cancel shows the new one." }));
       card.append(el("div", { className: "row" }, [button("Save", function () {
         var body = editing.text.trim();
         if (!body) throw new Error("The draft is empty.");
         var item = { externalId: d.externalId, channel: d.channel, title: d.title, topHook: body.split("\n")[0].slice(0, 500), body: body };
         if (d.mediaItemId) item.mediaItemId = d.mediaItemId;
-        return callTool("save_content_drafts", { drafts: [item] }).then(function () { editing = null; d.body = body; note(state.documentUrl && !isChatGpt ? "Saved here. Select Update my Claude Doc to change it there too." : "Saved."); render(); refresh(); });
+        return callTool("save_content_drafts", { drafts: [item] }).then(function () { editing = null; d.body = body; note(state.documentUrl && !isChatGpt ? "Saved here. Select Update Doc too." : "Saved."); render(); refresh(); });
       }, true), button("Cancel", function () { editing = null; render(); })]));
       return card;
     }
     card.append(el("div", { className: "body", textContent: d.body }));
     if (d.issues.length) card.append(el("ul", { className: "issues" }, d.issues.map(function (i) { return el("li", { textContent: i }); })));
     var actions = [
-      button("Copy post", function () { return copy(d.body); }, true),
+      button("Copy", function () { return copy(d.body); }, true),
       button("Edit", function () { editing = { id: d.externalId, text: d.body, updatedAt: d.updatedAt }; render(); })
     ];
-    if (d.status !== "published") actions.push(button("Mark as posted", function () {
+    if (d.status !== "published") actions.push(button("I posted it", function () {
       return callTool("update_draft_status", { externalId: d.externalId, status: "published" }).then(function () { d.status = "published"; note("Marked as posted."); render(); refresh(); });
     }));
     card.append(el("div", { className: "row" }, actions));
-    card.append(el("label", { textContent: "Change it with one click" }));
+    card.append(el("label", { textContent: "Change it" }));
     card.append(el("div", { className: "row" }, CHANGES.map(function (c) {
       return button(c[0], function () { return say("Change my " + channelName(d.channel) + " draft (Cutroom draft " + d.externalId + "). " + c[1] + " Update the same draft."); });
     })));
@@ -440,10 +440,10 @@ ul { padding-left: 18px; color: var(--ink-2); }
     var url = state.documentUrl;
     var create = "Create one Claude Doc with all my current Cutroom drafts. Read them with list_drafts first. Save its link with save_drafts_document. Update that same doc after every change to my drafts.";
     var row = url ? [
-      button("Update my Claude Doc", function () { return say("Update my drafts document " + url + " with my current Cutroom drafts. Read them with list_drafts first. Do not create a new document."); }),
-      button("Open my Claude Doc", function () { return openLink(url); }),
-      button("Start a new Claude Doc", function () { return say(create); })
-    ] : [button("Keep my drafts in a Claude Doc", function () { return say(create); })];
+      button("Update Doc", function () { return say("Update my drafts document " + url + " with my current Cutroom drafts. Read them with list_drafts first. Do not create a new document."); }),
+      button("Open Doc", function () { return openLink(url); }),
+      button("New Doc", function () { return say(create); })
+    ] : [button("Save to a Claude Doc", function () { return say(create); })];
     return [el("div", { className: "row" }, row)];
   }
   function draftsView() {
@@ -451,7 +451,7 @@ ul { padding-left: 18px; color: var(--ink-2); }
     var known = {}; sources.forEach(function (s) { known[s[0]] = true; });
     function groupOf(d) { return d.mediaItemId && known[d.mediaItemId] ? d.mediaItemId : ""; }
     if (state.drafts.some(function (d) { return !groupOf(d); })) sources.push(["", "Other drafts"]);
-    if (!sources.length) return [el("section", { className: "card" }, [el("h2", { textContent: "No drafts yet" }), el("p", { textContent: "Add your voice and a video first. Your drafts then appear here." })])];
+    if (!sources.length) return [el("section", { className: "card" }, [el("h2", { textContent: "No drafts yet" }), el("p", { textContent: "Add a video first." })])];
     if (!sources.some(function (s) { return s[0] === sourceId; })) sourceId = sources[0][0];
     if (sources.length > 1) {
       var select = el("select", {}, sources.map(function (s) { return el("option", { value: s[0], textContent: s[1] }); }));
@@ -470,7 +470,6 @@ ul { padding-left: 18px; color: var(--ink-2); }
     if (shown.length) return out.concat(shown.map(draftCard), older);
     out.push(el("section", { className: "card" }, [
       el("h2", { textContent: "No " + channelName(channel) + " draft yet" }),
-      el("p", { textContent: "It appears here when your assistant saves it." }),
       button("Write my drafts", function () { return say(sourceId ? draftRequest(sourceId) : "Write a " + channelName(channel) + " draft and save it to Cutroom."); }, true)
     ]));
     return out.concat(older);
@@ -481,7 +480,7 @@ ul { padding-left: 18px; color: var(--ink-2); }
     byId("steps").hidden = replaced;
     if (replaced) {
       note("");
-      byId("view").replaceChildren(el("section", { className: "card" }, [el("p", { textContent: "A newer Cutroom card is open. Use that one." }), button("Use this card", function () { replaced = false; started = Date.now() + Math.random(); announce(); render(); refresh(); })]));
+      byId("view").replaceChildren(el("section", { className: "card" }, [el("p", { textContent: "A newer card is open." }), button("Use this card", function () { replaced = false; started = Date.now() + Math.random(); announce(); render(); refresh(); })]));
       return;
     }
     byId("name").textContent = state.workspaceName ? state.workspaceName + " drafts" : "Cutroom";
