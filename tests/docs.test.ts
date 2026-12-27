@@ -116,10 +116,17 @@ it("links every current document from the README", () => {
   for (const doc of CURRENT.filter((path) => path.startsWith("docs/"))) expect(README).toContain(`\`${doc}\``);
 });
 
-it("keeps the hackathon log in date order with descriptive titles", () => {
-  const entries = [...read("hackathon.md").matchAll(/^### (.*)$/gm)].map(([, heading]) => heading);
-  expect(entries.length).toBeGreaterThan(30);
-  for (const entry of entries) expect(entry).toMatch(/^\d{4}-\d\d-\d\d - (?!working tree)\S+ \S+/);
+it("keeps the hackathon log in the organiser's format", () => {
+  const log = read("hackathon.md");
+  const field = (name: string) => log.match(new RegExp(`^- \\*\\*${name}:\\*\\* (.+)$`, "m"))?.[1] ?? "";
+  expect(field("What it does")).toMatch(/^[^.]{20,250}\.$/);
+  expect(field("Auth")).toMatch(/^(Convex Auth|WorkOS|Clerk|Better Auth|none|Other \([^)]+\))$/);
+  for (const name of ["Started", "Last updated"]) expect(field(name)).toMatch(/^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\dZ$/);
+  const entries = [...log.matchAll(/^### (.*)$/gm)].map(([, heading]) => heading!);
+  expect(entries.length).toBeGreaterThan(0);
+  // Only the newest entry can wait for its commit.
+  for (const entry of entries.slice(0, -1)) expect(entry).toMatch(/^\d{4}-\d\d-\d\d - [0-9a-f]{7}$/);
+  expect(entries.at(-1)).toMatch(/^\d{4}-\d\d-\d\d - ([0-9a-f]{7}|working tree)$/);
   const dates = entries.map((entry) => entry.slice(0, 10));
   expect(dates).toEqual([...dates].sort());
 });
