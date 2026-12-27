@@ -1,6 +1,7 @@
 import { httpActionGeneric, type HttpRouter } from "convex/server";
 import type { ToolCtx } from "@convex-dev/mcp";
-import { internal } from "./_generated/api";
+import { components, internal } from "./_generated/api";
+import { MUSE_REDIRECTS } from "./consent";
 import { DRAFTS_APP_URI, draftsAppResource } from "./draftsApp";
 import { mcp } from "./mcp";
 import { isOwner } from "./owner";
@@ -93,10 +94,32 @@ export async function handleMcpPost(ctx: ToolCtx, req: Request): Promise<Respons
   return Response.json({ jsonrpc: "2.0", id: rpc.id, result });
 }
 
+// Muse can ask the person for a client ID instead of registering itself. This one is public
+// and works only with Muse's own return addresses.
+const MUSE_CLIENT_ID = "muse";
+
+async function handleAuthorize(ctx: ToolCtx, req: Request): Promise<Response> {
+  if (
+    new URL(req.url).searchParams.get("client_id") === MUSE_CLIENT_ID &&
+    !(await ctx.runQuery(components.mcp.clients.get, { clientId: MUSE_CLIENT_ID }))
+  ) {
+    await ctx.runMutation(components.mcp.clients.upsertMetadataDocument, {
+      clientId: MUSE_CLIENT_ID,
+      clientName: "Muse",
+      clientUri: "https://muse.ai/",
+      redirectUris: MUSE_REDIRECTS,
+    });
+  }
+  // The component has no public method for this step.
+  return await mcp["handleAuthorize"](ctx, req);
+}
+
 export function registerMcpRoutes(http: HttpRouter): void {
   const route: HttpRouter["route"] = (spec) => {
     const isEndpoint = "path" in spec && spec.path === mcp.path && spec.method === "POST";
-    http.route(isEndpoint ? { ...spec, handler: httpActionGeneric(handleMcpPost) } : spec);
+    const isAuthorize = "path" in spec && spec.path === `${mcp.path}/oauth/authorize` && spec.method === "GET";
+    const handler = isEndpoint ? handleMcpPost : isAuthorize ? handleAuthorize : null;
+    http.route(handler ? { ...spec, handler: httpActionGeneric(handler) } : spec);
   };
   mcp.registerRoutes({ route } as HttpRouter);
 }
