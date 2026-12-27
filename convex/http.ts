@@ -1,10 +1,11 @@
 import { httpRouter } from "convex/server";
 import { httpAction } from "./_generated/server";
 import { changeSettings, decideConnect, showConnect, showSettings } from "./consent";
+import { BRAND_FILES, NAME, SLOGAN } from "./brand";
 import { serveImage } from "./images";
 import { registerMcpRoutes } from "./mcpHttp";
 import { GUEST_LIMITS } from "./notifications";
-import { renderLandingPage, renderPricingPage, renderSubprocessorsPage } from "./pages";
+import { renderBrandPage, renderLandingPage, renderPricingPage, renderSubprocessorsPage } from "./pages";
 import { GUEST_DAY_PAGES, GUEST_MONTH_PAGES, GUEST_WORKSPACE_DAY_PAGES } from "./research";
 import { renderLlmsTxt, renderRobots, renderSitemap } from "./site";
 
@@ -44,6 +45,22 @@ http.route({
 });
 
 http.route({
+  path: "/brand",
+  method: "GET",
+  handler: httpAction(async () => new Response(renderBrandPage(), { headers: { "Content-Type": "text/html; charset=utf-8" } })),
+});
+
+http.route({
+  pathPrefix: "/brand/",
+  method: "GET",
+  handler: httpAction(async (_ctx, req) => {
+    const name = new URL(req.url).pathname.slice("/brand/".length);
+    if (!Object.hasOwn(BRAND_FILES, name)) return new Response("Not found", { status: 404 });
+    return new Response(BRAND_FILES[name], { headers: { "Content-Type": "image/svg+xml", "Cache-Control": "public, max-age=3600" } });
+  }),
+});
+
+http.route({
   pathPrefix: "/images/",
   method: "GET",
   handler: serveImage,
@@ -67,7 +84,7 @@ http.route({
         ok: true,
         yourAddress: ip,
         service: "cutroom-convex",
-        tagline: "Cutroom, your written content that made the cut.",
+        tagline: `${NAME}, ${SLOGAN[0].toLowerCase()}${SLOGAN.slice(1)}`,
         mcpSpec: "2026-07-28",
       }),
       {
@@ -107,7 +124,7 @@ http.route({
   // Public demo content is independent of all live workspace records.
   handler: httpAction(async () => {
     return Response.json({
-      tagline: "Cutroom, your written content that made the cut.",
+      tagline: `${NAME}, ${SLOGAN[0].toLowerCase()}${SLOGAN.slice(1)}`,
       coreThesis: "Your product is not the story. Your customer is.",
       domain: "https://commercial.a11studio.pro",
     });

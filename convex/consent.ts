@@ -1,7 +1,8 @@
 import type { ActionCtx } from "./_generated/server";
 import { components, internal } from "./_generated/api";
 import { mcp } from "./mcp";
-import { BRAND_LINK, FAVICON_LINK, SHARED_STYLES, escapeHtml, renderConnectPage } from "./pages";
+import { FAVICON_LINK } from "./brand";
+import { BRAND_LINK, SHARED_STYLES, escapeHtml, renderConnectPage } from "./pages";
 import { isOwner } from "./owner";
 import { appIdentities, identity, isWorkspaceKey, newWorkspaceKey, randomHex, sha256Hex } from "./workspace";
 

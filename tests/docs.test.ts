@@ -9,8 +9,7 @@ import { GUEST_DAY_PAGES, GUEST_MONTH_PAGES, GUEST_WORKSPACE_DAY_PAGES } from ".
 import schema from "../convex/schema";
 import { siteUrl } from "../convex/site";
 import { MAX_NEW_WORKSPACES_PER_HOUR, MAX_NEW_WORKSPACES_PER_SOURCE_DAY } from "../convex/workspace";
-import { BRAND_MARK } from "../convex/logos";
-import { FAVICON_LINK } from "../convex/pages";
+import { BRAND_FILES, BRAND_MARK, CUT, FAVICON_LINK, NAME, RIVER, SLOGAN, WORDMARK } from "../convex/brand";
 
 // These tests compare the documents with the code. When one fails, correct the document or the code, whichever is wrong.
 const LIVE = new URL(siteUrl()).origin;
@@ -124,9 +123,23 @@ it("draws one Cutroom logo on the site and in the local Studio", () => {
   for (const path of paths) expect(read("web/src/StudioShell.tsx")).toContain(path);
   expect(FAVICON_LINK).toContain(paths[0]!);
   expect(read("web/index.html")).toContain(FAVICON_LINK);
-  for (const path of ["convex/pages.ts", "convex/draftsApp.ts", "web/src/styles.css"]) {
-    expect([...read(path).matchAll(/--(?:brand-)?cut: ?(#\w+)/g)].map((match) => match[1]).slice(0, 2)).toEqual(["#3c9a22", "#7fd64a"]);
+  expect([...read("web/src/styles.css").matchAll(/--brand-cut: ?(#\w+)/g)].map((match) => match[1])).toEqual([CUT.onLight, CUT.onDark]);
+});
+
+it("shows the current brand on the brand page, with working downloads", async () => {
+  const page = await (await t.fetch("/brand")).text();
+  for (const value of [NAME, SLOGAN, CUT.onLight, CUT.onDark, ...RIVER]) expect(page).toContain(value);
+  // The outlined name must match the name. The pages also draw the logo with these colours.
+  expect(WORDMARK.text).toBe(NAME);
+  for (const path of ["convex/pages.ts", "convex/draftsApp.ts"]) expect(read(path)).not.toMatch(/--cut: ?#/);
+  const files = [...page.matchAll(/href="(\/(?:brand|images)\/[^"]+)" download=/g)].map(([, path]) => path);
+  expect(files.filter((path) => path.startsWith("/brand/")).map((path) => path.slice(7)).sort()).toEqual(Object.keys(BRAND_FILES).sort());
+  for (const path of files) {
+    const response = await t.fetch(path);
+    expect(response.status, path).toBe(200);
+    expect(response.headers.get("Content-Type")).toBe(path.endsWith(".svg") ? "image/svg+xml" : "image/jpeg");
   }
+  expect((await t.fetch("/brand/constructor")).status).toBe(404);
 });
 
 it("keeps the hackathon log in date order with descriptive titles", () => {

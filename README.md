@@ -13,6 +13,7 @@ Cutroom turns one video into LinkedIn, X, and Contra drafts in your own voice, w
 | Settings | `https://colorless-dodo-671.convex.site/connect/settings` | Workspace key, connected apps and workspace deletion |
 | Pricing page | `https://colorless-dodo-671.convex.site/pricing` | Free, no account, and the current guest limits |
 | Sub-processors | `https://colorless-dodo-671.convex.site/subprocessors` | Services that handle user data. Update it when a service is added or removed |
+| Brand kit | `https://colorless-dodo-671.convex.site/brand` | Logo, colours, slogan and link preview, with downloads. Made from `convex/brand.ts` |
 | MCP endpoint | `https://colorless-dodo-671.convex.site/mcp` | `@convex-dev/mcp` Streamable HTTP (2026-07-28 + OAuth 2.1) |
 | Voice JSON | `https://colorless-dodo-671.convex.site/api/voice` | Fixed public sample, independent of private data |
 | Index | `https://colorless-dodo-671.convex.site/llms.txt` | Overview for assistants, and the steps that Grok Bot and Muse follow to connect. Made from `convex/site.ts` |

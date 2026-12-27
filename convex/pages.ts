@@ -1,5 +1,6 @@
 import { appData, COST_QUESTIONS, DRAFT_QUESTIONS, faqData, GITHUB_URL, siteUrl, type PricingLimits, type Question } from "./site";
-import { BRAND_MARK, LOGOS } from "./logos";
+import { BRAND_FILES, BRAND_MARK, CUT, FAVICON_LINK, INK, NAME, PAPER, RIVER, SLOGAN } from "./brand";
+import { LOGOS } from "./logos";
 
 export function escapeHtml(value: string): string {
   return value
@@ -10,15 +11,14 @@ export function escapeHtml(value: string): string {
     .replace(/'/g, "&#39;");
 }
 
-// The browser icon has a wider cut than BRAND_MARK, so that it stays clear at 16 pixels.
-export const FAVICON_LINK = `<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='15' fill='%23141414'/%3E%3Cg transform='translate(32 32) scale(.78) translate(-32 -32)'%3E%3Cpath fill='%23fafafa' d='M47.87 11.41A26 26 0 1 0 29.11 57.84L35.07 43.08A11.5 11.5 0 1 1 41.91 26.16Z'/%3E%3Cpath fill='%237fd64a' d='M53.19 16.93A26 26 0 0 1 36.77 57.56Z'/%3E%3C/g%3E%3C/svg%3E" />`;
-
 const COPY_ICON_SVG = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>`;
 const TICK_ICON_SVG = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>`;
 
-export const BRAND_LINK = `<a class="brand" href="/">${BRAND_MARK}Cutroom</a>`;
+export const BRAND_LINK = `<a class="brand" href="/">${BRAND_MARK}${NAME}</a>`;
 
-const SHARE_ALT = "Cutroom. One video in. Three drafts you’d actually post. Connects to Claude, ChatGPT, Grok Bot and Muse over MCP.";
+const SHARE_ALT = `${NAME}. One video in. Three drafts you’d actually post. Connects to Claude, ChatGPT, Grok Bot and Muse over MCP.`;
+const SHARE_IMAGE = "/images/share-cut.jpg";
+const HOME_TITLE = `${NAME}: turn a video into LinkedIn, X and Contra posts`;
 
 function siteHead(path: string, title: string, description: string): string {
   return `<meta charset="utf-8" />
@@ -29,11 +29,11 @@ function siteHead(path: string, title: string, description: string): string {
   <link rel="canonical" href="${siteUrl(path)}" />
   <link rel="describedby" href="/llms.txt" type="text/markdown" />
   <meta property="og:type" content="website" />
-  <meta property="og:site_name" content="Cutroom" />
+  <meta property="og:site_name" content="${NAME}" />
   <meta property="og:url" content="${siteUrl(path)}" />
   <meta property="og:title" content="${title}" />
   <meta property="og:description" content="${description}" />
-  <meta property="og:image" content="${siteUrl("/images/share-cut.jpg")}" />
+  <meta property="og:image" content="${siteUrl(SHARE_IMAGE)}" />
   <meta property="og:image:width" content="1200" />
   <meta property="og:image:height" content="630" />
   <meta property="og:image:alt" content="${SHARE_ALT}" />
@@ -61,8 +61,8 @@ function siteNav(current?: "home" | "connect" | "pricing"): string {
 
 const SITE_FOOTER = `<footer class="site-foot">
         <div class="foot-brand">
-          <a class="foot-name" href="/">${BRAND_MARK}Cutroom</a>
-          <p>Your written content that made the cut.</p>
+          <a class="foot-name" href="/">${BRAND_MARK}${NAME}</a>
+          <p>${SLOGAN}</p>
         </div>
         <nav aria-label="Footer">
           <a href="/connect">Connect</a>
@@ -70,6 +70,7 @@ const SITE_FOOTER = `<footer class="site-foot">
           <a href="/connect/settings">Workspace settings</a>
           <a href="/subprocessors">Sub-processors</a>
           <a class="foot-git" href="${GITHUB_URL}" target="_blank" rel="noreferrer" aria-label="GitHub, opens in a new tab">${LOGOS.github}GitHub${OUT_ARROW}</a>
+          <a href="/brand">Brand kit</a>
           <a href="/llms.txt">llms.txt</a>
         </nav>
       </footer>`;
@@ -131,10 +132,10 @@ export const SHARED_STYLES = `
   --hover: rgba(20, 20, 20, 0.05);
   --ring: rgba(20, 20, 20, 0.08);
   --ring-strong: rgba(20, 20, 20, 0.16);
-  --ink: #141414;
+  --ink: ${INK};
   --ink-2: #525252;
   --ink-3: #595959;
-  --cut: #3c9a22;
+  --cut: ${CUT.onLight};
   --cta-bg: #141414;
   --cta-ink: #ffffff;
   --shadow-1: 0 1px 2px rgba(0, 0, 0, 0.04), 0 0 0 1px var(--ring);
@@ -156,7 +157,7 @@ export const SHARED_STYLES = `
     --ink: #fafafa;
     --ink-2: #b5b5b5;
     --ink-3: #a3a3a3;
-    --cut: #7fd64a;
+    --cut: ${CUT.onDark};
     --cta-bg: #fafafa;
     --cta-ink: #141414;
     --shadow-1: 0 1px 2px rgba(0, 0, 0, 0.25), 0 0 0 1px var(--ring);
@@ -935,9 +936,9 @@ a:hover > .out, a:focus-visible > .out { transform: translate(2px, -2px); }
   color: var(--foot-ink);
 }
 .foot-name { display: inline-flex; align-items: center; gap: 12px; min-height: 44px; font-size: 20px; font-weight: 600; letter-spacing: -0.02em; color: var(--foot-ink); text-decoration: none; }
-.site-foot .brand-mark { --cut: #7fd64a; width: 30px; height: 30px; }
+.site-foot .brand-mark { --cut: ${CUT.onDark}; width: 30px; height: 30px; }
 .foot-brand p { margin: 10px 0 0; max-width: 11em; font-size: clamp(30px, 4.4vw, 46px); font-weight: 600; line-height: 1.06; letter-spacing: -0.04em; text-wrap: balance; }
-.site-foot nav { display: grid; grid-template-columns: auto auto; grid-template-rows: repeat(3, auto); grid-auto-flow: column; gap: 0 44px; }
+.site-foot nav { display: grid; grid-template-columns: auto auto; grid-template-rows: repeat(4, auto); grid-auto-flow: column; gap: 0 44px; }
 .site-foot nav a { display: inline-flex; align-items: center; min-height: 44px; font-size: 15px; color: var(--foot-ink-2); text-decoration: none; transition: color var(--spring-fast); }
 .foot-git { gap: 7px; }
 .foot-git > svg:first-child { width: 16px; height: 16px; }
@@ -951,8 +952,70 @@ a:hover > .out, a:focus-visible > .out { transform: translate(2px, -2px); }
   .site-foot { background: var(--surface); }
 }
 
+.kit { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+.kit-small { grid-template-columns: repeat(4, minmax(0, 1fr)); margin-top: 16px; }
+.kit figure { margin: 0; min-width: 0; }
+.kit-art { display: grid; place-items: center; height: clamp(170px, 24vw, 260px); border-radius: 16px; background: ${PAPER}; box-shadow: inset 0 0 0 1px var(--ring); }
+.kit-small .kit-art { height: clamp(130px, 17vw, 180px); }
+.kit-dark { background: ${INK}; box-shadow: inset 0 0 0 1px var(--ring-strong); }
+.kit-art img { display: block; width: min(66%, 320px); height: auto; }
+.kit-small .kit-art img { width: 84px; }
+.kit figcaption { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 12px; font-size: 14px; color: var(--ink-2); }
+.files { display: inline-flex; gap: 4px; }
+.files a, .files button { display: inline-flex; align-items: center; justify-content: flex-end; min-width: 44px; min-height: 44px; padding: 0; border: none; background: none; font: inherit; font-size: 14px; font-weight: 500; color: var(--ink); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.swatches { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); overflow: hidden; border-radius: 16px; box-shadow: 0 0 0 1px var(--ring-strong); }
+.swatch { display: flex; flex-direction: column; justify-content: flex-end; min-height: 132px; padding: 16px; border: none; background: none; font: inherit; font-size: 14px; text-align: left; cursor: pointer; transition: box-shadow var(--spring-fast); }
+.swatch b { font-size: 16px; font-weight: 600; }
+.swatch:hover { box-shadow: inset 0 0 0 2px currentColor; }
+.swatch:focus-visible { outline-color: currentColor; outline-offset: -6px; }
+.river { overflow: hidden; border-radius: 16px; box-shadow: 0 0 0 1px var(--ring-strong); }
+.river img { display: block; width: 100%; height: auto; aspect-ratio: 5 / 2; object-fit: cover; object-position: 100% 100%; }
+.river .swatches { grid-template-columns: repeat(5, minmax(0, 1fr)); border-radius: 0; box-shadow: none; }
+.river .swatch { min-height: 72px; font-variant-numeric: tabular-nums; }
+.words { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 16px; }
+.words > div { padding: 32px; border-radius: 16px; background: var(--surface); box-shadow: 0 0 0 1px var(--ring); }
+.words p { margin: 0; color: var(--ink-2); }
+.words .slogan { color: var(--ink); font-size: clamp(34px, 5vw, 56px); font-weight: 600; line-height: 1.05; letter-spacing: -0.04em; text-wrap: balance; }
+.words .btn { margin-top: 22px; }
+.words h3 { margin: 0 0 4px; font-size: 32px; font-weight: 600; letter-spacing: -0.03em; line-height: 1.15; }
+.words h3:not(:first-child) { margin-top: 22px; }
+.words a { color: var(--ink); text-underline-offset: 3px; }
+.share-pic { display: block; width: 100%; height: auto; border-radius: 16px; }
+.share-line { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; font-size: 14px; color: var(--ink-2); }
+.feeds { display: grid; grid-template-columns: repeat(2, minmax(0, 390px)); justify-content: center; align-items: start; gap: 24px 40px; margin-top: 24px; }
+.feeds figure { margin: 0; min-width: 0; }
+.feeds figcaption { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; font-size: 14px; color: var(--ink-2); }
+.feeds figcaption svg { width: 18px; height: 18px; color: var(--ink); }
+.feed { overflow: hidden; border-radius: 18px; background: var(--surface); box-shadow: var(--shadow-2); font-size: 15px; line-height: 1.4; padding: 14px 0; }
+.feed img { display: block; }
+.feed-who { display: flex; align-items: center; gap: 10px; padding: 0 14px; }
+.feed-who img { width: 42px; height: 42px; }
+.feed-who span { display: block; font-size: 13px; color: var(--ink-3); }
+.feed > p { margin: 0; padding: 10px 14px 12px; }
+.feed-pic { width: 100%; height: auto; }
+.feed-link { padding: 10px 14px; margin-bottom: -14px; background: var(--sunken); }
+.feed-link b { display: block; font-size: 14px; font-weight: 600; }
+.feed-link span, .feed-from { font-size: 13px; color: var(--ink-3); overflow-wrap: anywhere; }
+.feed-x { position: relative; margin: 0 14px; overflow: hidden; border-radius: 16px; }
+.feed-x span { position: absolute; left: 10px; right: 10px; bottom: 10px; width: fit-content; max-width: calc(100% - 20px); padding: 1px 6px; border-radius: 4px; background: rgba(0, 0, 0, 0.77); color: #ffffff; font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.feed .feed-from { padding: 8px 14px 0; }
+@media (max-width: 760px) {
+  .kit-small, .swatches { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .words { grid-template-columns: minmax(0, 1fr); }
+  .words > div { padding: 24px; }
+  .feeds { grid-template-columns: minmax(0, 390px); }
+  .swatch { min-height: 104px; }
+}
+@media (max-width: 560px) {
+  .kit:not(.kit-small) { grid-template-columns: minmax(0, 1fr); }
+  .river img { aspect-ratio: 3 / 2; }
+  .kit-small figcaption { flex-direction: column; align-items: flex-start; padding-top: 8px; }
+  .kit-small .files :is(a, button) { justify-content: flex-start; }
+  .river .swatch { min-height: 60px; padding: 8px 4px; align-items: center; justify-content: center; font-size: 12px; letter-spacing: -0.02em; }
+}
+
 @media (prefers-reduced-motion: reduce) {
-  .btn, .tab-btn, .tab-pill, .post-card, .copy-icon-btn, .nav-git, .out, .tip, .app-pick button { transition: none; }
+  .swatch, .btn, .tab-btn, .tab-pill, .post-card, .copy-icon-btn, .nav-git, .out, .tip, .app-pick button { transition: none; }
   .post-swap { opacity: 1; transform: none; }
 }
 `;
@@ -1024,7 +1087,7 @@ export function renderLandingPage(): string {
   return `<!doctype html>
 <html lang="en">
 <head>
-  ${siteHead("/", "Cutroom: turn a video into LinkedIn, X and Contra posts", "One video in, three drafts you'd actually post, in your own voice. Works in Claude, ChatGPT or Grok Build. Free, with no account.")}
+  ${siteHead("/", HOME_TITLE, "One video in, three drafts you'd actually post, in your own voice. Works in Claude, ChatGPT or Grok Build. Free, with no account.")}
   ${appData()}
 </head>
 <body>
@@ -1545,6 +1608,165 @@ export function renderSubprocessorsPage(): string {
       ${SITE_FOOTER}
     </div>
   </main>
+</body>
+</html>`;
+}
+
+function brandFile(name: string, label: string, dark = false): string {
+  const file = `/brand/${name}.svg`;
+  const [, width, height] = BRAND_FILES[`${name}.svg`].match(/width='(\d+)' height='(\d+)'/)!;
+  return `<figure>
+            <div class="kit-art${dark ? " kit-dark" : ""}"><img src="${file}" width="${width}" height="${height}" alt="${NAME} ${label.toLowerCase()}" /></div>
+            <figcaption>${label}<span class="files"><a href="${file}" download="${NAME.toLowerCase()}-${name}.svg" aria-label="Download SVG: ${label}">SVG</a><button type="button" data-png="${file}" data-name="${NAME.toLowerCase()}-${name}.png" aria-label="Download PNG: ${label}">PNG</button></span></figcaption>
+          </figure>`;
+}
+
+function swatch(hex: string, ink: string, label = ""): string {
+  return `<button class="swatch" type="button" data-hex="${hex}" style="background:${hex};color:${ink}" aria-label="Copy ${label ? `${label}, ` : ""}${hex}">${label ? `<b>${label}</b>` : ""}<span>${hex}</span></button>`;
+}
+
+/** Everything here comes from brand.ts and the live link preview, so the page changes with the brand. */
+export function renderBrandPage(): string {
+  const host = new URL(siteUrl()).host;
+  const who = `<div class="feed-who"><img src="/brand/app-icon.svg" width="42" height="42" alt="" /><div><b>${NAME}</b><span>Now</span></div></div>
+              <p>${SLOGAN}</p>`;
+  const picture = `<img class="feed-pic" src="${SHARE_IMAGE}" width="1200" height="630" alt="" loading="lazy" />`;
+  return `<!doctype html>
+<html lang="en">
+<head>
+  ${siteHead("/brand", `${NAME} brand kit: logo, colours and link preview`, `The ${NAME} logo, app icon, colours, slogan and link preview, ready to copy or download.`)}
+</head>
+<body>
+  ${siteNav()}
+
+  <main>
+    <div class="wrap doc">
+      <h1>Brand kit</h1>
+      <p class="lead">Writing about ${NAME}? Take what you need.</p>
+
+      <section class="section">
+        <h2>Logo</h2>
+        <div class="kit">
+          ${brandFile("logo-on-light", "Logo on light")}
+          ${brandFile("logo-on-dark", "Logo on dark", true)}
+        </div>
+        <div class="kit kit-small">
+          ${brandFile("mark-on-light", "Mark on light")}
+          ${brandFile("mark-on-dark", "Mark on dark", true)}
+          ${brandFile("mark-one-colour", "One colour")}
+          ${brandFile("app-icon", "App icon")}
+        </div>
+      </section>
+
+      <section class="section">
+        <h2>Three rules</h2>
+        <div class="trio">
+          <div><h3>Give it room</h3><p>Half the mark's width, on every side.</p></div>
+          <div><h3>Keep the green cut</h3><p>Or use the one-colour mark.</p></div>
+          <div><h3>Leave it as it is</h3><p>No stretch, tilt or new colours.</p></div>
+        </div>
+      </section>
+
+      <section class="section">
+        <h2>Colours</h2>
+        <div class="swatches">
+          ${swatch(INK, PAPER, "Ink")}
+          ${swatch(PAPER, INK, "Paper")}
+          ${swatch(CUT.onLight, INK, "Cut on light")}
+          ${swatch(CUT.onDark, INK, "Cut on dark")}
+        </div>
+      </section>
+
+      <section class="section">
+        <h2>Light River</h2>
+        <div class="river">
+          <img src="/images/light-river.jpg" width="1200" height="630" alt="A soft gradient of deep green, lime, river blue and pale sky" loading="lazy" />
+          <div class="swatches">
+            ${RIVER.map((hex, index) => swatch(hex, index < 4 ? "#000000" : "#ffffff")).join("\n            ")}
+          </div>
+        </div>
+        <div class="share-line">For link previews and social posts.<span class="files"><a href="/images/light-river.jpg" download="${NAME.toLowerCase()}-light-river.jpg" aria-label="Download JPG: Light River">JPG</a></span></div>
+      </section>
+
+      <section class="section">
+        <h2>Words and type</h2>
+        <div class="words">
+          <div>
+            <p class="slogan">${SLOGAN}</p>
+            <button class="btn btn-secondary" type="button" data-hex="${SLOGAN}"><span>Copy slogan</span></button>
+          </div>
+          <div>
+            <h3 style="font-family:Inter,system-ui,sans-serif">Inter</h3>
+            <p>Logo and pictures. <a href="https://rsms.me/inter/" target="_blank" rel="noreferrer">Get the font${OUT_ARROW}</a></p>
+            <h3>System font</h3>
+            <p>Website and chat card.</p>
+          </div>
+        </div>
+      </section>
+
+      <section class="section">
+        <h2>Link preview</h2>
+        <img class="share-pic" src="${SHARE_IMAGE}" width="1200" height="630" alt="${SHARE_ALT}" loading="lazy" />
+        <div class="share-line">App logos belong to their owners.<span class="files"><a href="${SHARE_IMAGE}" download="${NAME.toLowerCase()}-link-preview.jpg" aria-label="Download JPG: link preview">JPG</a></span></div>
+        <div class="feeds">
+          <figure>
+            <figcaption>${LOGOS.linkedin}Example on LinkedIn</figcaption>
+            <div class="feed">
+              ${who}
+              ${picture}
+              <div class="feed-link"><b>${HOME_TITLE}</b><span>${host}</span></div>
+            </div>
+          </figure>
+          <figure>
+            <figcaption>${LOGOS.x}Example on X</figcaption>
+            <div class="feed">
+              ${who}
+              <div class="feed-x">${picture}<span>${HOME_TITLE}</span></div>
+              <div class="feed-from">From ${host}</div>
+            </div>
+          </figure>
+        </div>
+      </section>
+
+      ${SITE_FOOTER}
+    </div>
+  </main>
+  <script>
+    (function () {
+      document.querySelectorAll("[data-hex]").forEach(function (btn) {
+        var text = btn.querySelector("span");
+        var label = text.textContent;
+        var name = btn.getAttribute("aria-label") || label;
+        var timer;
+        btn.addEventListener("click", function () {
+          if (!navigator.clipboard) return;
+          navigator.clipboard.writeText(btn.getAttribute("data-hex")).then(function () {
+            text.textContent = "Copied";
+            btn.setAttribute("aria-label", "Copied");
+            clearTimeout(timer);
+            timer = setTimeout(function () { text.textContent = label; btn.setAttribute("aria-label", name); }, 1600);
+          });
+        });
+      });
+      // The PNG is drawn from the live SVG, so there is no second file to keep up to date.
+      document.querySelectorAll("[data-png]").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          var img = new Image();
+          img.onload = function () {
+            var canvas = document.createElement("canvas");
+            canvas.width = img.naturalWidth;
+            canvas.height = img.naturalHeight;
+            canvas.getContext("2d").drawImage(img, 0, 0);
+            var link = document.createElement("a");
+            link.href = canvas.toDataURL("image/png");
+            link.download = btn.getAttribute("data-name");
+            link.click();
+          };
+          img.src = btn.getAttribute("data-png");
+        });
+      });
+    })();
+  </script>
 </body>
 </html>`;
 }
