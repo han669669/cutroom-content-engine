@@ -1,4 +1,4 @@
-import { query, mutation } from "./_generated/server";
+import { internalQuery, internalMutation } from "./_generated/server";
 import { v } from "convex/values";
 
 const skillIdValidator = v.union(
@@ -7,7 +7,7 @@ const skillIdValidator = v.union(
   v.literal("morning_routine"),
 );
 
-export const listByBusiness = query({
+export const listByBusiness = internalQuery({
   args: { businessId: v.string() },
   handler: async (ctx, args) => {
     return await ctx.db
@@ -17,7 +17,7 @@ export const listByBusiness = query({
   },
 });
 
-export const upsert = mutation({
+export const upsert = internalMutation({
   args: {
     skillId: skillIdValidator,
     businessId: v.string(),

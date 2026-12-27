@@ -1,6 +1,8 @@
 import { McpServer, tool } from "@convex-dev/mcp";
 import { ConvexError, v } from "convex/values";
-import { api, components, internal } from "./_generated/api";
+import { components, internal } from "./_generated/api";
+
+import { isOwner, requireOwner } from "./owner";
 
 const DEFAULT_BUSINESS_ID = "commercial-a11studio-pro";
 
@@ -198,7 +200,7 @@ function validateChannel(
 // Single-workspace Convex-hosted MCP server (2026-07-28 + built-in OAuth 2.1).
 // Zero BYOK, zero stored third-party LLM keys, strict input caps and write rate limits.
 // Publishing is strictly manual-only across LinkedIn Company, X Company, and Contra Community.
-export const mcp = new McpServer(components.mcp, {
+export const mcp: McpServer = new McpServer(components.mcp, {
   name: "cutroom",
   title: "Cutroom",
   version: "0.3.0",
@@ -235,12 +237,13 @@ export const mcp = new McpServer(components.mcp, {
       args: {},
       annotations: { readOnlyHint: true, openWorldHint: false },
       scope: "cutroom:read",
-      handler: async (ctx) => {
+      handler: async (ctx, _args, user) => {
+        requireOwner(user.userId);
         const [profile, media, drafts, skills] = await Promise.all([
-          ctx.runQuery(api.businesses.getByBusinessId, { businessId: DEFAULT_BUSINESS_ID }),
-          ctx.runQuery(api.media.listByBusiness, { businessId: DEFAULT_BUSINESS_ID }),
-          ctx.runQuery(api.drafts.listByBusiness, { businessId: DEFAULT_BUSINESS_ID }),
-          ctx.runQuery(api.skills.listByBusiness, { businessId: DEFAULT_BUSINESS_ID }),
+          ctx.runQuery(internal.businesses.getByBusinessId, { businessId: DEFAULT_BUSINESS_ID }),
+          ctx.runQuery(internal.media.listByBusiness, { businessId: DEFAULT_BUSINESS_ID }),
+          ctx.runQuery(internal.drafts.listByBusiness, { businessId: DEFAULT_BUSINESS_ID }),
+          ctx.runQuery(internal.skills.listByBusiness, { businessId: DEFAULT_BUSINESS_ID }),
         ]);
 
         const hasVoiceProfile = Boolean(profile);
@@ -290,7 +293,8 @@ export const mcp = new McpServer(components.mcp, {
       },
       annotations: { readOnlyHint: true, openWorldHint: false },
       scope: "cutroom:read",
-      handler: async (_ctx, args) => {
+      handler: async (_ctx, args, user) => {
+        requireOwner(user.userId);
         const prompt = buildGeminiVideoPrompt(args.videoLabel, args.targetPlatform);
         return {
           prompt,
@@ -315,8 +319,9 @@ export const mcp = new McpServer(components.mcp, {
       args: {},
       annotations: { readOnlyHint: true, openWorldHint: false },
       scope: "cutroom:read",
-      handler: async (ctx) => {
-        const profile = await ctx.runQuery(api.businesses.getByBusinessId, { businessId: DEFAULT_BUSINESS_ID });
+      handler: async (ctx, _args, user) => {
+        requireOwner(user.userId);
+        const profile = await ctx.runQuery(internal.businesses.getByBusinessId, { businessId: DEFAULT_BUSINESS_ID });
         if (!profile) {
           return { exists: false, message: "No brand voice saved yet. Call save_brand_voice first." };
         }
@@ -355,7 +360,8 @@ export const mcp = new McpServer(components.mcp, {
       },
       annotations: { destructiveHint: false, openWorldHint: false },
       scope: "cutroom:write",
-      handler: async (ctx, args) => {
+      handler: async (ctx, args, user) => {
+        requireOwner(user.userId);
         const rate = await ctx.runMutation(internal.notifications.enforceWriteRateLimit, {
           businessId: DEFAULT_BUSINESS_ID,
           operation: "save_brand_voice",
@@ -371,7 +377,7 @@ export const mcp = new McpServer(components.mcp, {
           ctaUrl: o.ctaUrl ? assertSafeHttpUrl(o.ctaUrl) : undefined,
         }));
 
-        const id = await ctx.runMutation(api.businesses.upsert, {
+        const id = await ctx.runMutation(internal.businesses.upsert, {
           businessId: DEFAULT_BUSINESS_ID,
           slug: DEFAULT_BUSINESS_ID,
           name: sanitizeText(args.name, MAX_TITLE_CHARS, "name"),
@@ -415,8 +421,9 @@ export const mcp = new McpServer(components.mcp, {
       args: {},
       annotations: { readOnlyHint: true, openWorldHint: false },
       scope: "cutroom:read",
-      handler: async (ctx) => {
-        return await ctx.runQuery(api.skills.listByBusiness, { businessId: DEFAULT_BUSINESS_ID });
+      handler: async (ctx, _args, user) => {
+        requireOwner(user.userId);
+        return await ctx.runQuery(internal.skills.listByBusiness, { businessId: DEFAULT_BUSINESS_ID });
       },
     }),
 
@@ -434,7 +441,8 @@ export const mcp = new McpServer(components.mcp, {
       },
       annotations: { destructiveHint: false, openWorldHint: false },
       scope: "cutroom:write",
-      handler: async (ctx, args) => {
+      handler: async (ctx, args, user) => {
+        requireOwner(user.userId);
         const rate = await ctx.runMutation(internal.notifications.enforceWriteRateLimit, {
           businessId: DEFAULT_BUSINESS_ID,
           operation: "update_skill_playbook",
@@ -443,9 +451,9 @@ export const mcp = new McpServer(components.mcp, {
           throw new ConvexError(`Rate limit reached. Retry in ${rate.retryAfterSec} seconds.`);
         }
 
-        const existing = await ctx.runQuery(api.skills.listByBusiness, { businessId: DEFAULT_BUSINESS_ID });
+        const existing = await ctx.runQuery(internal.skills.listByBusiness, { businessId: DEFAULT_BUSINESS_ID });
         const current = existing.find((s) => s.skillId === args.skillId);
-        const id = await ctx.runMutation(api.skills.upsert, {
+        const id = await ctx.runMutation(internal.skills.upsert, {
           businessId: DEFAULT_BUSINESS_ID,
           skillId: args.skillId,
           title: sanitizeText(args.title, MAX_TITLE_CHARS, "title"),
@@ -479,7 +487,8 @@ export const mcp = new McpServer(components.mcp, {
       },
       annotations: { destructiveHint: false, openWorldHint: false },
       scope: "cutroom:write",
-      handler: async (ctx, args) => {
+      handler: async (ctx, args, user) => {
+        requireOwner(user.userId);
         const rate = await ctx.runMutation(internal.notifications.enforceWriteRateLimit, {
           businessId: DEFAULT_BUSINESS_ID,
           operation: "ingest_video_source",
@@ -501,7 +510,7 @@ export const mcp = new McpServer(components.mcp, {
 
         const { cleaned, removedCount } = stripFillers(combined);
         const externalId = makeExternalId("media");
-        await ctx.runMutation(api.media.upsert, {
+        await ctx.runMutation(internal.media.upsert, {
           externalId,
           businessId: DEFAULT_BUSINESS_ID,
           type: args.type ?? "video",
@@ -535,8 +544,9 @@ export const mcp = new McpServer(components.mcp, {
       args: {},
       annotations: { readOnlyHint: true, openWorldHint: false },
       scope: "cutroom:read",
-      handler: async (ctx) => {
-        return await ctx.runQuery(api.media.listByBusiness, { businessId: DEFAULT_BUSINESS_ID });
+      handler: async (ctx, _args, user) => {
+        requireOwner(user.userId);
+        return await ctx.runQuery(internal.media.listByBusiness, { businessId: DEFAULT_BUSINESS_ID });
       },
     }),
 
@@ -546,8 +556,9 @@ export const mcp = new McpServer(components.mcp, {
       args: {},
       annotations: { readOnlyHint: true, openWorldHint: false },
       scope: "cutroom:read",
-      handler: async (ctx) => {
-        return await ctx.runQuery(api.drafts.listByBusiness, { businessId: DEFAULT_BUSINESS_ID });
+      handler: async (ctx, _args, user) => {
+        requireOwner(user.userId);
+        return await ctx.runQuery(internal.drafts.listByBusiness, { businessId: DEFAULT_BUSINESS_ID });
       },
     }),
 
@@ -573,7 +584,8 @@ export const mcp = new McpServer(components.mcp, {
       },
       annotations: { destructiveHint: false, openWorldHint: false },
       scope: "cutroom:write",
-      handler: async (ctx, args) => {
+      handler: async (ctx, args, user) => {
+        requireOwner(user.userId);
         const rate = await ctx.runMutation(internal.notifications.enforceWriteRateLimit, {
           businessId: DEFAULT_BUSINESS_ID,
           operation: "save_content_drafts",
@@ -583,7 +595,7 @@ export const mcp = new McpServer(components.mcp, {
         }
 
         const items = assertListLimit(args.drafts, MAX_DRAFTS_PER_CALL, "drafts");
-        const profile = await ctx.runQuery(api.businesses.getByBusinessId, { businessId: DEFAULT_BUSINESS_ID });
+        const profile = await ctx.runQuery(internal.businesses.getByBusinessId, { businessId: DEFAULT_BUSINESS_ID });
         const results = [];
         for (const item of items) {
           const safeTitle = sanitizeText(item.title, MAX_TITLE_CHARS, "draft.title");
@@ -601,7 +613,7 @@ export const mcp = new McpServer(components.mcp, {
             ? sanitizeText(item.externalId, 100, "draft.externalId")
             : makeExternalId(`draft-${item.channel}`);
 
-          await ctx.runMutation(api.drafts.upsert, {
+          await ctx.runMutation(internal.drafts.upsert, {
             externalId,
             businessId: DEFAULT_BUSINESS_ID,
             channel: item.channel,
@@ -639,7 +651,8 @@ export const mcp = new McpServer(components.mcp, {
       },
       annotations: { destructiveHint: false, openWorldHint: false },
       scope: "cutroom:write",
-      handler: async (ctx, args) => {
+      handler: async (ctx, args, user) => {
+        requireOwner(user.userId);
         const rate = await ctx.runMutation(internal.notifications.enforceWriteRateLimit, {
           businessId: DEFAULT_BUSINESS_ID,
           operation: "update_draft_status",
@@ -648,7 +661,7 @@ export const mcp = new McpServer(components.mcp, {
           throw new ConvexError(`Rate limit reached. Retry in ${rate.retryAfterSec} seconds.`);
         }
 
-        const drafts = await ctx.runQuery(api.drafts.listByBusiness, { businessId: DEFAULT_BUSINESS_ID });
+        const drafts = await ctx.runQuery(internal.drafts.listByBusiness, { businessId: DEFAULT_BUSINESS_ID });
         const target = drafts.find((d) => d.externalId === args.externalId);
         if (!target) {
           throw new ConvexError(`Draft "${args.externalId}" not found.`);
@@ -658,7 +671,7 @@ export const mcp = new McpServer(components.mcp, {
           : target.humanFeedback;
         const safeUrl = args.publishedUrl ? assertSafeHttpUrl(args.publishedUrl) : target.publishedUrl;
 
-        await ctx.runMutation(api.drafts.upsert, {
+        await ctx.runMutation(internal.drafts.upsert, {
           externalId: target.externalId,
           businessId: target.businessId,
           channel: target.channel,
@@ -689,7 +702,8 @@ export const mcp = new McpServer(components.mcp, {
       args: { url: v.string() },
       annotations: { readOnlyHint: true, openWorldHint: true },
       scope: "cutroom:write",
-      handler: async (ctx, args) => {
+      handler: async (ctx, args, user) => {
+        requireOwner(user.userId);
         const rate = await ctx.runMutation(internal.notifications.enforceWriteRateLimit, {
           businessId: DEFAULT_BUSINESS_ID,
           operation: "extract_url_with_anchor",
@@ -698,7 +712,7 @@ export const mcp = new McpServer(components.mcp, {
           throw new ConvexError(`Rate limit reached. Retry in ${rate.retryAfterSec} seconds.`);
         }
         const safeUrl = assertSafeHttpUrl(args.url);
-        return await ctx.runAction(api.anchor.extractPageTitle, { url: safeUrl });
+        return await ctx.runAction(internal.anchor.extractPageTitle, { url: safeUrl });
       },
     }),
 
@@ -708,7 +722,8 @@ export const mcp = new McpServer(components.mcp, {
       args: {},
       annotations: { destructiveHint: false, openWorldHint: false },
       scope: "cutroom:write",
-      handler: async (ctx) => {
+      handler: async (ctx, _args, user) => {
+        requireOwner(user.userId);
         const rate = await ctx.runMutation(internal.notifications.enforceWriteRateLimit, {
           businessId: DEFAULT_BUSINESS_ID,
           operation: "record_morning_tick",
@@ -733,7 +748,10 @@ export const {
   revokeConnection,
   createApiKey,
 } = mcp.api({
-  getUserId: async (ctx) => (await ctx.auth.getUserIdentity())?.tokenIdentifier ?? null,
+  getUserId: async (ctx) => {
+    const id = (await ctx.auth.getUserIdentity())?.tokenIdentifier;
+    return isOwner(id) ? id : null;
+  },
 });
 
 // Owner CLI helper (requires deploy credentials):

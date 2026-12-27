@@ -9,15 +9,21 @@ import type {
   StudioTab,
 } from "./types";
 
+// Never persist the local credential in browser storage or URLs.
+let accessKey = "";
+
 async function apiJson<T>(url: string, init?: RequestInit): Promise<T> {
   const res = await fetch(url, {
     ...init,
+    redirect: "error",
     headers: {
+      Authorization: `Bearer ${accessKey}`,
       "Content-Type": "application/json",
       ...(init?.headers ?? {}),
     },
   });
   const data = (await res.json()) as T & { error?: string };
+  if (res.status === 401) accessKey = "";
   if (!res.ok) {
     throw new Error(data.error ?? `Request failed (${res.status})`);
   }
@@ -52,8 +58,25 @@ function StudioApp() {
   }, []);
 
   useEffect(() => {
-    void refresh();
+    if (accessKey) void refresh();
   }, [refresh]);
+
+  if (!accessKey) {
+    return (
+      <form onSubmit={(event) => {
+        event.preventDefault();
+        accessKey = String(new FormData(event.currentTarget).get("key") ?? "").trim();
+        event.currentTarget.reset();
+        setError(null);
+        setLoading(true);
+        void refresh();
+      }}>
+        <label>Local Studio access key <input type="password" name="key" autoComplete="off" required minLength={32} /></label>
+        <button type="submit">Open Studio</button>
+        {error && <p role="alert">{error}</p>}
+      </form>
+    );
+  }
 
   const actions: StudioActions = {
     refresh,

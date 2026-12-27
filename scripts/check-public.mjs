@@ -2,8 +2,8 @@ import fs from "node:fs";
 import path from "node:path";
 
 const ROOT = process.cwd();
-const IGNORE_DIRS = new Set([".git", "node_modules", "dist", ".cutroom-data", ".agents"]);
-const IGNORE_FILES = new Set(["package-lock.json", "scripts/check-public.mjs"]);
+const IGNORE_DIRS = new Set([".git", "node_modules", "dist", ".cutroom-data", ".convex"]);
+const IGNORE_FILES = new Set(["scripts/check-public.mjs"]);
 const TEXT_EXTS = new Set([
   ".ts",
   ".tsx",
@@ -22,6 +22,11 @@ const TEXT_EXTS = new Set([
 ]);
 
 const SECRET_PATTERNS = [
+  { name: "Private key", re: /-----BEGIN (?:[A-Z0-9 ]+ )?PRIVATE KEY-----/ },
+  { name: "Convex key", re: /\b(?:prod|dev|preview):[\w:-]+\|[\w-]{16,}/ },
+  { name: "Provider token", re: /\b(?:gh[pousr]_|github_pat_|sk-(?:proj-)?|AKIA|ASIA|xox[baprs]-|AIza)[\w-]{16,}/ },
+  { name: "Local access key", re: /CUTROOM_API_KEY\s*=\s*["']?[\w-]{16,}/ },
+
   { name: "ANCHORBROWSER_API_KEY value", re: /ANCHORBROWSER_API_KEY\s*=\s*["']?[A-Za-z0-9_\-.]{8,}/ },
   { name: "CONVEX_DEPLOY_KEY value", re: /CONVEX_DEPLOY_KEY\s*=\s*["']?[A-Za-z0-9_\-:.]{8,}/ },
   { name: "OpenAI/sk key", re: /\bsk-[A-Za-z0-9]{16,}/ },
@@ -82,4 +87,4 @@ if (findings.length > 0) {
   process.exit(1);
 }
 
-console.log("check:public OK: no secrets, tokens, emails, UEN patterns, /demo links, or em dashes found.");
+console.log("check:public OK: no configured patterns matched.");

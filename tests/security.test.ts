@@ -1,0 +1,42 @@
+import { readFileSync, readdirSync } from "node:fs";
+import { afterEach, expect, it, vi } from "vitest";
+import { requireOwner } from "../convex/owner";
+import { extractExternalLink } from "../server/src/adapters/anchorbrowser";
+
+afterEach(() => {
+  vi.unstubAllEnvs();
+  vi.unstubAllGlobals();
+});
+
+it("rejects absent, unrelated and superseded owner identities", () => {
+  vi.stubEnv("CUTROOM_OWNER_ID", "configured-owner");
+  for (const id of [undefined, "", "other", "owner-han"]) {
+    expect(() => requireOwner(id)).toThrow("Owner access required");
+  }
+  expect(() => requireOwner("configured-owner")).not.toThrow();
+});
+
+it("checks the component identity before every tool operation", () => {
+  const source = readFileSync("convex/mcp.ts", "utf8");
+  const tools = source.split(/\w+: tool\(\{/).slice(1);
+  expect(tools).toHaveLength(13);
+  for (const tool of tools) {
+    expect(tool).toMatch(/handler: async \(\w+, \w+, user\) => \{\s*requireOwner\(user.userId\);/);
+  }
+});
+
+it("keeps workspace handlers internal and public pages independent of stored records", () => {
+  for (const name of readdirSync("convex").filter((name) => name.endsWith(".ts"))) {
+    const source = readFileSync("convex/" + name, "utf8");
+    expect(source, name).not.toMatch(/\b(query|mutation|action)\s*\(\s*\{/);
+  }
+  expect(readFileSync("convex/http.ts", "utf8")).not.toMatch(/runQuery|runAction|runMutation/);
+});
+
+it("does not fetch links from the developer machine without an Anchor key", async () => {
+  vi.stubEnv("ANCHORBROWSER_API_KEY", "");
+  const fetch = vi.fn();
+  vi.stubGlobal("fetch", fetch);
+  expect((await extractExternalLink("https://example.org")).source).toBe("blocked");
+  expect(fetch).not.toHaveBeenCalled();
+});

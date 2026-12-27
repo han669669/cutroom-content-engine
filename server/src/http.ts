@@ -3,12 +3,11 @@ import { readFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { createMcpHandler } from "@modelcontextprotocol/server";
-import cors from "cors";
 import express, { type NextFunction, type Request, type Response } from "express";
 import { extractExternalLink } from "./adapters/anchorbrowser.js";
 import { buildManualDeliveryKit } from "./adapters/channels.js";
 import { getIntegrationStatuses } from "./adapters/status.js";
-import { createStore } from "./data/convex-store.js";
+import { LocalFileStore } from "./data/local-store.js";
 import { extractUrls, validateChannelDraft } from "./domain/channels.js";
 import { evaluateAndFixClipQa } from "./domain/edit-qa.js";
 import { DEFAULT_BUSINESS_ID, PRODUCT_TAGLINE } from "./domain/seed-data.js";
@@ -22,12 +21,6 @@ import { createCutroomMcpServer } from "./mcp/create-server.js";
 const MODULE_DIR = path.dirname(fileURLToPath(import.meta.url));
 const WEB_DIST_DIR = path.resolve(MODULE_DIR, "../web");
 
-function getAuthMode(): "none" | "static_token" {
-  return (process.env.CUTROOM_AUTH_MODE ?? "none").trim().toLowerCase() === "static_token"
-    ? "static_token"
-    : "none";
-}
-
 function extractBearerToken(req: Request): string | undefined {
   const header = req.headers.authorization;
   if (!header) return undefined;
@@ -35,31 +28,25 @@ function extractBearerToken(req: Request): string | undefined {
   return match?.[1]?.trim();
 }
 
-function getBaseUrl(req: Request): string {
-  const configured = process.env.CUTROOM_PUBLIC_URL?.trim();
-  if (configured) return configured.replace(/\/$/, "");
-  const proto = String(req.headers["x-forwarded-proto"] ?? req.protocol ?? "http").split(",")[0]?.trim() || "http";
-  const host = String(req.headers["x-forwarded-host"] ?? req.headers.host ?? "127.0.0.1:4317").split(",")[0]?.trim() || "127.0.0.1:4317";
-  return `${proto}://${host}`;
-}
-
 async function start(): Promise<void> {
-  const store = createStore();
+  const store = new LocalFileStore();
   const port = Number(process.env.PORT ?? "4317");
-  const host = process.env.HOST?.trim() || "0.0.0.0";
+  const host = "127.0.0.1";
+  const baseUrl = `http://${host}:${port}`;
+  const key = process.env.CUTROOM_API_KEY?.trim();
+  if (!key || key.length < 32) throw new Error("Set a local CUTROOM_API_KEY of at least 32 characters");
 
   const app = express();
-  app.use(cors());
-
+  app.disable("x-powered-by");
   app.use((req: Request, res: Response, next: NextFunction) => {
-    const isMutating = req.method !== "GET" && req.method !== "HEAD" && req.method !== "OPTIONS";
-    if (isMutating && req.path.startsWith("/api/")) {
-      const secFetchSite = req.headers["sec-fetch-site"];
-      const headerVal = Array.isArray(secFetchSite) ? secFetchSite[0] : secFetchSite;
-      if (!isSameOriginOrNoneFetchSite(headerVal)) {
-        res.status(403).json({ error: "Cross-site state-changing request refused." });
-        return;
-      }
+    res.set("X-Frame-Options", "DENY");
+    res.set("X-Content-Type-Options", "nosniff");
+    const origin = req.headers.origin;
+    const allowed = [baseUrl, "http://127.0.0.1:4318", `http://localhost:${port}`, "http://localhost:4318"];
+    if (!allowed.includes(`http://${req.headers.host}`) || (origin && !allowed.includes(origin)) ||
+        !isSameOriginOrNoneFetchSite(req.headers["sec-fetch-site"] as string | undefined)) {
+      res.status(403).json({ error: "Untrusted origin" });
+      return;
     }
     next();
   });
@@ -71,7 +58,7 @@ async function start(): Promise<void> {
       tagline: PRODUCT_TAGLINE,
       mcpSpec: "2026-07-28",
       backend: store.backend,
-      authMode: getAuthMode(),
+      authMode: "static_token",
     });
   });
 
@@ -88,21 +75,19 @@ async function start(): Promise<void> {
     legacy: "stateless",
   });
 
-  app.post("/mcp", express.json({ limit: "4mb" }), async (req: Request, res: Response) => {
-    if (getAuthMode() === "static_token") {
-      const token = extractBearerToken(req);
-      if (!safeTokenEquals(token, process.env.CUTROOM_API_KEY?.trim())) {
-        res
-          .status(401)
-          .set("WWW-Authenticate", 'Bearer error="invalid_token"')
-          .json({ error: "invalid_token", error_description: "Bearer token required." });
-        return;
-      }
+  app.use(["/api", "/mcp"], (req, res, next) => {
+    res.set("Cache-Control", "no-store");
+    if (!safeTokenEquals(extractBearerToken(req), key)) {
+      res.status(401).set("WWW-Authenticate", "Bearer").json({ error: "Local access key required" });
+      return;
     }
+    next();
+  });
 
+  app.post("/mcp", express.json({ limit: "4mb" }), async (req: Request, res: Response) => {
     const headers = new Headers();
     for (const [key, value] of Object.entries(req.headers)) {
-      if (key.toLowerCase() === "content-length" || key.toLowerCase() === "transfer-encoding") {
+      if (key.toLowerCase() === "authorization" || key.toLowerCase() === "content-length" || key.toLowerCase() === "transfer-encoding") {
         continue;
       }
       if (typeof value === "string") headers.set(key, value);
@@ -111,7 +96,7 @@ async function start(): Promise<void> {
       }
     }
     if (!headers.has("content-type")) headers.set("content-type", "application/json");
-    const webReq = new Request(`${getBaseUrl(req)}/mcp`, {
+    const webReq = new Request(`${baseUrl}/mcp`, {
       method: "POST",
       headers,
       body: JSON.stringify(req.body),
@@ -140,7 +125,7 @@ async function start(): Promise<void> {
     res.json({
       tagline: PRODUCT_TAGLINE,
       backend: store.backend,
-      authMode: getAuthMode(),
+      authMode: "static_token",
       snapshot: await store.getSnapshot(),
       integrations: getIntegrationStatuses(),
     });
@@ -409,7 +394,7 @@ async function start(): Promise<void> {
       url: `http://${host}:${port}`,
       mcpEndpoint: `http://${host}:${port}/mcp`,
       backend: store.backend,
-      authMode: getAuthMode(),
+      authMode: "static_token",
     });
   });
 }

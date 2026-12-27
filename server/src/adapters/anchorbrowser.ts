@@ -87,10 +87,10 @@ export async function runAnchorTaskSafe(prompt: string): Promise<{
       response && typeof response === "object" && "data" in response
         ? (response as { data?: { result?: unknown; status?: string } }).data
         : undefined;
-    if (resultData?.status && resultData.status !== "success") {
-      return { ok: false, error: String(resultData.result ?? "Anchor task returned non-success status") };
+    if (resultData?.status !== "success") {
+      return { ok: false, error: "Anchor task failed" };
     }
-    const output = resultData?.result ?? response;
+    const output = resultData.result ?? null;
     return {
       ok: true,
       result: typeof output === "string" ? output : JSON.stringify(output),
@@ -98,7 +98,7 @@ export async function runAnchorTaskSafe(prompt: string): Promise<{
   } catch (error) {
     return {
       ok: false,
-      error: error instanceof Error ? error.message : String(error),
+      error: "Request failed",
     };
   } finally {
     if (sessionId) {
@@ -106,7 +106,7 @@ export async function runAnchorTaskSafe(prompt: string): Promise<{
         await Sessions.deleteSession({ path: { session_id: sessionId } });
       } catch (cleanupError) {
         logger.warn("Failed to close Anchor Browser session", {
-          error: cleanupError instanceof Error ? cleanupError.message : String(cleanupError),
+          error: "Request failed",
         });
       }
     }
@@ -125,7 +125,7 @@ export async function extractExternalLink(rawUrl: string): Promise<LinkDossier> 
       excerpt: "",
       source: "blocked",
       fetchedAt,
-      error: error instanceof Error ? error.message : String(error),
+      error: "Blocked URL",
     };
   }
 
@@ -145,53 +145,18 @@ export async function extractExternalLink(rawUrl: string): Promise<LinkDossier> 
         fetchedAt,
       };
     } catch (error) {
-      logger.warn("Anchor Browser fetchWebpage failed; using SSRF-safe direct fetch", {
-        url: safeUrl.toString(),
-        error: error instanceof Error ? error.message : String(error),
-      });
+      logger.warn("Anchor Browser fetch failed");
     }
   }
 
-  try {
-    const controller = new AbortController();
-    const timeout = setTimeout(() => controller.abort(), 8000);
-    const response = await fetch(safeUrl.toString(), {
-      signal: controller.signal,
-      redirect: "manual",
-      headers: {
-        "User-Agent": "CutroomContentEngine/0.1 (+https://commercial.a11studio.pro)",
-      },
-    });
-    clearTimeout(timeout);
-    if (!response.ok) {
-      return {
-        url: safeUrl.toString(),
-        title: safeUrl.hostname,
-        excerpt: "",
-        source: "safe_fetch",
-        fetchedAt,
-        error: `HTTP ${response.status}`,
-      };
-    }
-    const html = await response.text();
-    const parsed = stripHtmlToText(html);
-    return {
-      url: safeUrl.toString(),
-      title: parsed.title,
-      excerpt: parsed.excerpt,
-      source: "safe_fetch",
-      fetchedAt,
-    };
-  } catch (error) {
-    return {
-      url: safeUrl.toString(),
-      title: safeUrl.hostname,
-      excerpt: "",
-      source: "safe_fetch",
-      fetchedAt,
-      error: error instanceof Error ? error.message : String(error),
-    };
-  }
+  return {
+    url: safeUrl.toString(),
+    title: safeUrl.hostname,
+    excerpt: "",
+    source: "blocked",
+    fetchedAt,
+    error: "Link retrieval unavailable. Direct network fallback is disabled.",
+  };
 }
 
 export async function captureContraPreviewWithAnchor(input: {
@@ -225,11 +190,11 @@ export async function captureContraPreviewWithAnchor(input: {
     };
   } catch (error) {
     logger.warn("Anchor Browser screenshot failed; returning manual kit", {
-      error: error instanceof Error ? error.message : String(error),
+      error: "Request failed",
     });
     return {
       usedAnchor: false,
-      note: `Anchor Browser capture failed (${error instanceof Error ? error.message : "unknown"}). Use the manual Contra posting kit below.`,
+      note: `Anchor Browser capture failed. Use the manual Contra posting kit below.`,
     };
   }
 }

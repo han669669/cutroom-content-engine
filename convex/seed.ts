@@ -1,8 +1,8 @@
-import { mutation } from "./_generated/server";
+import { internalMutation } from "./_generated/server";
 
 const DEFAULT_BUSINESS_ID = "commercial-a11studio-pro";
 
-export const seedCommercialA11 = mutation({
+export const seedCommercialA11 = internalMutation({
   args: {},
   handler: async (ctx) => {
     const now = new Date().toISOString();
@@ -260,7 +260,7 @@ export const seedCommercialA11 = mutation({
   },
 });
 
-export const refreshSeedDrafts = mutation({
+export const refreshSeedDrafts = internalMutation({
   args: {},
   handler: async (ctx) => {
     const now = new Date().toISOString();

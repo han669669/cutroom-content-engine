@@ -12,88 +12,52 @@ permissions:
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   verify:
-    runs-on: avrea-ubuntu-latest
+    runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
-      - name: Checkout repository
-        uses: actions/checkout@v7
-
-      - name: Setup Node.js 22
-        uses: actions/setup-node@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
-          node-version: 22
-          cache: npm
-
-      - name: Install dependencies
-        run: npm ci
-
-      - name: Typecheck and build server, web app, and MCP App bundle
-        run: npm run build
-
-      - name: Run unit tests
-        run: npm test
-
-      - name: Run stdio and HTTP MCP E2E tests
-        run: npm run test:mcp-e2e
-
-      - name: Verify MCP tools/list via official Inspector CLI
-        run: npx --yes @modelcontextprotocol/inspector@2.20.0 --cli node dist/server/stdio.js --method tools/list > /dev/null
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: 24
+      - run: npm run check:public
+      - run: npm ci --ignore-scripts --no-audit
+      - run: npm audit --audit-level=moderate
+      - run: npm run build
+      - run: npm test
+      - run: npm run test:mcp-e2e
 
   deploy-convex:
     needs: verify
     if: (github.event_name == 'push' || github.event_name == 'workflow_dispatch') && github.ref == 'refs/heads/main'
     runs-on: avrea-ubuntu-latest
+    environment: production
     timeout-minutes: 10
-    env:
-      CONVEX_DEPLOY_KEY: ${{ secrets.CONVEX_DEPLOY_KEY }}
     steps:
-      - name: Checkout repository
-        uses: actions/checkout@v7
-
-      - name: Setup Node.js 22
-        uses: actions/setup-node@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
-          node-version: 22
-          cache: npm
-
-      - name: Install dependencies
-        run: npm ci
-
-      - name: Deploy Convex backend when CONVEX_DEPLOY_KEY is configured
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: 24
+      - run: npm ci --ignore-scripts --no-audit
+      - name: Deploy reviewed Convex code
+        env:
+          CONVEX_DEPLOY_KEY: ${{ secrets.CONVEX_DEPLOY_KEY }}
         run: |
-          if [ -z "$CONVEX_DEPLOY_KEY" ]; then
-            echo "CONVEX_DEPLOY_KEY secret is not set yet; skipping Convex deploy."
-            exit 0
-          fi
-          npx convex deploy --yes
-
-      - name: Seed commercial.a11studio.pro voice profile, skills, and starter drafts (idempotent)
+          test -n "$CONVEX_DEPLOY_KEY"
+          ./node_modules/.bin/convex deploy --yes
+      - name: Verify public pages and fixed demo projection
         run: |
-          if [ -z "$CONVEX_DEPLOY_KEY" ]; then
-            exit 0
-          fi
-          npx convex run seed:seedCommercialA11 '{}'
-          npx convex run seed:refreshSeedDrafts '{}'
-
-      - name: Smoke-check live Convex HTTP endpoints
-        run: |
-          if [ -z "$CONVEX_DEPLOY_KEY" ]; then
-            exit 0
-          fi
-          curl -fsS https://colorless-dodo-671.convex.site/health
-          echo ""
-          curl -fsS https://colorless-dodo-671.convex.site/llms.txt | head -n 5
-          curl -fsS https://colorless-dodo-671.convex.site/api/voice | head -c 300
-          echo ""
-
-      - name: Test Anchor Browser against commercial.a11studio.pro (non-blocking)
-        run: |
-          if [ -z "$CONVEX_DEPLOY_KEY" ]; then
-            exit 0
-          fi
-          npx convex run anchor:fetchWebpageHtml '{"url":"https://commercial.a11studio.pro"}' | head -c 400 || echo "Anchor Browser check did not complete; inspect Convex logs."
-          echo ""
+          set -eo pipefail
+          base=https://colorless-dodo-671.convex.site
+          for route in / /health /connect /llms.txt; do
+            curl --fail --silent --show-error --max-time 20 --output /dev/null "$base$route"
+          done
+          curl --fail --silent --show-error --max-time 20 "$base/api/voice" |
+            node -e 'const d=JSON.parse(require("node:fs").readFileSync(0,"utf8")); if(Object.keys(d).sort().join(",")!=="coreThesis,domain,tagline") process.exit(1)'

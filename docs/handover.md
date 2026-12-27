@@ -1,6 +1,6 @@
 # Cutroom Handover Snapshot
 
-Last updated: **2026-12-26** (SGT / UTC+8).
+Last updated: **2026-12-27** (SGT / UTC+8).
 Repo: `https://github.com/han669669/cutroom-content-engine` (public, SHA-256, default branch `main`).
 Production commit verified before this handover doc commit: **`697cb87`** (Avrea CI run `51953307636`, success).
 
@@ -10,7 +10,11 @@ Production commit verified before this handover doc commit: **`697cb87`** (Avrea
 Read AGENTS.md, README.md, and docs/handover.md. Check git status, run npm run check:public && npm run build && npm test, verify live Convex endpoints, and continue Cutroom from the open checklist.
 ```
 
-## Live State
+## Security changes on 27 December
+
+Use the README for local access and CI. Studio uses a local-only store and requires a local key. Hosted tools require the verified workspace owner. Connect clients manually. Production seeding is disabled in CI. Keep the Build Break log at the repository root. Check the latest main workflow before making deployment claims.
+
+## Previous live snapshot
 
 - **Convex project:** `cutroom-content-engine`
   - Cloud URL: `https://colorless-dodo-671.convex.cloud`
