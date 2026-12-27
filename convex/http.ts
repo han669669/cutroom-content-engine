@@ -1,12 +1,13 @@
 import { httpRouter } from "convex/server";
 import { httpAction } from "./_generated/server";
-import { mcp } from "./mcp";
-import { renderConnectPage, renderLandingPage } from "./pages";
+import { decideConnect, showConnect, showWorkspaceKey } from "./consent";
+import { registerMcpRoutes } from "./mcpHttp";
+import { renderLandingPage } from "./pages";
 
 const http = httpRouter();
 
 // Mount @convex-dev/mcp Streamable HTTP + OAuth 2.1 discovery routes at origin root.
-mcp.registerRoutes(http);
+registerMcpRoutes(http);
 
 http.route({
   path: "/",
@@ -19,17 +20,9 @@ http.route({
   }),
 });
 
-http.route({
-  path: "/connect",
-  method: "GET",
-  handler: httpAction(async (_ctx, req) => {
-    const origin = new URL(req.url).origin;
-    return new Response(renderConnectPage(`${origin}/mcp`), {
-      status: 200,
-      headers: { "Content-Type": "text/html; charset=utf-8" },
-    });
-  }),
-});
+http.route({ path: "/connect", method: "GET", handler: httpAction(showConnect) });
+http.route({ path: "/connect", method: "POST", handler: httpAction(decideConnect) });
+http.route({ path: "/connect/key", method: "GET", handler: httpAction(showWorkspaceKey) });
 
 http.route({
   path: "/health",
@@ -58,10 +51,10 @@ http.route({
 
 > Cutroom, your written content that made the cut.
 
-1-person content engine MCP server for commercial.a11studio.pro (a11 Studio, Singapore).
+Turns one video into LinkedIn, X, and Contra drafts in your own voice, inside Claude or ChatGPT. Each person gets a private workspace. By a11 Studio, Singapore.
 
 ## Active MVP Stack
-- Convex (cutroom-content-engine) + @convex-dev/mcp (13 native tools, abuse guardrails, zero BYOK, OAuth 2.1 + Streamable HTTP MCP 2026-07-28)
+- Convex (cutroom-content-engine) + @convex-dev/mcp (guided tools, one live drafts page, private workspaces, zero BYOK, OAuth 2.1 + Streamable HTTP MCP 2026-07-28)
 - Anchor Browser (Free plan empty session body default; page extraction & Contra previews)
 
 ## Manual Publishing Channels (MVP)

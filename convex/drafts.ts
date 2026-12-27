@@ -1,5 +1,7 @@
 import { internalQuery, internalMutation } from "./_generated/server";
-import { v } from "convex/values";
+import { ConvexError, v } from "convex/values";
+
+const MAX_LISTED = 100;
 
 export const listByBusiness = internalQuery({
   args: { businessId: v.string() },
@@ -7,7 +9,8 @@ export const listByBusiness = internalQuery({
     return await ctx.db
       .query("drafts")
       .withIndex("by_business", (q) => q.eq("businessId", args.businessId))
-      .collect();
+      .order("desc")
+      .take(MAX_LISTED);
   },
 });
 
@@ -66,6 +69,10 @@ export const upsert = internalMutation({
       .withIndex("by_externalId", (q) => q.eq("externalId", args.externalId))
       .first();
     const now = new Date().toISOString();
+    // An ID from another workspace must look the same as an unknown ID.
+    if (existing && existing.businessId !== args.businessId) {
+      throw new ConvexError("Draft not found.");
+    }
     if (existing) {
       await ctx.db.patch(existing._id, { ...args, updatedAt: now });
       return existing._id;

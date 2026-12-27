@@ -24,6 +24,11 @@ const skillIdValidator = v.union(
 );
 
 export default defineSchema({
+  workspaces: defineTable({
+    workspaceId: v.string(),
+    keyHash: v.string(),
+  }).index("by_keyHash", ["keyHash"]),
+
   voiceProfiles: defineTable({
     businessId: v.string(),
     slug: v.string(),

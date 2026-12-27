@@ -12,7 +12,7 @@ Read AGENTS.md, README.md, and docs/handover.md. Check git status, run npm run c
 
 ## Security changes on 27 December
 
-Use the README for local access and CI. Studio uses a local-only store and binds to 127.0.0.1. It needs no access key. Hosted tools require the verified workspace owner. Connect clients manually. Production seeding is disabled in CI. Keep the Build Break log at the repository root. Check the latest main workflow before making deployment claims.
+Use the README for local access and CI. Studio uses a local-only store and binds to 127.0.0.1. It needs no access key. Each person who connects gets a private workspace. Two hosted tools stay owner-only. Connect clients manually. Production seeding is disabled in CI. Keep the Build Break log at the repository root. Check the latest main workflow before making deployment claims.
 
 ## Previous live snapshot
 
@@ -21,23 +21,23 @@ Use the README for local access and CI. Studio uses a local-only store and binds
   - Site URL: `https://colorless-dodo-671.convex.site`
 - **Public routes:**
   - `GET /` (`200`): Mobbin + Fluid Functionalism monochrome landing page, Pexels `31934685` hero with high-contrast mist scrim, autoplaying 15s `Make That Two` spot (`https://commercial.a11studio.pro/media/make-that-two.mp4`, `1280x720`, `1.27 MB`), click-only tab pill, 2026 idea-led LinkedIn/X/Contra drafts.
-  - `GET /connect` (`200`): human MCP setup page with `Add to Claude` deep link, inline copy-icon-to-tick buttons inside both code boxes, 4-step flow, and 13-tool list.
-  - `GET /mcp` (`200` markdown / JSON-RPC): `@convex-dev/mcp` 2026-07-28 endpoint (`13` tools, single workspace, zero BYOK, `30`/min write rate limit, payload caps, `get_video_analysis_prompt`).
+  - `GET /connect` (`200`): human MCP setup page with `Add to Claude` deep link, inline copy-icon-to-tick buttons inside both code boxes, `Add to ChatGPT` steps, and the consent page for sign-in.
+  - `GET /mcp` (`200` markdown / JSON-RPC): `@convex-dev/mcp` 2026-07-28 endpoint (`14` tools, one private workspace for each person, zero BYOK, `30`/min write rate limit, payload caps, `get_video_analysis_prompt`).
   - `GET /api/voice` (`200`): public distilled brand voice JSON (zero em dashes, zero private-note quotes, zero UEN).
   - `GET /llms.txt` (`200`), `GET /health` (`200`).
   - `GET /demo` (`404`): intentionally deleted.
 - **Local-only:** `server/` (`16` tools, `8` resources, `5` prompts, `ui://cutroom/studio.html`) and `web/` (React Studio with resized `StudioSkeleton`). Not deployed to production.
-- **Unused / explicitly declined:** AWS / AWS CLI, Render, external LLM/video API keys (Gemini/AssemblyAI BYOK), multi-tenant auth, and Grok Build `publish-app`.
+- **Unused / explicitly declined:** AWS / AWS CLI, Render, external LLM/video API keys (Gemini/AssemblyAI BYOK), third-party sign-in services, and Grok Build `publish-app`.
 
 ## Pending Verification Checklist (Do These First)
 
-1. **`SITE_URL` in Convex production env:** not confirmed, because it needs Convex access. The guided-drafts work on `convex/` plans to remove this dependency.
+1. **`SITE_URL`: not necessary.** The consent page always uses the deployment's own address (`CONVEX_SITE_URL`).
 2. **Slow-3G no-cache layout check: done on 27 December 2026.** Throttle was 400 ms latency and 50 KB/s.
    - Live `/`: load CLS `0.0006` at `1280x800`, `0` at `768x1024`, `0.0016` at `390x844`. `Copy post` stays `96px` wide at `1280x800`.
    - Live `/connect`: load CLS `0` at `1280x800` and `390x844`. Both copy icons change to a tick.
    - Local Studio: load CLS `0` from skeleton to loaded view at `1280x800` and `390x844`.
    - The video autoplays on a normal connection. Under the throttle it had loaded but was still paused 3 seconds after page load. Autoplay on a slow connection is not verified.
-3. **End-to-end Claude connector test: blocked.** Browser sign-in cannot finish. There is no `convex/auth.config.ts`, the live `/connect` page has no approval form, and every hosted tool accepts only the owner. This needs the guided-drafts change first.
+3. **End-to-end Claude and ChatGPT test: ready after the private-workspace change deploys.** Automated tests cover sign-in, the guided flow, privacy and the drafts page in a test host. The real Claude and ChatGPT apps are not verified. Connect from `/connect`, say "Set up Cutroom", add one real video, and confirm that the page shows three drafts and updates after a change.
 4. **Build Break Week 2 submission check:** closes **Monday, 28 Dec 2026, 15:59 SGT**. Review `hackathon.md` before submitting.
 
 ## Key Decisions and Caveats

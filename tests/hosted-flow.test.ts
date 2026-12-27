@@ -1,0 +1,232 @@
+import { createHash, randomBytes } from "node:crypto";
+import { Client, StreamableHTTPClientTransport } from "@modelcontextprotocol/client";
+import mcpTest from "@convex-dev/mcp/test";
+import { convexTest } from "convex-test";
+import { beforeEach, expect, it, vi } from "vitest";
+import schema from "../convex/schema";
+
+const SITE = "https://cutroom.test";
+const modules = import.meta.glob(["../convex/**/*.ts", "./convex/**/*.ts"]);
+
+let t: ReturnType<typeof convexTest>;
+beforeEach(() => {
+  vi.stubEnv("CONVEX_SITE_URL", SITE);
+  vi.stubEnv("CUTROOM_OWNER_ID", "owner-test");
+  t = convexTest(schema, { ...modules, "../convex/_generated/api.ts": modules["./convex/generated-api.ts"] });
+  mcpTest.register(t);
+});
+
+type Browser = { cookie?: string };
+
+const viaConvex = (async (input: string | URL | Request, init?: RequestInit) => {
+  const url = new URL(input instanceof Request ? input.url : input);
+  return await t.fetch(url.pathname + url.search, init);
+}) as typeof fetch;
+
+async function startSignIn(redirectUri: string) {
+  const registered = await t.fetch("/mcp/oauth/register", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ client_name: "Test <b>client</b>", redirect_uris: [redirectUri] }),
+  });
+  const { client_id } = (await registered.json()) as { client_id: string };
+  const verifier = randomBytes(32).toString("base64url");
+  const query = new URLSearchParams({
+    client_id,
+    redirect_uri: redirectUri,
+    response_type: "code",
+    code_challenge: createHash("sha256").update(verifier).digest("base64url"),
+    code_challenge_method: "S256",
+    state: "state-1",
+  });
+  const sent = await t.fetch(`/mcp/oauth/authorize?${query}`);
+  const consent = new URL(sent.headers.get("Location")!);
+  return { client_id, verifier, redirectUri, consent, requestId: consent.searchParams.get("request")! };
+}
+
+function decide(browser: Browser, fields: Record<string, string>, origin = SITE) {
+  return t.fetch("/connect", {
+    method: "POST",
+    headers: {
+      Origin: origin,
+      "Content-Type": "application/x-www-form-urlencoded",
+      ...(browser.cookie ? { Cookie: browser.cookie } : {}),
+    },
+    body: new URLSearchParams(fields).toString(),
+  });
+}
+
+async function signIn(browser: Browser, workspace: Record<string, string>, redirectUri = "https://claude.ai/api/mcp/auth_callback") {
+  const start = await startSignIn(redirectUri);
+  const decided = await decide(browser, { request: start.requestId, decision: "allow", ...workspace });
+  expect(decided.status).toBe(303);
+  browser.cookie = decided.headers.get("Set-Cookie")!.split(";")[0];
+  const back = new URL(decided.headers.get("Location")!);
+  expect(back.searchParams.get("state")).toBe("state-1");
+  const token = await t.fetch("/mcp/oauth/token", {
+    method: "POST",
+    headers: { "Content-Type": "application/x-www-form-urlencoded" },
+    body: new URLSearchParams({
+      grant_type: "authorization_code",
+      code: back.searchParams.get("code")!,
+      client_id: start.client_id,
+      redirect_uri: redirectUri,
+      code_verifier: start.verifier,
+    }).toString(),
+  });
+  expect(token.status).toBe(200);
+  const { access_token } = (await token.json()) as { access_token: string };
+  const client = new Client({ name: "hosted-flow", version: "1.0.0" });
+  await client.connect(
+    new StreamableHTTPClientTransport(new URL(`${SITE}/mcp`), {
+      fetch: viaConvex,
+      requestInit: { headers: { Authorization: `Bearer ${access_token}` } },
+    }),
+  );
+  return client;
+}
+
+async function call(client: Client, name: string, args: Record<string, unknown> = {}): Promise<any> {
+  const result: any = await client.callTool({ name, arguments: args });
+  if (result.isError) throw new Error(result.content[0].text);
+  return result.structuredContent ?? JSON.parse(result.content[0].text);
+}
+
+const draft = (channel: string, body: string, extra = {}) => ({ channel, title: "Launch", topHook: body, body, ...extra });
+
+it("guides a new person from sign-in to three drafts that update in place", async () => {
+  const client = await signIn({}, { workspace: "new" });
+  expect((await call(client, "get_onboarding_status")).nextStep).toBe("capture_brand_voice");
+
+  await call(client, "save_brand_voice", { name: "Tide", toneTraits: ["plain"], writingRules: ["Short lines"], tagline: "Sea first" });
+  expect((await call(client, "get_onboarding_status")).nextStep).toBe("add_video");
+
+  const { mediaItemId } = await call(client, "ingest_video_source", { title: "Launch", rawText: "CORE_TENSION: nobody asked" });
+  expect((await call(client, "get_onboarding_status")).nextStep).toBe("draft_channel_posts");
+  expect((await call(client, "list_media", { mediaItemId })).transcript).toContain("nobody asked");
+
+  const { results } = await call(client, "save_content_drafts", {
+    drafts: [
+      draft("linkedin_company", "First", { mediaItemId }),
+      draft("x_company", "Second", { mediaItemId }),
+      draft("contra_community", "Third", { mediaItemId, tags: ["video"] }),
+    ],
+  });
+  await call(client, "save_content_drafts", { drafts: [draft("contra_community", "Third, better", { externalId: results[2].externalId })] });
+
+  const page = await call(client, "open_drafts");
+  expect(page).toMatchObject({ workspaceName: "Tide", nextStep: "review_drafts" });
+  expect(page.drafts).toHaveLength(3);
+  expect(page.drafts.find((d: any) => d.channel === "contra_community")).toMatchObject({ body: "Third, better", mediaItemId });
+  expect((await call(client, "list_drafts")).find((d: any) => d.channel === "contra_community").tags).toEqual(["video"]);
+
+  await call(client, "save_brand_voice", { name: "Tide", toneTraits: ["warm"], writingRules: ["Short lines"] });
+  expect((await call(client, "get_brand_voice")).profile).toMatchObject({ tagline: "Sea first", toneTraits: ["warm"] });
+});
+
+it("serves the drafts page to MCP Apps hosts and hides owner tools", async () => {
+  const client = await signIn({}, { workspace: "new" });
+  expect(client.getServerCapabilities()).toMatchObject({ resources: {}, tools: {} });
+  const { tools } = await client.listTools();
+  const opener: any = tools.find((tool) => tool.name === "open_drafts");
+  expect(tools.map((tool) => tool.name)).not.toContain("extract_url_with_anchor");
+  expect(tools.map((tool) => tool.name)).not.toContain("record_morning_tick");
+  await expect(call(client, "extract_url_with_anchor", { url: "https://example.org" })).rejects.toThrow("Owner access required");
+
+  const uri = opener._meta.ui.resourceUri;
+  expect((await client.listResources()).resources[0].uri).toBe(uri);
+  const { contents }: any = await client.readResource({ uri });
+  expect(contents[0].mimeType).toBe("text/html;profile=mcp-app");
+  expect(contents[0].text).toContain("ui/initialize");
+  await expect(client.readResource({ uri: "ui://cutroom/other.html" })).rejects.toThrow("Unknown resource");
+});
+
+it("keeps every workspace private", async () => {
+  const [ana, ben] = [await signIn({}, { workspace: "new" }), await signIn({}, { workspace: "new" })];
+  const source = await call(ana, "ingest_video_source", { title: "Private", rawText: "secret plan" });
+  const { results } = await call(ana, "save_content_drafts", { drafts: [draft("x_company", "Ana wrote this")] });
+  const externalId = results[0].externalId;
+
+  expect((await call(ben, "open_drafts")).drafts).toEqual([]);
+  expect((await call(ben, "open_drafts")).sources).toEqual([]);
+  await expect(call(ben, "list_media", { mediaItemId: source.mediaItemId })).rejects.toThrow("Source not found");
+  await expect(call(ben, "save_content_drafts", { drafts: [draft("x_company", "Taken", { externalId })] })).rejects.toThrow("Draft not found");
+  await expect(call(ben, "update_draft_status", { externalId, status: "rejected" })).rejects.toThrow("not found");
+  expect((await call(ana, "open_drafts")).drafts[0]).toMatchObject({ body: "Ana wrote this", status: "in_review" });
+});
+
+it("opens the same workspace from Claude, ChatGPT and another browser", async () => {
+  const browser: Browser = {};
+  const claude = await signIn(browser, { workspace: "new" });
+  await call(claude, "save_content_drafts", { drafts: [draft("x_company", "Shared")] });
+
+  const chatgpt = await signIn(browser, { workspace: "current" }, "https://chatgpt.com/connector/oauth/test");
+  expect((await call(chatgpt, "open_drafts")).drafts[0].body).toBe("Shared");
+
+  const keyPage = await (await t.fetch("/connect/key", { headers: { Cookie: browser.cookie! } })).text();
+  const key = /cutroom_ws_[0-9a-f]{64}/.exec(keyPage)![0];
+  const elsewhere = await signIn({}, { workspace: "key", key });
+  expect((await call(elsewhere, "open_drafts")).drafts[0].body).toBe("Shared");
+});
+
+it("opens the owner's original records only with an owner workspace key", async () => {
+  const { internal } = await import("./convex/generated-api");
+  const { workspaceKey } = await t.action(internal.workspace.createOwnerWorkspaceKey, {});
+  const owner = await signIn({}, { workspace: "key", key: workspaceKey });
+  await call(owner, "save_content_drafts", { drafts: [draft("x_company", "Owner")] });
+  const rows = await t.run((ctx) => ctx.db.query("drafts").collect());
+  expect(rows[0].businessId).toBe("commercial-a11studio-pro");
+  expect((await owner.listTools()).tools.map((tool) => tool.name)).toContain("extract_url_with_anchor");
+});
+
+it("refuses forged, reused, cancelled and framed consent", async () => {
+  const start = await startSignIn("https://evil.example/callback");
+  const shown = await t.fetch(start.consent.pathname + start.consent.search);
+  const html = await shown.text();
+  expect(start.consent.origin).toBe(SITE);
+  expect(shown.headers.get("Content-Security-Policy")).toContain("frame-ancestors 'none'");
+  expect(html).toContain("Access goes to <strong>evil.example</strong>");
+  expect(html).not.toContain("<b>client</b>");
+
+  const allow = { request: start.requestId, decision: "allow", workspace: "new" };
+  expect((await decide({}, allow, "https://evil.example")).status).toBe(403);
+  expect((await decide({}, { ...allow, workspace: "key", key: `cutroom_ws_${"0".repeat(64)}` })).status).toBe(400);
+  const denied = await decide({}, { request: start.requestId, decision: "deny" });
+  expect(new URL(denied.headers.get("Location")!).searchParams.get("error")).toBe("access_denied");
+  expect(denied.headers.get("Set-Cookie")).toBeNull();
+  expect((await decide({}, allow)).status).toBe(410);
+  expect(await t.run((ctx) => ctx.db.query("workspaces").collect())).toEqual([]);
+});
+
+it("requires the matching code before an assistant without a browser gets access", async () => {
+  const started = await t.fetch("/mcp/oauth/device", {
+    method: "POST",
+    headers: { "Content-Type": "application/x-www-form-urlencoded" },
+    body: "client_id=mcp-agent&client_name=Agent",
+  });
+  const { user_code, verification_uri_complete } = (await started.json()) as Record<string, string>;
+  const requestId = new URL(verification_uri_complete).searchParams.get("request")!;
+  const allow = { request: requestId, decision: "allow", workspace: "new" };
+  expect((await decide({}, allow)).status).toBe(400);
+  expect((await decide({}, { ...allow, userCode: user_code })).status).toBe(200);
+});
+
+it("asks for sign-in before it lists tools or resources", async () => {
+  for (const method of ["tools/list", "resources/list", "resources/read"]) {
+    const refused = await t.fetch("/mcp", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ jsonrpc: "2.0", id: 1, method, params: {} }),
+    });
+    expect(refused.status).toBe(401);
+    expect(refused.headers.get("WWW-Authenticate")).toContain("resource_metadata");
+  }
+});
+
+it("limits how many workspaces can be created in one hour", async () => {
+  await t.run(async (ctx) => {
+    for (let i = 0; i < 100; i += 1) await ctx.db.insert("workspaces", { workspaceId: `ws_${i}`, keyHash: String(i) });
+  });
+  const start = await startSignIn("https://claude.ai/api/mcp/auth_callback");
+  expect((await decide({}, { request: start.requestId, decision: "allow", workspace: "new" })).status).toBe(429);
+});

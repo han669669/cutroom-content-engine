@@ -1,0 +1,81 @@
+import { httpActionGeneric, type HttpRouter } from "convex/server";
+import type { ToolCtx } from "@convex-dev/mcp";
+import { DRAFTS_APP_URI, draftsAppResource } from "./draftsApp";
+import { mcp } from "./mcp";
+import { isOwner } from "./owner";
+
+// @convex-dev/mcp 0.1.0 serves tools only. This layer adds the one read-only
+// UI resource that MCP Apps hosts need, and hides owner-only tools from guests.
+export const OWNER_TOOLS = new Set(["extract_url_with_anchor", "record_morning_tick"]);
+const MODERN_VERSION = "2026-07-28";
+const TTL_MS = 5 * 60_000;
+
+type Rpc = { id?: string | number; method?: string; params?: { uri?: unknown } };
+type RpcReply = { result?: Record<string, unknown> };
+
+export async function handleMcpPost(ctx: ToolCtx, req: Request): Promise<Response> {
+  const text = await req.text();
+  const forward = () => mcp.handleMcp(ctx, new Request(req.url, { method: "POST", headers: req.headers, body: text }));
+
+  let rpc: Rpc;
+  try {
+    rpc = JSON.parse(text) as Rpc;
+  } catch {
+    return await forward();
+  }
+
+  if (rpc?.method === "initialize" || rpc?.method === "server/discover" || rpc?.method === "tools/list") {
+    const response = await forward();
+    if (!response.ok) return response;
+    const reply = (await response.json()) as RpcReply;
+    if (reply.result && rpc.method === "tools/list") {
+      const user = await mcp.authenticate(ctx, req);
+      const tools = reply.result.tools as { name: string }[];
+      if (!isOwner(user?.userId)) reply.result.tools = tools.filter((t) => !OWNER_TOOLS.has(t.name));
+    } else if (reply.result) {
+      reply.result.capabilities = { ...(reply.result.capabilities as object), resources: {} };
+    }
+    return Response.json(reply, { headers: response.headers });
+  }
+
+  const isResourceCall =
+    typeof rpc?.method === "string" && rpc.method.startsWith("resources/") && rpc.id !== undefined;
+  // Browser origins and missing credentials keep the component's own refusals.
+  if (!isResourceCall || req.headers.has("Origin")) return await forward();
+  const user = await mcp.authenticate(ctx, req);
+  if (!user) return await forward();
+
+  let result: Record<string, unknown>;
+  if (rpc.method === "resources/list") {
+    const { uri, mimeType } = draftsAppResource();
+    result = { resources: [{ uri, mimeType, name: "cutroom-drafts", title: "Cutroom drafts" }] };
+  } else if (rpc.method === "resources/templates/list") {
+    result = { resourceTemplates: [] };
+  } else if (rpc.method === "resources/read") {
+    if (rpc.params?.uri !== DRAFTS_APP_URI) {
+      return Response.json({ jsonrpc: "2.0", id: rpc.id, error: { code: -32602, message: "Unknown resource" } });
+    }
+    result = { contents: [draftsAppResource()] };
+  } else {
+    return await forward();
+  }
+
+  if (req.headers.get("MCP-Protocol-Version") === MODERN_VERSION) {
+    result = {
+      resultType: "complete",
+      ...result,
+      ttlMs: TTL_MS,
+      cacheScope: "public",
+      _meta: { "io.modelcontextprotocol/serverInfo": { name: mcp.options.name, version: mcp.options.version } },
+    };
+  }
+  return Response.json({ jsonrpc: "2.0", id: rpc.id, result });
+}
+
+export function registerMcpRoutes(http: HttpRouter): void {
+  const route: HttpRouter["route"] = (spec) => {
+    const isEndpoint = "path" in spec && spec.path === mcp.path && spec.method === "POST";
+    http.route(isEndpoint ? { ...spec, handler: httpActionGeneric(handleMcpPost) } : spec);
+  };
+  mcp.registerRoutes({ route } as HttpRouter);
+}
