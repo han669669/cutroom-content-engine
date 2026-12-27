@@ -114,6 +114,13 @@ ${WHO_IT_IS_FOR} Made by a11 Studio, Singapore.
 - The person needs Claude (any plan), ChatGPT (custom MCP servers, which OpenAI lists for Business, Enterprise and Edu), Grok Build, Grok Bot (paid plans) or Muse, and one way to describe the video: Gemini with a Google account, or a transcript or captions.
 - Free limits for each workspace: ${limits.dayMb} MB of storage a day (about 70,000 English words for each MB, and each saved edit counts), ${limits.totalMb} MB in total, ${limits.writesPerMinute} changes a minute and ${limits.dayPages} web pages read a day. All free workspaces share ${limits.allDayPages} web pages a day and ${limits.allMonthPages} a month.
 
+### Connect from a chat
+
+- Grok Bot: the person sends "Add MCP for ${siteUrl("/mcp")}". Grok Bot, add a custom remote connector named Cutroom at that address with OAuth sign-in, and show the Authorize card. There is no API key.
+- Muse: the person sends "Set up Cutroom MCP using ${siteUrl("/llms.txt")}". Muse, show the custom connector card for ${siteUrl("/mcp")} (Streamable HTTP, OAuth sign-in). The Client ID is muse and there is no client secret. Send the Client ID in its own separate message with no other text, so that the person can copy it.
+- Then the person approves on the Cutroom page in the browser. A private workspace is created there. No email or password is necessary.
+- To check the connection, call get_onboarding_status. It also returns the next step.
+
 ### How it works
 
 1. Voice: give a website address, a post you wrote or both, or answer 3 questions. Cutroom saves your writing rules.
