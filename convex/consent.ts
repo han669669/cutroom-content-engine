@@ -9,6 +9,15 @@ const COOKIE = "__Host-cutroom_workspace";
 const COOKIE_MAX_AGE_SEC = 365 * 24 * 60 * 60;
 const CODE_TTL_MS = 60_000;
 const TRUSTED_HOSTS = ["claude.ai", "claude.com", "chatgpt.com"];
+export const MUSE_REDIRECTS = ["https://agent.meta.ai/api/hatch/oauth/callback", "https://muse.ai/api/hatch/oauth/callback"];
+// Exact addresses, named for the person. The warning stays for all of them.
+const KNOWN_REDIRECTS: Record<string, string> = {
+  "https://cursor.com/agents/mcp/oauth/callback": "Grok Bot or Grok Build",
+  "https://www.cursor.com/agents/mcp/oauth/callback": "Grok Bot or Grok Build",
+  "https://cursor.com/bot/mcp/oauth/callback": "Grok Bot",
+  "https://grok.com/connectors-oauth-exchange-code/": "Grok",
+  ...Object.fromEntries(MUSE_REDIRECTS.map((uri) => [uri, "Muse"])),
+};
 
 const HEADERS = {
   "Content-Type": "text/html; charset=utf-8",
@@ -101,7 +110,7 @@ export async function showConnect(ctx: ActionCtx, req: Request): Promise<Respons
 
   const request = await ctx.runQuery(components.mcp.oauth.getAuthRequest, { requestId });
   if (!request || request.status !== "pending") {
-    return problem("The request expired or was already used. Start again from Claude or ChatGPT.", 410);
+    return problem("The request expired or was already used. Start again from your assistant.", 410);
   }
 
   const known = await workspaceForKey(ctx, cookieKey(req));
@@ -111,9 +120,12 @@ export async function showConnect(ctx: ActionCtx, req: Request): Promise<Respons
     const target = new URL(request.redirectUri);
     const host = target.host || target.protocol;
     const trusted = target.protocol === "https:" && TRUSTED_HOSTS.includes(target.hostname);
+    const known = Object.hasOwn(KNOWN_REDIRECTS, request.redirectUri) ? KNOWN_REDIRECTS[request.redirectUri] : null;
+    const isThisComputer = target.protocol === "http:";
+    const owner = known ? `, the sign-in address of ${known}` : isThisComputer ? ", an app on this computer" : "";
     destination = trusted
       ? `<p>You return to <strong>${escapeHtml(host)}</strong> after this step.</p>`
-      : `<p class="warn">Access goes to <strong>${escapeHtml(host)}</strong>. Continue only if you started this connection yourself.</p>`;
+      : `<p class="warn">Access goes to <strong>${escapeHtml(host)}</strong>${owner}. Continue only if you started this connection yourself.</p>`;
   }
   const deviceCheck =
     request.kind === "device"
@@ -159,7 +171,7 @@ export async function decideConnect(ctx: ActionCtx, req: Request): Promise<Respo
 
   const request = await ctx.runQuery(components.mcp.oauth.getAuthRequest, { requestId });
   if (!request || request.status !== "pending") {
-    return problem("The request expired or was already used. Start again from Claude or ChatGPT.", 410);
+    return problem("The request expired or was already used. Start again from your assistant.", 410);
   }
 
   let userId = "denied";
@@ -201,7 +213,7 @@ export async function decideConnect(ctx: ActionCtx, req: Request): Promise<Respo
     codeTtlMs: CODE_TTL_MS,
     confirmedUserCode: form.get("userCode") ?? undefined,
   });
-  if (!decided) return problem("The request expired. Start again from Claude or ChatGPT.", 410);
+  if (!decided) return problem("The request expired. Start again from your assistant.", 410);
 
   const response =
     decided.kind === "redirect"
@@ -236,7 +248,7 @@ function setCookie(response: Response, key: string | null): Response {
 function noWorkspace(): Response {
   return page(
     "Workspace settings",
-    `<h1>No workspace in this browser.</h1><p>Connect Claude or ChatGPT first. If you have a workspace key, enter it on that page.</p><p><a href="/connect">Open the connection guide</a></p>`,
+    `<h1>No workspace in this browser.</h1><p>Connect your assistant first. If you have a workspace key, enter it on that page.</p><p><a href="/connect">Open the connection guide</a></p>`,
   );
 }
 

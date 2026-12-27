@@ -567,3 +567,74 @@ it("keeps workspaces from before the access value working until their key is rep
   await change(mine, { action: "replace", key: await nextKeyOn(mine), disconnect: "yes" });
   await expect(call(old, "open_drafts")).rejects.toThrow();
 });
+
+const MUSE_RETURN = "https://agent.meta.ai/api/hatch/oauth/callback";
+
+async function authorize(client_id: string, redirect_uri: string, verifier: string) {
+  const code_challenge = createHash("sha256").update(verifier).digest("base64url");
+  return await t.fetch(
+    `/mcp/oauth/authorize?${new URLSearchParams({ client_id, redirect_uri, response_type: "code", code_challenge, code_challenge_method: "S256", state: "state-1" })}`,
+  );
+}
+
+it("lets Muse connect with its fixed client ID and use tools without the card", async () => {
+  for (const redirectUri of [MUSE_RETURN, "https://muse.ai/api/hatch/oauth/callback"]) {
+    const verifier = randomBytes(32).toString("base64url");
+    const sent = await authorize("muse", redirectUri, verifier);
+    const consent = new URL(sent.headers.get("Location")!);
+    const html = await (await t.fetch(consent.pathname + consent.search)).text();
+    expect(html).toContain("the sign-in address of Muse. Continue only if you started this connection yourself.");
+    const decided = await decide({}, { request: consent.searchParams.get("request")!, decision: "allow", workspace: "new" });
+    const back = decided.headers.get("Location")!;
+    expect(back.startsWith(`${redirectUri}?`)).toBe(true);
+
+    // The verifier check still protects the public client ID.
+    const start = { client_id: "muse", verifier } as Awaited<ReturnType<typeof startSignIn>>;
+    const client = await exchange({ start, redirectUri, code: new URL(back).searchParams.get("code")! });
+    const status = await call(client, "get_onboarding_status");
+    expect(JSON.stringify(status)).toContain("Muse and terminal apps cannot show the card");
+    await call(client, "save_content_drafts", { drafts: [draft("x_company", "From Muse")] });
+    expect((await call(client, "list_drafts"))[0].body).toBe("From Muse");
+  }
+});
+
+it("never sends a Muse code to any other address", async () => {
+  for (const bad of ["https://evil.example/cb", `${MUSE_RETURN}/x`, `${MUSE_RETURN}?next=evil`, "https://agent.meta.ai.evil.example/api/hatch/oauth/callback", "http://localhost:8787/callback"]) {
+    const refused = await authorize("muse", bad, randomBytes(32).toString("base64url"));
+    expect(refused.status).toBe(400);
+    expect(refused.headers.get("Location")).toBeNull();
+  }
+});
+
+it("connects Grok Bot and Grok Build, and names only their exact addresses", async () => {
+  const shown = async (redirectUri: string) => {
+    const { consent } = await startSignIn(redirectUri);
+    return await (await t.fetch(consent.pathname + consent.search)).text();
+  };
+  const warning = "Continue only if you started this connection yourself.";
+  expect(await shown("https://cursor.com/agents/mcp/oauth/callback")).toContain(`<strong>cursor.com</strong>, the sign-in address of Grok Bot or Grok Build. ${warning}`);
+  expect(await shown("http://localhost:8787/callback")).toContain(`<strong>localhost:8787</strong>, an app on this computer. ${warning}`);
+  for (const other of ["https://cursor.com/other", "https://cursor.com.evil.example/agents/mcp/oauth/callback"]) {
+    const html = await shown(other);
+    expect(html).toContain(warning);
+    expect(html).not.toContain("sign-in address of");
+  }
+
+  // Grok registers its web, desktop and app addresses together.
+  const registered = await t.fetch("/mcp/oauth/register", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ client_name: "Grok", redirect_uris: ["cursor://anysphere.cursor-mcp/oauth/callback", "https://cursor.com/agents/mcp/oauth/callback", "http://localhost:8787/callback"] }),
+  });
+  expect(registered.status).toBe(201);
+
+  const client = await signIn({}, { workspace: "new" }, "https://cursor.com/agents/mcp/oauth/callback");
+  const { tools } = await client.listTools();
+  const { draftsAppResource } = await import("../convex/draftsApp");
+  const called = [...new Set([...draftsAppResource().text.matchAll(/callTool\("(\w+)"/g)].map((m) => m[1]))];
+  const { OWNER_TOOLS } = await import("../convex/mcpHttp");
+  expect(called.length).toBeGreaterThan(5);
+  for (const name of called.filter((n) => !OWNER_TOOLS.has(n))) {
+    expect((tools.find((tool) => tool.name === name)?._meta as any)?.ui?.visibility, name).toEqual(["model", "app"]);
+  }
+});

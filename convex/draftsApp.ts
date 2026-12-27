@@ -1,6 +1,6 @@
 export const DRAFTS_APP_URI = "ui://cutroom/drafts.html";
 
-// One MCP Apps view for Claude and ChatGPT. It talks to the host over the
+// One MCP Apps view for Claude, ChatGPT, Grok Bot and Grok Build. It talks to the host over the
 // standard ui/* postMessage bridge and needs no network access of its own.
 export function draftsAppResource() {
   return {
@@ -78,7 +78,7 @@ ul { padding-left: 18px; color: var(--ink-2); }
   var TONES = ["Plain and direct", "Warm", "Playful", "Expert", "Bold", "Calm"];
   var CHANGES = [["Shorter", "Make it shorter. Keep the strongest point."], ["Stronger opening", "Write a stronger first line. Keep the rest close to the current text."], ["More personal", "Make it sound more personal, as I would say it to one person."], ["Different angle", "Use a different angle from the same video."]];
   var tones = [], byForm = false, reviewVoice = false, wantsDoc = true, replaced = false, checkOpen = false, checkText = "", researching = false, samples = 1;
-  var texts = {}, editing = null, busy = false, connected = false, pages = 1, isChatGpt = false;
+  var texts = {}, editing = null, busy = false, connected = false, pages = 1, isChatGpt = false, isClaude = false;
 
   // Host bridge
   var nextId = 1, waiting = {};
@@ -117,7 +117,7 @@ ul { padding-left: 18px; color: var(--ink-2); }
     return request("ui/message", { role: "user", content: [{ type: "text", text: text }] }).then(function (result) {
       if (result.isError) throw new Error();
       help("");
-      note(isChatGpt ? "ChatGPT is writing." : "Click Send or Allow if Claude asks.");
+      note(isChatGpt ? "ChatGPT is writing." : isClaude ? "Click Send or Allow if Claude asks." : "Press Send in the chat.");
     }).catch(function () {
       help(text);
       throw new Error("Not sent. Copy this into the chat.");
@@ -371,7 +371,7 @@ ul { padding-left: 18px; color: var(--ink-2); }
       ])
     ]);
     input("video", "Gemini reply or transcript", "TITLE: ...", 40000).forEach(function (n) { card.append(n); });
-    if (!isChatGpt && !state.documentUrl) {
+    if (isClaude && !state.documentUrl) {
       var box = el("input", { type: "checkbox", checked: wantsDoc });
       box.addEventListener("change", function () { wantsDoc = box.checked; });
       card.append(el("label", { className: "check" }, [box, "Also save to a Claude Doc"]));
@@ -384,7 +384,7 @@ ul { padding-left: 18px; color: var(--ink-2); }
       return callTool("ingest_video_source", { title: title, rawText: text }).then(function (r) {
         var saved = JSON.parse(r.content[0].text);
         texts.video = ""; sourceId = saved.mediaItemId; step = "drafts"; render(); refresh();
-        var doc = !isChatGpt && !state.documentUrl && wantsDoc ? " Then, if you have the Claude Docs tool, create one Claude Doc with all my Cutroom drafts, save its link with save_drafts_document, and keep that same doc updated." : "";
+        var doc = isClaude && !state.documentUrl && wantsDoc ? " Then, if you have the Claude Docs tool, create one Claude Doc with all my Cutroom drafts, save its link with save_drafts_document, and keep that same doc updated." : "";
         return say(draftRequest(saved.mediaItemId) + doc);
       });
     }, true)]));
@@ -413,7 +413,7 @@ ul { padding-left: 18px; color: var(--ink-2); }
         if (!body) throw new Error("The draft is empty.");
         var item = { externalId: d.externalId, channel: d.channel, title: d.title, topHook: body.split("\n")[0].slice(0, 500), body: body };
         if (d.mediaItemId) item.mediaItemId = d.mediaItemId;
-        return callTool("save_content_drafts", { drafts: [item] }).then(function () { editing = null; d.body = body; note(state.documentUrl && !isChatGpt ? "Saved here. Select Update Doc too." : "Saved."); render(); refresh(); });
+        return callTool("save_content_drafts", { drafts: [item] }).then(function () { editing = null; d.body = body; note(state.documentUrl && isClaude ? "Saved here. Select Update Doc too." : "Saved."); render(); refresh(); });
       }, true), button("Cancel", function () { editing = null; render(); })]));
       return card;
     }
@@ -435,7 +435,7 @@ ul { padding-left: 18px; color: var(--ink-2); }
   }
   // The click is the user's own request, so the assistant may use its document tool.
   function documentRow() {
-    if (isChatGpt || !state.drafts.length) return [];
+    if (!isClaude || !state.drafts.length) return [];
     var url = state.documentUrl;
     var create = "Create one Claude Doc with all my current Cutroom drafts. Read them with list_drafts first. Save its link with save_drafts_document. Update that same doc after every change to my drafts.";
     var row = url ? [
@@ -520,7 +520,9 @@ ul { padding-left: 18px; color: var(--ink-2); }
     appCapabilities: { availableDisplayModes: ["inline", "fullscreen"] }
   }).then(function (result) {
     applyContext(result.hostContext);
-    isChatGpt = /chatgpt|openai/i.test((result.hostInfo || {}).name || "");
+    var host = (result.hostInfo || {}).name || "";
+    isChatGpt = /chatgpt|openai/i.test(host);
+    isClaude = /claude|anthropic/i.test(host);
     connected = true;
     post({ method: "ui/notifications/initialized", params: {} });
     lastPoll = Date.now() - 3000; // The host normally sends the first result. Ask for it only if it does not come.
