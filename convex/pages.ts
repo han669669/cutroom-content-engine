@@ -1200,7 +1200,7 @@ export function renderConnectPage(mcpUrl: string): string {
 <html lang="en">
 <head>
   ${siteHead("/connect", "Connect Cutroom to Claude, ChatGPT or Grok", "Add the Cutroom MCP server to Claude, ChatGPT, Grok, Muse or Claude Code. Clear steps for each app, with no email and no account.")}
-  <noscript><style>.setup[hidden] { display: grid !important; } .grok-steps[hidden] { display: block !important; } .shell-tabs { display: none; }</style></noscript>
+  <noscript><style>.setup[hidden] { display: grid !important; } .grok-steps[hidden] { display: block !important; } .shell-tabs { position: absolute; visibility: hidden; }</style></noscript>
 </head>
 <body>
   ${siteNav("connect")}
@@ -1342,8 +1342,11 @@ export function renderConnectPage(mcpUrl: string): string {
       });
       wireTabs(document.getElementById("grok-tabs"), function (btn) {
         Array.prototype.slice.call(document.querySelectorAll(".grok-steps")).forEach(function (panel) { panel.hidden = panel.id !== btn.getAttribute("aria-controls"); });
+        history.replaceState(null, "", "#" + btn.getAttribute("aria-controls"));
       });
       var linked = document.getElementById("tab-" + location.hash.slice(1));
+      var outer = linked && linked.closest(".setup");
+      if (outer) document.getElementById(outer.getAttribute("aria-labelledby")).click();
       if (linked) linked.click();
 
       document.getElementById("add-chatgpt").addEventListener("click", function () {
