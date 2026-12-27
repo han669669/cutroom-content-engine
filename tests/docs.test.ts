@@ -115,3 +115,11 @@ it("names only files and commands that exist", () => {
 it("links every current document from the README", () => {
   for (const doc of CURRENT.filter((path) => path.startsWith("docs/"))) expect(README).toContain(`\`${doc}\``);
 });
+
+it("keeps the hackathon log in date order with descriptive titles", () => {
+  const entries = [...read("hackathon.md").matchAll(/^### (.*)$/gm)].map(([, heading]) => heading);
+  expect(entries.length).toBeGreaterThan(30);
+  for (const entry of entries) expect(entry).toMatch(/^\d{4}-\d\d-\d\d - (?!working tree)\S+ \S+/);
+  const dates = entries.map((entry) => entry.slice(0, 10));
+  expect(dates).toEqual([...dates].sort());
+});
