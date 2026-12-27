@@ -4,15 +4,15 @@ Tagline: **Cutroom, your written content that made the cut.**
 
 ## Architecture Split (Do Not Confuse)
 - **Production (live):** `convex/` deployed to `cutroom-content-engine` (`https://colorless-dodo-671.convex.site`).
-  - `convex/mcp.ts`: zero-BYOK MCP server with one private workspace for each person (`15` tools, OAuth 2.1, `30`/min write rate limit for each workspace, payload caps, `get_video_analysis_prompt` free-tier Gemini web handoff).
+  - `convex/mcp.ts`: zero-BYOK MCP server with one private workspace for each person (`20` tools, OAuth 2.1, `30`/min write rate limit for each workspace, payload caps, `get_video_analysis_prompt` free-tier Gemini web handoff).
   - `convex/pages.ts` + `convex/http.ts`: public `/` landing page (Pexels hero + autoplaying `Make That Two` spot) and human-facing `/connect` setup page (`Add to Claude` deep link, `Add to ChatGPT` steps).
   - `convex/consent.ts` + `convex/workspace.ts`: sign-in consent and workspace keys. `convex/mcpHttp.ts` + `convex/draftsApp.ts`: the live drafts page for Claude and ChatGPT (MCP Apps). `/demo` was intentionally deleted (`404`).
-  - `convex/anchor.ts`: Anchor Browser REST calls only (no `playwright-core` SDK import).
+  - `convex/anchor.ts`: Anchor Browser REST calls only (no `playwright-core` SDK import): Web Unlocker page reads, research tasks, screenshots and billing. `convex/research.ts` holds research runs and guest page limits.
 - **Local-only (not deployed):** `server/` (`server/src/mcp/create-server.ts`, `16` tools, `8` resources, `5` prompts, `ui://cutroom/studio.html`) and `web/` (React Studio + `StudioSkeleton`). Keep documented; do not claim these run in production.
 
 ## Non-Negotiable Product Rules
 - **No AWS, no Render, no BYOK, no third-party sign-in service, no external LLM APIs:** keep Cutroom 100% Convex + Anchor Browser Free plan. Users run heavy video watching in their own signed-in free-tier Gemini browser tab using `get_video_analysis_prompt`, then paste the structured output back. Use this path in Claude and ChatGPT, on free and paid plans.
-- **Private workspaces:** every hosted tool must get its records from `workspaceFor(user.userId)` or call `requireOwner`. Never take a workspace from a tool argument. Tools that spend Han's Anchor credits are for the owner only.
+- **Private workspaces:** every hosted tool must get its records from `workspaceFor(user.userId)` or call `requireOwner`. Never take a workspace from a tool argument. Guests can use `read_web_pages` and `check_published_post` within one shared limit of 50 pages a day and 300 a month (10 a day for each workspace), which Han approved on 27 December 2026. All other tools that spend Han's Anchor credits are for the owner only.
 - **Manual posting only:** LinkedIn Company, X Company, and Contra Community use copy-ready manual kits. Deferred items live in `docs/backlog.md`.
 - **Copy and voice rules:** use `video` (not `film`), zero em dashes (`—`), zero hashtags on LinkedIn or X, never commit raw private notes or tax IDs verbatim. Draft around the single strongest idea/tension from the video and transcript; do not dump timestamps (`00:07`), shot lists, frame rates, or export specs (`1920x1080`, `24fps`) into social posts.
 - **UI rules:** Fluid Functionalism + Mobbin monochrome surface ladder (`#fafafa`/`#f4f4f4`/`#ffffff` light; `#141414`/`#1b1b1b`/`#1f1f1f` dark), WCAG AA contrast (`#595959`+ muted light / `#a3a3a3`+ dark), click-only tab pill (never follows mouse hover), system geometric sans stack (avoid remote font-swap CLS), reserved `min-height` / `aspect-ratio` dimensions, and `tabular-nums`.
@@ -20,7 +20,7 @@ Tagline: **Cutroom, your written content that made the cut.**
 ## Workflow, Security, and Verification Guardrails
 - Keep requirements in `docs/brainstorms/`, milestones in `docs/plans/`, deferred work in `docs/backlog.md`, and current handover state in `docs/handover.md`.
 - Stdio cleanliness (`server/`): all logs write to `stderr`; `stdout` is strictly reserved for JSON-RPC.
-- Anchor Browser safety: never hardcode or print `ANCHORBROWSER_API_KEY`, never log `cdp_url`, always check task `status`, always delete sessions in `finally`, and default to Free-plan empty session body `{}` until Starter/Growth is confirmed. Never store raw passwords or cookies in code or env; use Anchor Managed Auth after upgrading to Starter.
+- Anchor Browser safety: never hardcode or print `ANCHORBROWSER_API_KEY`, never log `cdp_url`, always check task `status`, always delete sessions in `finally`, and use no proxy, captcha or stealth option until Starter/Growth is confirmed. Set a credit limit and a maximum duration on each research session. Never store raw passwords or cookies in code or env; use Anchor Managed Auth after upgrading to Starter.
 - GitHub CI uses pinned checkout v7 on this SHA-256 repository. Only verified main builds deploy via the production environment. Never seed production from CI.
 - Before pushing: run `npm run check:public && npm run build && npm test && npm run test:mcp-e2e`.
 - Do not rewrite git history or force-push without Han's explicit approval.

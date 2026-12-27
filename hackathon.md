@@ -49,3 +49,6 @@ Opened hosted Cutroom to any person through OAuth consent, with one private work
 
 ### 2026-12-27 - guided flow in tool results and one Claude Doc
 Claude chat does not pass server instructions to the model, so the first tool now returns the full guide. The drafts page can ask Claude to keep one Claude Doc updated, and Cutroom remembers its link for later chats. Claude and ChatGPT use the same Gemini video prompt on every plan. Guest storage has daily and total limits. Evidence: `convex/mcp.ts`, `convex/drafts.ts`, `convex/draftsApp.ts`, `convex/notifications.ts` and `tests/hosted-flow.test.ts`.
+
+### 2026-12-27 - Anchor Browser through the whole flow
+Anchor Browser now supports each stage. It reads a brand's website and public posts for the brand voice, reads pages that a video names, and compares a published post with its saved draft. Guests share a daily and a monthly page limit. The owner can also run web research with quotes, sources, a watch-only live view, a replay and a credit limit, capture page images and see credit usage. Tests use a stand-in for the Anchor API; the live API is not yet verified. Evidence: `convex/anchor.ts`, `convex/research.ts`, `convex/pageText.ts`, `convex/mcp.ts` and `tests/anchor.test.ts`.

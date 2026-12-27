@@ -1,55 +1,6 @@
 import { createHash } from "node:crypto";
 
-const BLOCKED_HOSTNAMES = new Set([
-  "localhost",
-  "127.0.0.1",
-  "0.0.0.0",
-  "::1",
-  "[::1]",
-  "metadata.google.internal",
-  "metadata",
-]);
-
-function isPrivateIpv4(host: string): boolean {
-  const match = host.match(/^(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})$/);
-  if (!match) return false;
-  const a = Number(match[1]);
-  const b = Number(match[2]);
-  if (a === 10 || a === 127 || a === 0) return true;
-  if (a === 169 && b === 254) return true;
-  if (a === 172 && b >= 16 && b <= 31) return true;
-  if (a === 192 && b === 168) return true;
-  if (a >= 224) return true;
-  return false;
-}
-
-export function assertSafeExternalUrl(rawUrl: string): URL {
-  let parsed: URL;
-  try {
-    parsed = new URL(rawUrl);
-  } catch {
-    throw new Error(`Invalid URL: "${rawUrl}"`);
-  }
-
-  if (parsed.protocol !== "https:" && parsed.protocol !== "http:") {
-    throw new Error(`Unsupported URL scheme "${parsed.protocol}". Only http and https are allowed.`);
-  }
-
-  const host = parsed.hostname.toLowerCase();
-  if (
-    BLOCKED_HOSTNAMES.has(host) ||
-    host.endsWith(".local") ||
-    host.endsWith(".internal") ||
-    isPrivateIpv4(host) ||
-    host.startsWith("fc") ||
-    host.startsWith("fd") ||
-    host.startsWith("fe80:")
-  ) {
-    throw new Error(`Blocked private or loopback host "${host}" (SSRF guard).`);
-  }
-
-  return parsed;
-}
+export { assertSafeExternalUrl } from "./public-url.js";
 
 export function isSameOriginOrNoneFetchSite(headerValue: string | undefined): boolean {
   if (!headerValue) return true;

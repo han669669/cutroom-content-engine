@@ -55,12 +55,12 @@ Turns one video into LinkedIn, X, and Contra drafts in your own voice, inside Cl
 
 ## Active MVP Stack
 - Convex (cutroom-content-engine) + @convex-dev/mcp (guided tools, one live drafts page, private workspaces, zero BYOK, OAuth 2.1 + Streamable HTTP MCP 2026-07-28)
-- Anchor Browser (Free plan empty session body default; page extraction & Contra previews)
+- Anchor Browser (reads brand websites and pages, checks published posts, researches questions with sources)
 
 ## Manual Publishing Channels (MVP)
 - LinkedIn Company Page (manual copy-ready kit)
 - X Company Account (manual copy-ready kit)
-- Contra Community Feed (manual copy-ready kit + optional Anchor Browser preview)
+- Contra Community Feed (manual copy-ready kit)
 
 ## Endpoints
 - Landing page: https://colorless-dodo-671.convex.site/
