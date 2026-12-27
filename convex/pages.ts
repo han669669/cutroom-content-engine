@@ -17,6 +17,8 @@ const TICK_ICON_SVG = `<svg width="16" height="16" viewBox="0 0 24 24" fill="non
 
 export const BRAND_LINK = `<a class="brand" href="/"><span class="brand-mark" aria-hidden="true"></span>Cutroom</a>`;
 
+const SHARE_ALT = "Cutroom. One video in. Three drafts you’d actually post.";
+
 function siteHead(path: string, title: string, description: string): string {
   return `<meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -30,11 +32,12 @@ function siteHead(path: string, title: string, description: string): string {
   <meta property="og:url" content="${siteUrl(path)}" />
   <meta property="og:title" content="${title}" />
   <meta property="og:description" content="${description}" />
-  <meta property="og:image" content="${siteUrl("/images/share.jpg")}" />
+  <meta property="og:image" content="${siteUrl("/images/share-river.jpg")}" />
   <meta property="og:image:width" content="1200" />
   <meta property="og:image:height" content="630" />
-  <meta property="og:image:alt" content="Sunlight on dark green hills" />
+  <meta property="og:image:alt" content="${SHARE_ALT}" />
   <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:image:alt" content="${SHARE_ALT}" />
   <style>${SHARED_STYLES}</style>`;
 }
 
