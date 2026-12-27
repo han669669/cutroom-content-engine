@@ -1,3 +1,5 @@
+import { appData, COST_QUESTIONS, DRAFT_QUESTIONS, faqData, GITHUB_URL, siteUrl, WHAT_IT_IS, WHO_IT_IS_FOR, type PricingLimits, type Question } from "./site";
+
 export function escapeHtml(value: string): string {
   return value
     .replace(/&/g, "&amp;")
@@ -12,16 +14,27 @@ export const FAVICON_LINK = `<link rel="icon" type="image/svg+xml" href="data:im
 const COPY_ICON_SVG = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>`;
 const TICK_ICON_SVG = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>`;
 
-const GITHUB_URL = "https://github.com/han669669/cutroom-content-engine";
-
 export const BRAND_LINK = `<a class="brand" href="/"><span class="brand-mark" aria-hidden="true"></span>Cutroom</a>`;
 
-function siteHead(title: string, description: string): string {
+function siteHead(path: string, title: string, description: string): string {
+  const image = "https://images.pexels.com/photos/36499252/pexels-photo-36499252.jpeg?auto=compress&amp;cs=tinysrgb&amp;w=1200&amp;h=630&amp;fit=crop";
   return `<meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   ${FAVICON_LINK}
   <title>${title}</title>
   <meta name="description" content="${description}" />
+  <link rel="canonical" href="${siteUrl(path)}" />
+  <link rel="describedby" href="/llms.txt" type="text/markdown" />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="Cutroom" />
+  <meta property="og:url" content="${siteUrl(path)}" />
+  <meta property="og:title" content="${title}" />
+  <meta property="og:description" content="${description}" />
+  <meta property="og:image" content="${image}" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="Sunlight on dark green hills" />
+  <meta name="twitter:card" content="summary_large_image" />
   <style>${SHARED_STYLES}</style>`;
 }
 
@@ -78,6 +91,15 @@ function startChat(app: string, url: string, id: string, message: string, help: 
   return `<a class="btn btn-secondary step-btn" href="${escapeHtml(url + encodeURIComponent(message))}" target="_blank" rel="noreferrer">Start in ${app}</a>
                 <p>${help}</p>${copyBox(id, message, "Copy message")}`;
 }
+
+const HOW_IT_WORKS = `<section class="section">
+        <h2>From your video to three drafts</h2>
+        <div class="trio">
+          <div><h3>Your voice</h3><p>Paste 3 to 5 things you wrote. Cutroom saves your writing rules.</p></div>
+          <div><h3>Your video</h3><p>Run our prompt with your video in your own Gemini tab. Paste the reply.</p></div>
+          <div><h3>Your drafts</h3><p>LinkedIn, X and Contra drafts appear on one card in the chat. You copy and post them yourself.</p></div>
+        </div>
+      </section>`;
 
 export const SHARED_STYLES = `
 :root {
@@ -604,6 +626,7 @@ a { color: inherit; }
   gap: 24px 32px;
 }
 .trio > div { border-top: 1px solid var(--ring-strong); padding-top: 14px; }
+.lead { margin: 0; max-width: 62ch; font-size: 18px; line-height: 1.6; color: var(--ink-2); text-wrap: pretty; }
 .page-links { margin: 0 0 48px; color: var(--ink-2); }
 .page-links a, .faq a, .trio a { color: var(--ink); text-underline-offset: 3px; }
 
@@ -627,6 +650,7 @@ a { color: inherit; }
 .bill-why p:last-child { margin: 0; }
 .limits { margin: 0 0 16px; border-top: 1px solid var(--ring-strong); }
 .split { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 44px 48px; }
+.faq h3 { margin: 0 0 14px; font-size: 16px; font-weight: 600; letter-spacing: -0.01em; }
 .faq details { border-bottom: 1px solid var(--ring); }
 .faq details:first-of-type { border-top: 1px solid var(--ring-strong); }
 .faq summary {
@@ -785,12 +809,31 @@ function wireTabs(groupEl, onSelect) {
 }
 `;
 
+const SAMPLES = {
+  linkedin: {
+    channel: "LinkedIn Company",
+    meta: "602 chars · No hashtags",
+    text: "Most software ads give away the worst part in the first two seconds: the interface.\n\nWhen I made a 15-second ad for Papa., I left the product out until the very end. No screen recordings or cursors gliding across a dashboard. Two old friends at a diner, talking like real people.\n\nThat felt risky when you only have 15 seconds to explain what you sell.\n\nOnce you stop explaining every button, people actually stay to the end. A quick end card lands harder after a story than a walkthrough ever does.\n\nIf your product looks boring on a screen, what scene in your customer's week would you shoot instead?"
+  },
+  x: {
+    channel: "X Company",
+    meta: "229/280 chars · No link",
+    text: "Everyone wants their software ad to show the dashboard in the first second.\n\nFor Papa., we hid the app until the last three seconds and let two regulars talk over coffee instead.\n\nPeople skip feature tours. They stay for a scene."
+  },
+  contra: {
+    channel: "Contra Community",
+    meta: "600 chars · 4 tags",
+    text: "New 15s commercial for Papa. (heypapa.pro).\n\nThe brief was simple: explain an ad-photo tool without making another forgettable screen recording.\n\nAlmost every app commercial plays it safe and shows the dashboard immediately. We went the other way and spent the spot on a small-town diner conversation, holding the product reveal for the final three seconds.\n\nMade solo using AI video tools and careful manual editing so every frame, label, and line holds up on a real feed. If your brand needs a story-led 30s spot or a pair of 15s ads, I am opening five founding slots at $490 before moving to $990."
+  }
+};
+
 export function renderLandingPage(): string {
 
   return `<!doctype html>
 <html lang="en">
 <head>
-  ${siteHead("Cutroom: One video in, three drafts you'd actually post", "LinkedIn, X, and Contra drafts in your own voice. Connects to Claude, ChatGPT or Grok Build over MCP. Free, with no API key and no autoposting.")}
+  ${siteHead("/", "Cutroom: turn a video into LinkedIn, X and Contra posts", "One video in, three drafts you'd actually post, in your own voice. Works in Claude, ChatGPT or Grok Build. Free, with no account.")}
+  ${appData()}
 </head>
 <body>
   ${siteNav("home")}
@@ -851,10 +894,10 @@ export function renderLandingPage(): string {
                     <span id="art-channel">LinkedIn Company</span>
                   </div>
                 </div>
-                <div class="post-body" id="art-copy"></div>
+                <div class="post-body" id="art-copy">${escapeHtml(SAMPLES.linkedin.text)}</div>
               </div>
               <div class="post-foot">
-                <span class="post-meta" id="art-meta">602 chars · No hashtags</span>
+                <span class="post-meta" id="art-meta">${SAMPLES.linkedin.meta}</span>
                 <div class="cta-row">
                   <button class="btn btn-primary btn-sm copy-fixed" type="button" id="art-copy-btn">Copy post</button>
                   <a class="btn btn-secondary btn-sm" href="/connect">Connect MCP</a>
@@ -865,6 +908,15 @@ export function renderLandingPage(): string {
         </div>
       </section>
 
+      <section class="section">
+        <h2>What is Cutroom?</h2>
+        <p class="lead">${WHAT_IT_IS} ${WHO_IT_IS_FOR}</p>
+      </section>
+
+      ${HOW_IT_WORKS}
+
+      <p class="page-links">Will it sound like you? How long can the video be? Read the <a href="/pricing#questions">questions and answers</a>.</p>
+
       ${SITE_FOOTER}
     </div>
   </main>
@@ -872,23 +924,7 @@ export function renderLandingPage(): string {
   <script>
     (function () {
       ${CLICK_TAB_SCRIPT}
-      var samples = {
-        linkedin: {
-          channel: "LinkedIn Company",
-          meta: "602 chars · No hashtags",
-          text: "Most software ads give away the worst part in the first two seconds: the interface.\\n\\nWhen I made a 15-second ad for Papa., I left the product out until the very end. No screen recordings or cursors gliding across a dashboard. Two old friends at a diner, talking like real people.\\n\\nThat felt risky when you only have 15 seconds to explain what you sell.\\n\\nOnce you stop explaining every button, people actually stay to the end. A quick end card lands harder after a story than a walkthrough ever does.\\n\\nIf your product looks boring on a screen, what scene in your customer's week would you shoot instead?"
-        },
-        x: {
-          channel: "X Company",
-          meta: "229/280 chars · No link",
-          text: "Everyone wants their software ad to show the dashboard in the first second.\\n\\nFor Papa., we hid the app until the last three seconds and let two regulars talk over coffee instead.\\n\\nPeople skip feature tours. They stay for a scene."
-        },
-        contra: {
-          channel: "Contra Community",
-          meta: "600 chars · 4 tags",
-          text: "New 15s commercial for Papa. (heypapa.pro).\\n\\nThe brief was simple: explain an ad-photo tool without making another forgettable screen recording.\\n\\nAlmost every app commercial plays it safe and shows the dashboard immediately. We went the other way and spent the spot on a small-town diner conversation, holding the product reveal for the final three seconds.\\n\\nMade solo using AI video tools and careful manual editing so every frame, label, and line holds up on a real feed. If your brand needs a story-led 30s spot or a pair of 15s ads, I am opening five founding slots at $490 before moving to $990."
-        }
-      };
+      var samples = ${JSON.stringify(SAMPLES).replace(/</g, "\\u003c")};
 
       var currentKey = "linkedin";
       var card = document.getElementById("art-card");
@@ -943,7 +979,7 @@ export function renderConnectPage(mcpUrl: string): string {
   return `<!doctype html>
 <html lang="en">
 <head>
-  ${siteHead("Connect Cutroom to Claude, ChatGPT or Grok Build", "Add Cutroom to your assistant. No email and no account.")}
+  ${siteHead("/connect", "Connect Cutroom to Claude, ChatGPT or Grok Build", "Add the Cutroom MCP server to Claude, ChatGPT, Claude Code or Grok Build. Clear steps for each app, with no email and no account.")}
   <noscript><style>.setup[hidden] { display: grid !important; } .shell-tabs { display: none; }</style></noscript>
 </head>
 <body>
@@ -1018,14 +1054,7 @@ export function renderConnectPage(mcpUrl: string): string {
         </div>
       </section>
 
-      <section class="section">
-        <h2>From your video to three drafts</h2>
-        <div class="trio">
-          <div><h3>Your voice</h3><p>Paste 3 to 5 things you wrote. Cutroom saves your writing rules.</p></div>
-          <div><h3>Your video</h3><p>Run our prompt with your video in your own Gemini tab. Paste the reply.</p></div>
-          <div><h3>Your drafts</h3><p>LinkedIn, X and Contra drafts appear on one card in the chat. You copy and post them yourself.</p></div>
-        </div>
-      </section>
+      ${HOW_IT_WORKS}
 
       <p class="page-links">Already connected? Open your <a href="/connect/settings">workspace settings</a> to see your key, disconnect an app or delete your drafts.</p>
 
@@ -1077,22 +1106,19 @@ export function renderConnectPage(mcpUrl: string): string {
 </html>`;
 }
 
-export interface PricingLimits {
-  dayMb: number;
-  totalMb: number;
-  allDayMb: number;
-  allTotalMb: number;
-  writesPerMinute: number;
-  dayPages: number;
-  allDayPages: number;
-  allMonthPages: number;
+function questions(title: string, items: Question[]): string {
+  return `<div class="faq">
+            <h3>${title}</h3>
+            ${items.map(({ q, a }) => `<details><summary>${q}</summary><p>${a}</p></details>`).join("\n            ")}
+          </div>`;
 }
 
 export function renderPricingPage(limits: PricingLimits): string {
   return `<!doctype html>
 <html lang="en">
 <head>
-  ${siteHead("Cutroom pricing: free, with no account", "Cutroom is free. No email, no account and no payment card. See why, what you bring and the limits.")}
+  ${siteHead("/pricing", "Cutroom pricing: free video to post drafts, no account", "Cutroom is free. No email, no account and no payment card. See why, what you need, the limits, and answers about voice, editing and privacy.")}
+  ${faqData()}
 </head>
 <body>
   ${siteNav("pricing")}
@@ -1139,9 +1165,9 @@ export function renderPricingPage(limits: PricingLimits): string {
         <p class="small" style="margin:20px 0 0">Those apps have their own prices and limits. You pay them directly, or use their free plans.</p>
       </section>
 
-      <section class="section split">
+      <section class="section split" style="row-gap:20px">
+        <h2>What free includes</h2>
         <div>
-          <h2 style="margin-bottom:20px">What free includes</h2>
           <dl class="limits">
             <div><dt>Text saved each day</dt><dd>${limits.dayMb} MB</dd></div>
             <div><dt>Text saved in total</dt><dd>${limits.totalMb} MB</dd></div>
@@ -1150,13 +1176,13 @@ export function renderPricingPage(limits: PricingLimits): string {
           </dl>
           <p class="small">1 MB is about 150,000 English words. All free workspaces also share ${limits.allDayMb} MB a day, ${limits.allTotalMb} MB in total, and ${limits.allDayPages} web pages a day or ${limits.allMonthPages} a month. If storage is full you cannot save, but you can still read and copy your drafts.</p>
         </div>
+      </section>
 
-        <div class="faq">
-          <h2 style="margin-bottom:20px">Charges, privacy and leaving</h2>
-          <details><summary>Can Cutroom charge me later?</summary><p>There is no paid plan today. Cutroom never asks for a payment card, so it has nothing to charge.</p></details>
-          <details><summary>What does Cutroom keep?</summary><p>Your brand voice, video notes, drafts and the names of the apps you connect, in a private workspace. A cookie in your browser holds the key. To stop abuse, Cutroom keeps a scrambled form of your network address for 24 hours.</p></details>
-          <details><summary>What if I lose my workspace key?</summary><p>Nobody can recover it, because Cutroom has no email address for you. Save a copy from your <a href="/connect/settings">workspace settings</a>.</p></details>
-          <details><summary>How do I leave?</summary><p>Delete everything from your <a href="/connect/settings">workspace settings</a>. You do not need to contact anyone.</p></details>
+      <section class="section" id="questions">
+        <h2>Questions creators ask</h2>
+        <div class="split">
+          ${questions("Your drafts", DRAFT_QUESTIONS)}
+          ${questions("Cost, privacy and leaving", COST_QUESTIONS)}
         </div>
       </section>
 

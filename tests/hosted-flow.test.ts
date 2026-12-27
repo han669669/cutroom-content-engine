@@ -588,3 +588,29 @@ it("gives every app its own setup steps and links pricing from each public page"
     expect(await (await t.fetch(path)).text()).toContain('href="/pricing"');
   }
 });
+
+it("gives search engines and assistants the same facts as the pages", async () => {
+  const get = async (path: string) => await (await t.fetch(path)).text();
+  const pricing = await get("/pricing");
+  const faq = JSON.parse(pricing.match(/<script type="application\/ld\+json">(.*?)<\/script>/)![1]);
+  expect(faq.mainEntity.length).toBeGreaterThan(8);
+  const llms = await get("/llms.txt");
+  expect(llms).toMatch(/^# Cutroom\n\n> /);
+  for (const { name, acceptedAnswer } of faq.mainEntity) {
+    expect(pricing).toContain(`<summary>${name}</summary>`);
+    expect(llms).toContain(`**${name}** ${acceptedAnswer.text}`);
+  }
+  expect(await get("/robots.txt")).toContain("Sitemap: ");
+  const listed = [...(await get("/sitemap.xml")).matchAll(/<loc>(.*?)<\/loc>/g)].map(([, url]) => new URL(url).pathname);
+  expect(listed).toEqual(["/", "/pricing", "/connect"]);
+  for (const path of listed) {
+    const response = await t.fetch(path);
+    expect(response.headers.get("X-Robots-Tag")).toBeNull();
+    expect(await response.text()).toMatch(new RegExp(`<link rel="canonical" href="https://[^"/]+${path}" />`));
+  }
+  // The sample post is readable without a script.
+  expect(await get("/")).toMatch(/id="art-copy">[^<]{100,}/);
+  for (const path of ["/connect?request=none", "/connect/settings"]) {
+    expect((await t.fetch(path)).headers.get("X-Robots-Tag")).toBe("noindex");
+  }
+});

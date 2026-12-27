@@ -17,6 +17,7 @@ const HEADERS = {
     "default-src 'none'; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; frame-ancestors 'none'",
   "Referrer-Policy": "same-origin",
   "X-Content-Type-Options": "nosniff",
+  "X-Robots-Tag": "noindex",
 };
 
 function page(title: string, body: string, status = 200): Response {

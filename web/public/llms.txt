@@ -15,8 +15,8 @@ Cutroom is a 1-person content engine MCP server and human-review studio built fo
 
 - Convex Cloud URL: `https://colorless-dodo-671.convex.cloud/`
 - Convex HTTP Actions / Site URL: `https://colorless-dodo-671.convex.site/`
-- Native Convex MCP endpoint (once deployed): `https://colorless-dodo-671.convex.site/mcp`
-- Convex `llms.txt` (once deployed): `https://colorless-dodo-671.convex.site/llms.txt`
+- Native Convex MCP endpoint: `https://colorless-dodo-671.convex.site/mcp`
+- Convex `llms.txt`: `https://colorless-dodo-671.convex.site/llms.txt`
 
 ## Endpoints
 

@@ -58,5 +58,8 @@ Added a settings page where a person sees connected apps, disconnects one, repla
 
 ### 2026-12-27 - copy guide and opening checks
 Drafts now follow one copy guide, based on classic advertising books, headline field tests and 2026 LinkedIn studies. The Gemini prompt also collects exact facts, strong lines, the reader and what changes. The save step warns about weak openings, machine-writing patterns and numbers that the video does not support, and asks for one correction. No engagement result is measured yet. Evidence: `server/src/domain/copy-craft.ts`, `convex/mcp.ts`, `docs/copywriting.md` and `tests/copy-craft.test.ts`.
+### 2026-12-27 - questions, search and llms.txt
+The pricing page answers 13 questions that creators ask about voice, editing, facts, video length, cost and privacy. The public pages now have canonical links, share images and structured data, and the site serves `/robots.txt`, `/sitemap.xml` and a rewritten `/llms.txt` from the same facts. Evidence: `convex/site.ts`, `convex/pages.ts`, `convex/http.ts` and `tests/hosted-flow.test.ts`.
+
 ### 2026-12-27 - redesigned pages and pricing
 Rebuilt the connection page with one tab for each app and one main action, and added a pricing page that says why Cutroom is free, what a person needs and the real guest limits. The consent, settings and drafts pages and the local Studio now fit screens from 320 to 2560 pixels wide. Evidence: `convex/pages.ts`, `convex/consent.ts`, `convex/draftsApp.ts`, `web/src/StudioShell.tsx` and `tests/hosted-flow.test.ts`.
