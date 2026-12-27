@@ -34,61 +34,28 @@ export interface Question {
 const SETTINGS_LINK = `<a href="/connect/settings">workspace settings</a>`;
 
 export const DRAFT_QUESTIONS: Question[] = [
-  {
-    q: "Will the drafts sound like me?",
-    a: "They start from your own writing. You paste 3 to 5 things you wrote, and Cutroom saves your sentence style, the words you use and the words you avoid. Every draft follows those rules. Read each draft, because an assistant can still miss your tone.",
-  },
-  {
-    q: "How much rewriting is left for me?",
-    a: "You read three drafts, one for each channel. If something is wrong, you ask for a change in the chat and the draft updates in the same place. You do not have to fill an empty page.",
-  },
-  {
-    q: "Can it make up numbers or quotes?",
-    a: "Cutroom tells your assistant to use only facts from your video, your answers and your brand voice. It also warns about numbers that it cannot find there. AI can still make mistakes, so check names, numbers and quotes before you post.",
-  },
-  {
-    q: "Why not paste a transcript into Claude or ChatGPT?",
-    a: "You can. Cutroom saves you the repeated work: your voice stays saved, Gemini looks at the picture as well as the words, and each channel gets its own draft. A transcript alone misses everything that nobody says out loud.",
-  },
+  { q: "Will it sound like me?", a: "That is the job. Cutroom learns from your website and posts, then saves your rules. Read each draft before you post." },
+  { q: "What if I don't like a draft?", a: "Click Shorter, Stronger opening, More personal or Different angle. Or edit it yourself." },
+  { q: "Will it make up numbers?", a: "It is told not to, and it flags numbers that it cannot find in your video. AI still slips, so check them." },
+  { q: "Why not just paste a transcript?", a: "A transcript misses what is on screen. And you would explain your voice again every time." },
   {
     q: "How long can my video be?",
-    a: `Your Gemini plan decides. Google allows 5 minutes of uploaded video without a paid plan and 1 hour with Google AI Pro or Ultra (<a href="https://support.google.com/gemini/answer/14903178" target="_blank" rel="noreferrer">Google's limits</a>, checked in December 2026).`,
+    a: `5 minutes on free Gemini. 1 hour on Google AI Pro or Ultra. (<a href="https://support.google.com/gemini/answer/14903178" target="_blank" rel="noreferrer">Google's limits</a>, December 2026)`,
   },
-  {
-    q: "Does Cutroom get my video file?",
-    a: "No. You add the video to your own Gemini tab. Cutroom receives only the text that you paste back.",
-  },
-  {
-    q: "Does it post for me?",
-    a: "No. Cutroom never asks for your LinkedIn, X or Contra password. You copy each draft and post it yourself.",
-  },
+  { q: "Do you get my video?", a: "No. It stays in your Gemini. We only get the text that you paste." },
+  { q: "Does it post for me?", a: "No. You copy, you post. We never ask for your passwords." },
 ];
 
 export const COST_QUESTIONS: Question[] = [
+  { q: "Does it work with free Claude?", a: "Yes. For ChatGPT, OpenAI lists Business, Enterprise and Edu. Your apps keep their own limits." },
+  { q: "Will you charge me later?", a: "There is no paid plan today. We never ask for a payment card." },
+  { q: "How do I leave?", a: `Delete everything in ${SETTINGS_LINK}. Nothing to cancel.` },
   {
-    q: "Do I need another subscription?",
-    a: "No. Cutroom costs $0 and works with the Free plan of Claude. ChatGPT needs custom MCP servers, which OpenAI lists for Business, Enterprise and Edu. Those apps keep their own usage limits.",
+    q: "What do you keep?",
+    a: `Your voice, video notes, drafts and connected app names. Also a scrambled network address for 24 hours, to stop abuse. One cookie holds your key. <a href="/subprocessors">Who handles it</a>`,
   },
-  {
-    q: "Can Cutroom charge me later?",
-    a: "There is no paid plan today. Cutroom never asks for a payment card, so it has nothing to charge.",
-  },
-  {
-    q: "Is there anything to cancel?",
-    a: `No. To leave, delete everything from your ${SETTINGS_LINK}. You do not need to contact anyone.`,
-  },
-  {
-    q: "What does Cutroom keep?",
-    a: `Your brand voice, video notes, drafts and the names of the apps you connect, in a private workspace. A cookie in your browser holds the key. To stop abuse, Cutroom keeps a scrambled form of your network address for 24 hours. See the <a href="/subprocessors">services that handle your data</a>.`,
-  },
-  {
-    q: "What if I lose my workspace key?",
-    a: `Nobody can recover it, because Cutroom has no email address for you. Save a copy from your ${SETTINGS_LINK}.`,
-  },
-  {
-    q: "Who makes Cutroom?",
-    a: `<a href="${STUDIO_URL}">a11 Studio</a>, a small video studio in Singapore. The studio built it for its own posts. The code is public on <a href="${GITHUB_URL}">GitHub</a>.`,
-  },
+  { q: "What if I lose my key?", a: `It is gone. We have no email for you, so save a copy in ${SETTINGS_LINK}.` },
+  { q: "Who made this?", a: `<a href="${STUDIO_URL}">a11 Studio</a>, a small video studio in Singapore. We built it for our own posts. The code is on <a href="${GITHUB_URL}">GitHub</a>.` },
 ];
 
 const plain = (html: string) => html.replace(/<[^>]+>/g, "");
@@ -149,9 +116,9 @@ ${WHO_IT_IS_FOR} Made by a11 Studio, Singapore.
 
 ### How it works
 
-1. Voice: paste 3 to 5 things you wrote. Cutroom saves your writing rules.
+1. Voice: give a website address or answer 3 questions, and add published posts if you have them. Cutroom saves your writing rules.
 2. Video: run Cutroom's prompt with the video in your own Gemini tab, then paste the reply.
-3. Drafts: three drafts appear on one card in the chat. Ask for changes, then copy and post.
+3. Drafts: three drafts appear on one card in the chat. Change a draft with one click, then copy and post.
 
 ### Questions and answers
 

@@ -1,4 +1,5 @@
-import { appData, COST_QUESTIONS, DRAFT_QUESTIONS, faqData, GITHUB_URL, siteUrl, WHAT_IT_IS, WHO_IT_IS_FOR, type PricingLimits, type Question } from "./site";
+import { appData, COST_QUESTIONS, DRAFT_QUESTIONS, faqData, GITHUB_URL, siteUrl, type PricingLimits, type Question } from "./site";
+import { LOGOS } from "./logos";
 
 export function escapeHtml(value: string): string {
   return value
@@ -91,12 +92,21 @@ function startChat(app: string, url: string, id: string, message: string, help: 
 }
 
 const HOW_IT_WORKS = `<section class="section">
-        <h2>From your video to three drafts</h2>
-        <div class="trio">
-          <div><h3>Your voice</h3><p>Paste 3 to 5 things you wrote. Cutroom saves your writing rules.</p></div>
-          <div><h3>Your video</h3><p>Run our prompt with your video in your own Gemini tab. Paste the reply.</p></div>
-          <div><h3>Your drafts</h3><p>LinkedIn, X and Contra drafts appear on one card in the chat. You copy and post them yourself.</p></div>
-        </div>
+        <h2>Voice. Video. Three drafts.</h2>
+        <ol class="flow">
+          <li>
+            <div class="flow-art" aria-hidden="true"><span class="flow-field">yourbrand.com</span></div>
+            <h3>Drop your website</h3><p>Cutroom learns how you sound.</p>
+          </li>
+          <li>
+            <div class="flow-art" aria-hidden="true"><span class="flow-video"></span><span class="logo">${LOGOS.gemini}</span></div>
+            <h3>Show Gemini your video</h3><p>Paste back what it saw.</p>
+          </li>
+          <li>
+            <div class="flow-art" aria-hidden="true"><span class="flow-post">LinkedIn</span><span class="flow-post">X</span><span class="flow-post">Contra</span></div>
+            <h3>Copy. Post. Done.</h3><p>Change any draft with one click.</p>
+          </li>
+        </ol>
       </section>`;
 
 export const SHARED_STYLES = `
@@ -641,7 +651,7 @@ a { color: inherit; }
 
 .bill { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); }
 .bill dl { margin: 0; padding: 20px 32px; }
-.bill dl > div, .limits > div {
+.bill dl > div {
   display: flex;
   justify-content: space-between;
   align-items: baseline;
@@ -649,15 +659,54 @@ a { color: inherit; }
   padding: 13px 0;
   border-bottom: 1px solid var(--ring);
 }
-.bill dt, .limits dt { color: var(--ink-2); }
-.bill dd, .limits dd { margin: 0; font-weight: 500; text-align: right; font-variant-numeric: tabular-nums; }
+.bill dt { color: var(--ink-2); }
+.bill dd { margin: 0; font-weight: 500; text-align: right; font-variant-numeric: tabular-nums; }
 .bill dl > div:last-child { border-bottom: none; font-size: 22px; font-weight: 600; letter-spacing: -0.02em; padding-top: 18px; }
 .bill dl > div:last-child > * { color: var(--ink); font-weight: 600; }
 .bill-why { padding: 32px; background: var(--floor); border-left: 1px solid var(--ring); }
-.bill-why h2 { margin: 0 0 12px; font-size: 20px; font-weight: 600; letter-spacing: -0.02em; }
-.bill-why p { margin: 0 0 12px; color: var(--ink-2); }
-.bill-why p:last-child { margin: 0; }
-.limits { margin: 0 0 16px; border-top: 1px solid var(--ring-strong); }
+.bill-why { display: flex; flex-direction: column; justify-content: center; }
+.bill-why h2 { margin: 0 0 12px; font-size: 16px; font-weight: 500; color: var(--ink-2); }
+.bill-why p { margin: 0; font-size: 26px; font-weight: 600; line-height: 1.2; letter-spacing: -0.03em; text-wrap: balance; }
+.bill-why p + p { margin-top: 10px; color: var(--ink-3); }
+
+.logo { display: inline-flex; flex: none; width: 28px; height: 28px; }
+.logo svg { width: 100%; height: 100%; }
+.about { text-align: center; padding: 24px 0 8px; }
+.about h2 { font-size: 16px; font-weight: 500; letter-spacing: -0.01em; color: var(--ink-2); }
+.about > p { margin: 0 auto; max-width: 20ch; font-size: clamp(30px, 5.4vw, 48px); font-weight: 600; line-height: 1.1; letter-spacing: -0.035em; text-wrap: balance; }
+.works-in { display: flex; flex-wrap: wrap; justify-content: center; gap: 14px clamp(16px, 4vw, 32px); margin: 28px 0 0; padding: 0; list-style: none; font-weight: 500; }
+.works-in li { display: flex; align-items: center; gap: 8px; white-space: nowrap; }
+.flow, .need-apps, .stats { margin: 0; padding: 0; list-style: none; display: grid; gap: 16px; }
+.flow { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.flow > li { padding: 10px 10px 22px; border-radius: 20px; background: var(--surface); box-shadow: 0 0 0 1px var(--ring); }
+.flow-art { display: flex; align-items: center; justify-content: center; gap: 8px; height: 148px; margin-bottom: 18px; border-radius: 12px; background: var(--sunken); font-size: 14px; font-weight: 500; }
+.flow-field, .flow-post { padding: 9px 14px; border-radius: 10px; background: var(--surface); box-shadow: 0 0 0 1px var(--ring-strong); }
+.flow-field::after { content: ""; display: inline-block; width: 1.5px; height: 15px; margin-left: 3px; vertical-align: -2px; background: var(--ink); }
+.flow-post { padding: 9px 11px; }
+.flow-video { position: relative; width: 84px; aspect-ratio: 16 / 10; border-radius: 10px; background: var(--ink); }
+.flow-video::after { content: ""; position: absolute; left: 50%; top: 50%; transform: translate(-38%, -50%); border-left: 14px solid var(--surface); border-block: 9px solid transparent; }
+.flow-art .logo { width: 40px; height: 40px; margin-left: 8px; }
+.flow h3, .flow p { margin: 0; padding: 0 12px; }
+.flow h3 { font-size: 19px; font-weight: 600; letter-spacing: -0.02em; line-height: 1.3; }
+.flow p { margin-top: 4px; color: var(--ink-2); }
+.need { display: grid; grid-template-columns: minmax(0, 3fr) auto minmax(0, 1fr); align-items: stretch; gap: 16px; }
+.need-box { padding: 20px; border-radius: 20px; background: var(--surface); box-shadow: 0 0 0 1px var(--ring); }
+.need-box h3 { margin: 0 0 14px; font-size: 15px; font-weight: 500; color: var(--ink-2); }
+.need-apps { grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 10px; }
+.need-apps li { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 26px 8px 22px; border-radius: 12px; background: var(--sunken); text-align: center; font-size: 14px; color: var(--ink-2); }
+.need-apps .logo { width: 44px; height: 44px; margin-bottom: 12px; color: var(--ink); }
+.need-apps strong { font-size: 17px; font-weight: 600; letter-spacing: -0.015em; color: var(--ink); }
+.need-plus { align-self: center; font-size: 32px; font-weight: 300; color: var(--ink-3); }
+.stats { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.stats > div { display: flex; flex-direction: column-reverse; justify-content: flex-end; gap: 4px; padding-top: 16px; border-top: 1px solid var(--ring-strong); }
+.stats dt { color: var(--ink-2); }
+.stats dd { margin: 0; font-size: clamp(30px, 4.4vw, 40px); font-weight: 600; line-height: 1.1; letter-spacing: -0.035em; font-variant-numeric: tabular-nums; }
+.fine { margin-top: 18px; color: var(--ink-2); font-size: 15px; }
+.fine summary { display: inline-flex; align-items: center; min-height: 44px; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; list-style: none; }
+.fine summary::-webkit-details-marker { display: none; }
+.fine ul, .plain { margin: 0; padding-left: 18px; line-height: 1.7; }
+.plain { color: var(--ink-2); max-width: 65ch; }
+.plain strong { font-weight: 500; color: var(--ink); }
 .split { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 44px 48px; }
 .faq h3 { margin: 0 0 14px; font-size: 16px; font-weight: 600; letter-spacing: -0.01em; }
 .faq details { border-bottom: 1px solid var(--ring); }
@@ -686,6 +735,16 @@ a { color: inherit; }
   .bill dl { padding: 10px 20px; }
   .shell-tabs { padding: 12px; }
   .section { margin-bottom: 44px; }
+  .flow { grid-template-columns: minmax(0, 1fr); }
+  .flow-art { height: 120px; }
+  .need { grid-template-columns: minmax(0, 1fr); gap: 8px; }
+  .need-plus { justify-self: center; line-height: 1; }
+  .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px 16px; }
+}
+@media (max-width: 520px) {
+  .need-apps { grid-auto-flow: row; }
+  .need-apps li { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 0 14px; padding: 14px; text-align: left; justify-items: start; }
+  .need-apps .logo { width: 32px; height: 32px; margin: 0; grid-row: span 2; align-self: center; }
 }
 
 .panel {
@@ -917,14 +976,19 @@ export function renderLandingPage(): string {
         </div>
       </section>
 
-      <section class="section">
+      <section class="section about">
         <h2>What is Cutroom?</h2>
-        <p class="lead">${WHAT_IT_IS} ${WHO_IT_IS_FOR}</p>
+        <p>A free MCP server that turns your video into posts that sound like you.</p>
+        <ul class="works-in" aria-label="Works in">
+          <li><span class="logo">${LOGOS.claude}</span>Claude</li>
+          <li><span class="logo">${LOGOS.chatgpt}</span>ChatGPT</li>
+          <li><span class="logo">${LOGOS.grok}</span>Grok Build</li>
+        </ul>
       </section>
 
       ${HOW_IT_WORKS}
 
-      <p class="page-links">Will it sound like you? How long can the video be? Read the <a href="/pricing#questions">questions and answers</a>.</p>
+      <p class="page-links">Got questions? <a href="/pricing#questions">Quick answers</a></p>
 
       ${SITE_FOOTER}
     </div>
@@ -1065,7 +1129,7 @@ export function renderConnectPage(mcpUrl: string): string {
 
       ${HOW_IT_WORKS}
 
-      <p class="page-links">Already connected? Open your <a href="/connect/settings">workspace settings</a> to see your key, disconnect an app or delete your drafts.</p>
+      <p class="page-links">Already connected? <a href="/connect/settings">Open your settings</a></p>
 
       ${SITE_FOOTER}
     </div>
@@ -1158,40 +1222,57 @@ export function renderPricingPage(limits: PricingLimits): string {
           </dl>
           <div class="bill-why">
             <h2>Why is it free?</h2>
-            <p>The expensive work happens in apps you already use. Your assistant writes the drafts. Your own Gemini tab watches the video.</p>
-            <p>Cutroom gives them the instructions and keeps your voice and drafts together. That needs only a small database, and a11 Studio runs it.</p>
+            <p>Your AI apps do the heavy work.</p>
+            <p>We only store text.</p>
           </div>
         </div>
       </section>
 
       <section class="section">
         <h2>What you need</h2>
-        <div class="trio">
-          <div><h3>An assistant</h3><p>Claude works on every plan, Free included. ChatGPT needs custom MCP servers, which OpenAI lists for Business, Enterprise and Edu. Grok Build also works.</p></div>
-          <div><h3>A Google account</h3><p>You open Gemini in your own browser to watch the video.</p></div>
-          <div><h3>Your own words</h3><p>Paste 3 to 5 posts, emails or messages, so the drafts sound like you.</p></div>
+        <div class="need">
+          <div class="need-box">
+            <h3>Pick one</h3>
+            <ul class="need-apps">
+              <li><span class="logo">${LOGOS.claude}</span><strong>Claude</strong><span>Any plan, even Free</span></li>
+              <li><span class="logo">${LOGOS.chatgpt}</span><strong>ChatGPT</strong><span>Business, Enterprise, Edu</span></li>
+              <li><span class="logo">${LOGOS.grok}</span><strong>Grok Build</strong><span>One command</span></li>
+            </ul>
+          </div>
+          <div class="need-plus" aria-hidden="true">+</div>
+          <div class="need-box">
+            <h3>Add Gemini</h3>
+            <ul class="need-apps">
+              <li><span class="logo">${LOGOS.gemini}</span><strong>Gemini</strong><span>Free plan works</span></li>
+            </ul>
+          </div>
         </div>
-        <p class="small" style="margin:20px 0 0">Those apps have their own prices and limits. You pay them directly, or use their free plans.</p>
       </section>
 
-      <section class="section split" style="row-gap:20px">
+      <section class="section">
         <h2>What free includes</h2>
-        <div>
-          <dl class="limits">
-            <div><dt>Storage each day</dt><dd>${limits.dayMb} MB</dd></div>
-            <div><dt>Storage in total</dt><dd>${limits.totalMb} MB</dd></div>
-            <div><dt>Changes each minute</dt><dd>${limits.writesPerMinute}</dd></div>
-            <div><dt>Web pages read each day</dt><dd>${limits.dayPages}</dd></div>
-          </dl>
-          <p class="small">1 MB holds about 70,000 English words, because search needs a second copy of your text. Each saved edit counts. All free workspaces also share ${limits.allDayMb} MB a day, ${limits.allTotalMb} MB in total, and ${limits.allDayPages} web pages a day or ${limits.allMonthPages} a month. If storage is full you cannot save, but you can still read and copy your drafts.</p>
-        </div>
+        <dl class="stats">
+          <div><dt>Storage</dt><dd>${limits.totalMb} MB</dd></div>
+          <div><dt>Storage each day</dt><dd>${limits.dayMb} MB</dd></div>
+          <div><dt>Changes each minute</dt><dd>${limits.writesPerMinute}</dd></div>
+          <div><dt>Web pages read each day</dt><dd>${limits.dayPages}</dd></div>
+        </dl>
+        <details class="fine">
+          <summary>Fine print</summary>
+          <ul>
+            <li>1 MB is about 70,000 English words. Each saved edit counts.</li>
+            <li>All free users share ${limits.allDayMb} MB a day and ${limits.allTotalMb} MB in total.</li>
+            <li>All free users share ${limits.allDayPages} web pages a day and ${limits.allMonthPages} a month.</li>
+            <li>Storage full? You can still read and copy your drafts.</li>
+          </ul>
+        </details>
       </section>
 
       <section class="section" id="questions">
-        <h2>Questions creators ask</h2>
+        <h2>Quick answers</h2>
         <div class="split">
           ${questions("Your drafts", DRAFT_QUESTIONS)}
-          ${questions("Cost, privacy and leaving", COST_QUESTIONS)}
+          ${questions("Cost and privacy", COST_QUESTIONS)}
         </div>
       </section>
 
@@ -1215,7 +1296,7 @@ export function renderSubprocessorsPage(): string {
   <main>
     <div class="wrap doc">
       <h1>Sub-processors</h1>
-      <p class="lead">Two services handle data for Cutroom: Convex and Anchor Browser. This list was checked against the code on 27 December 2026.</p>
+      <p class="lead">Two services handle your data. Checked against the code on 27 December 2026.</p>
 
       <section class="section">
         <h2>Services that Cutroom uses</h2>
@@ -1223,18 +1304,18 @@ export function renderSubprocessorsPage(): string {
           <div>
             <h3>Convex</h3>
             <dl>
-              <div><dt>Job</dt><dd>Runs Cutroom, stores your workspace and serves these pages.</dd></div>
-              <div><dt>Receives</dt><dd>Your brand voice, video notes, drafts, the names of the apps you connect, and your network address with each request.</dd></div>
-              <div><dt>When</dt><dd>Each time you or your assistant uses Cutroom.</dd></div>
+              <div><dt>Job</dt><dd>Runs Cutroom and stores your workspace.</dd></div>
+              <div><dt>Receives</dt><dd>Your voice, video notes, drafts, connected app names and network address.</dd></div>
+              <div><dt>When</dt><dd>Each time you use Cutroom.</dd></div>
               <div><dt>Their pages</dt><dd><a href="https://www.convex.dev/security">Security</a> and <a href="https://www.convex.dev/legal/subprocessors">sub-processors</a></dd></div>
             </dl>
           </div>
           <div>
             <h3>Anchor Browser</h3>
             <dl>
-              <div><dt>Job</dt><dd>Opens public web pages, so your assistant can read them. Also researches questions for the owner of this site.</dd></div>
-              <div><dt>Receives</dt><dd>The addresses of those pages, such as your website or a post you published. For the owner, also the research question. Cutroom does not send it your saved voice, notes or drafts.</dd></div>
-              <div><dt>When</dt><dd>Only when your assistant reads a web page or checks a published post. Research is for the owner only.</dd></div>
+              <div><dt>Job</dt><dd>Reads public web pages. Researches questions for the site owner.</dd></div>
+              <div><dt>Receives</dt><dd>Page addresses, such as your website or a published post. From the owner, also the question. Never your saved voice, notes or drafts.</dd></div>
+              <div><dt>When</dt><dd>When your assistant reads a page or checks a published post.</dd></div>
               <div><dt>Their pages</dt><dd><a href="https://docs.anchorbrowser.io/security">Security</a> and <a href="https://trust.anchorbrowser.io/">trust portal</a></dd></div>
             </dl>
           </div>
@@ -1244,18 +1325,23 @@ export function renderSubprocessorsPage(): string {
       <section class="section">
         <h2>Apps that you choose</h2>
         <div class="trio">
-          <div><h3>Your assistant</h3><p>Claude, ChatGPT or Grok Build writes the drafts and sees the chat, your voice and your notes. You use your own account, under that company's terms.</p></div>
-          <div><h3>Gemini</h3><p>You add the video to your own Google account. Cutroom does not connect to Gemini and does not receive the video file.</p></div>
-          <div><h3>LinkedIn, X and Contra</h3><p>You post there yourself. Cutroom does not connect to these accounts.</p></div>
+          <div><h3>Your assistant</h3><p>Claude, ChatGPT or Grok Build sees the chat, your voice and your notes. Your account, their terms.</p></div>
+          <div><h3>Gemini</h3><p>Your video goes to your own Google account. We never get the file.</p></div>
+          <div><h3>LinkedIn, X and Contra</h3><p>You post there yourself. We never connect to them.</p></div>
         </div>
       </section>
 
       <section class="section">
         <h2>What a page visit loads</h2>
-        <p class="lead">Convex serves the pages and photos. The sample video on the home page comes from commercial.a11studio.pro, the website of a11 Studio, which runs on Render. The pages have no advertising or analytics scripts.</p>
+        <ul class="plain">
+          <li><strong>Pages and photos:</strong> Convex.</li>
+          <li><strong>Sample video:</strong> commercial.a11studio.pro, hosted on Render.</li>
+          <li><strong>Analytics and ads on Cutroom:</strong> none.</li>
+          <li><strong>Our other sites count visits:</strong> commercial.a11studio.pro uses Umami, and a11studio.pro uses Vercel Web Analytics. That starts only if you open them.</li>
+        </ul>
       </section>
 
-      <p class="page-links">To delete your data, open your <a href="/connect/settings">workspace settings</a>.</p>
+      <p class="page-links">Want out? <a href="/connect/settings">Delete your data</a></p>
 
       ${SITE_FOOTER}
     </div>
