@@ -65,6 +65,9 @@ Added a settings page where a person sees connected apps, disconnects one, repla
 ### 2026-12-27 - copy guide and opening checks
 Drafts now follow one copy guide, based on classic advertising books, headline field tests and 2026 LinkedIn studies. The Gemini prompt also collects exact facts, strong lines, the reader and what changes. The save step warns about weak openings, machine-writing patterns and numbers that the video does not support, and asks for one correction. No engagement result is measured yet. Evidence: `server/src/domain/copy-craft.ts`, `convex/mcp.ts`, `docs/copywriting.md` and `tests/copy-craft.test.ts`. LinkedIn drafts aim for 80 to 120 words and Contra drafts for 40 to 60, with a warning above that.
 
+### 2026-12-27 - one set of steps for each Grok app
+On the Connect page, a person first picks Grok Bot, the Grok Build app or the terminal, and then sees only that app's 3 steps. Each code block says what it is. The Grok Bot and Muse logos are on the home, pricing and Connect pages. The real Grok and Muse apps are not tested. Evidence: `convex/pages.ts`, `convex/logos.ts`, `docs/assistants.md` and `tests/hosted-flow.test.ts`.
+
 ### 2026-12-27 - centred headlines and a designed footer
 The headline block on the home, Connect and pricing pages now sits in the middle of the visible photo at every screen size. The footer shows the logo, the name and the slogan with all site links.
 
