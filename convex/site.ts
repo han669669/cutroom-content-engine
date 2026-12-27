@@ -111,7 +111,7 @@ ${WHO_IT_IS_FOR} Made by a11 Studio, Singapore.
 - MCP address: ${siteUrl("/mcp")} (Streamable HTTP, OAuth 2.1 sign-in)
 - Start: connect the address, approve once in the browser, then send "Set up Cutroom".
 - Output: one LinkedIn draft, one X draft and one Contra draft for each video. The person copies and posts them. Cutroom never posts.
-- The person needs Claude (any plan), ChatGPT (custom MCP servers, which OpenAI lists for Business, Enterprise and Edu) or Grok Build, and one way to describe the video: Gemini with a Google account, or a transcript or captions.
+- The person needs Claude (any plan), ChatGPT (custom MCP servers, which OpenAI lists for Business, Enterprise and Edu), Grok Build, Grok Bot (paid plans) or Muse, and one way to describe the video: Gemini with a Google account, or a transcript or captions.
 - Free limits for each workspace: ${limits.dayMb} MB of storage a day (about 70,000 English words for each MB, and each saved edit counts), ${limits.totalMb} MB in total, ${limits.writesPerMinute} changes a minute and ${limits.dayPages} web pages read a day. All free workspaces share ${limits.allDayPages} web pages a day and ${limits.allMonthPages} a month.
 
 ### How it works
@@ -128,7 +128,7 @@ ${[...DRAFT_QUESTIONS, ...COST_QUESTIONS].map(({ q, a }) => `- **${q}** ${plain(
 
 - [Home](${siteUrl()}): what Cutroom does, with a real video and its three drafts
 - [Pricing and questions](${siteUrl("/pricing")}): why it is free, what you need, limits, privacy
-- [Connect](${siteUrl("/connect")}): steps for Claude, ChatGPT, Claude Code and Grok Build
+- [Connect](${siteUrl("/connect")}): steps for Claude, ChatGPT, Grok Bot, Grok Build, Muse and Claude Code
 - [Sub-processors](${siteUrl("/subprocessors")}): the services that handle Cutroom data
 
 ## Source

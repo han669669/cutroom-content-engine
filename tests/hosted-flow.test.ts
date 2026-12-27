@@ -700,7 +700,7 @@ it("serves every photo from this deployment", async () => {
     expect(html).not.toMatch(/pexels/i);
     for (const [photo] of html.matchAll(/\/images\/[\w.-]+/g)) photos.add(photo);
   }
-  expect(photos.size).toBe(10);
+  expect(photos.size).toBe(12);
   for (const photo of photos) {
     const response = await t.fetch(photo);
     expect(response.headers.get("Content-Type")).toBe(photo.endsWith(".jpg") ? "image/jpeg" : "image/webp");

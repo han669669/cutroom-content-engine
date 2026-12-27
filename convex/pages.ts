@@ -64,18 +64,19 @@ const SITE_FOOTER = `<footer>
         </nav>
       </footer>`;
 
-function heroPhoto(name: "hills" | "mist" | "tree", position: string): string {
+function heroPhoto(name: "hills-wide" | "mist-wide" | "tree", position: string): string {
+  const widths = name === "tree" ? [800, 1600, 2400] : [800, 1600, 2400, 3200];
   return `<img
         class="hero-photo"
         src="/images/${name}-1600.webp"
-        srcset="${[800, 1600, 2400].map((w) => `/images/${name}-${w}.webp ${w}w`).join(", ")}"
-        sizes="100vw"
+        srcset="${widths.map((w) => `/images/${name}-${w}.webp ${w}w`).join(", ")}"
+        sizes="max(100vw, 720px)"
         style="object-position:${position}"
         alt=""
         fetchpriority="high"
         decoding="async"
       />
-      <div class="hero-scrim" aria-hidden="true"></div>`;
+      <div class="hero-scrim${name === "tree" ? "" : " hero-scrim-clear"}" aria-hidden="true"></div>`;
 }
 
 function copyBox(id: string, text: string, label: string): string {
@@ -261,6 +262,7 @@ a { color: inherit; }
 .hero-band {
   position: relative;
   width: 100%;
+  min-height: 588px;
   overflow: hidden;
   background: linear-gradient(180deg, #eef0f2 0%, #dfe3e6 52%, #b9bfc2 100%);
   background-repeat: no-repeat;
@@ -288,6 +290,12 @@ a { color: inherit; }
   );
   pointer-events: none;
 }
+/* Clear at the sides and below, pale only behind the headline. */
+.hero-scrim-clear {
+  background:
+    radial-gradient(ellipse 900px 330px at 50% 150px, rgba(250, 250, 250, 0.72) 0%, rgba(250, 250, 250, 0.52) 50%, rgba(250, 250, 250, 0) 100%),
+    linear-gradient(180deg, rgba(250, 250, 250, 0.5) 0%, rgba(250, 250, 250, 0) 65%);
+}
 @media (prefers-color-scheme: dark) {
   .hero-band {
     background: linear-gradient(180deg, #1b1b1b 0%, #232425 52%, #2f3132 100%);
@@ -298,10 +306,15 @@ a { color: inherit; }
     background: linear-gradient(
       180deg,
       rgba(20, 20, 20, 0.86) 0%,
-      rgba(20, 20, 20, 0.72) 42%,
-      rgba(20, 20, 20, 0.28) 72%,
+      rgba(20, 20, 20, 0.80) 56%,
+      rgba(20, 20, 20, 0.28) 82%,
       rgba(20, 20, 20, 0.14) 100%
     );
+  }
+  .hero-scrim-clear {
+    background:
+      radial-gradient(ellipse 900px 330px at 50% 150px, rgba(20, 20, 20, 0.74) 0%, rgba(20, 20, 20, 0.6) 50%, rgba(20, 20, 20, 0) 100%),
+      linear-gradient(180deg, rgba(20, 20, 20, 0.5) 0%, rgba(20, 20, 20, 0.12) 60%);
   }
 }
 .hero {
@@ -538,6 +551,7 @@ a { color: inherit; }
   .post-card { min-height: 410px; }
 }
 @media (max-width: 640px) {
+  .hero-band { min-height: 480px; }
   .hero { padding: 48px 20px 110px; }
   .shell { margin-top: -36px; padding: 5px; }
   .artifact-bar { padding: 12px 16px; }
@@ -547,6 +561,7 @@ a { color: inherit; }
 }
 /* A phone on its side is wide but short. */
 @media (max-height: 480px) and (orientation: landscape) {
+  .hero-band { min-height: 364px; }
   .hero { padding: 28px 24px 84px; }
   .hero-price { font-size: 80px; }
 }
@@ -559,13 +574,17 @@ a { color: inherit; }
   .nav-text.nav-wide { display: none; }
 }
 @media (max-width: 359px) {
+  .hero-band { min-height: 532px; }
   .nav .nav-text { padding: 8px; }
   .nav .btn { padding: 0 12px; }
   .tab-btn { padding: 0 8px; }
 }
 
-.hero-short { padding-bottom: 132px; }
 .shell-tabs { display: flex; justify-content: center; padding: 14px 20px; border-bottom: 1px solid var(--ring); }
+@media (max-width: 480px) {
+  .shell-tabs { padding: 12px 8px; }
+  .shell-tabs .tab-btn { flex: 1 1 auto; padding: 0 4px; }
+}
 .setup {
   display: grid;
   grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
@@ -665,8 +684,7 @@ a { color: inherit; }
 .bill-why { padding: 32px; background: var(--floor); border-left: 1px solid var(--ring); }
 .bill-why { display: flex; flex-direction: column; justify-content: space-between; gap: 20px; }
 .bill-why h2 { margin: 0; font-size: 16px; font-weight: 500; color: var(--ink-2); }
-.bill-why p { margin: 0; font-size: clamp(32px, 3.6vw, 44px); font-weight: 600; line-height: 1.08; letter-spacing: -0.035em; text-wrap: balance; }
-.bill-why p span { display: block; margin-top: 12px; color: var(--ink-3); }
+.bill-why p { margin: 0; font-size: clamp(40px, 5vw, 60px); font-weight: 600; line-height: 1.08; letter-spacing: -0.035em; text-wrap: balance; }
 .bill-why ul { display: flex; gap: 20px; margin: 0; padding: 0; list-style: none; }
 .bill-why .logo { width: 36px; height: 36px; }
 
@@ -919,7 +937,7 @@ export function renderLandingPage(): string {
 
   <main>
     <section class="hero-band">
-      ${heroPhoto("hills", "center 45%")}
+      ${heroPhoto("hills-wide", "center 52%")}
       <div class="hero">
         <h1>One video in. Three drafts you&rsquo;d actually post.</h1>
         <p class="sub">LinkedIn, X, and Contra. Connects to Claude, ChatGPT or Grok Build over MCP.</p>
@@ -1063,7 +1081,7 @@ export function renderConnectPage(mcpUrl: string): string {
   return `<!doctype html>
 <html lang="en">
 <head>
-  ${siteHead("/connect", "Connect Cutroom to Claude, ChatGPT or Grok Build", "Add the Cutroom MCP server to Claude, ChatGPT, Claude Code or Grok Build. Clear steps for each app, with no email and no account.")}
+  ${siteHead("/connect", "Connect Cutroom to Claude, ChatGPT or Grok", "Add the Cutroom MCP server to Claude, ChatGPT, Grok, Muse or Claude Code. Clear steps for each app, with no email and no account.")}
   <noscript><style>.setup[hidden] { display: grid !important; } .shell-tabs { display: none; }</style></noscript>
 </head>
 <body>
@@ -1071,8 +1089,8 @@ export function renderConnectPage(mcpUrl: string): string {
 
   <main>
     <section class="hero-band">
-      ${heroPhoto("mist", "center 45%")}
-      <div class="hero hero-short">
+      ${heroPhoto("mist-wide", "center 52%")}
+      <div class="hero">
         <h1>Connect Cutroom.</h1>
         <p class="sub">Pick your app. No email, no account.</p>
       </div>
@@ -1086,7 +1104,9 @@ export function renderConnectPage(mcpUrl: string): string {
               <div class="tab-pill" aria-hidden="true"></div>
               <button class="tab-btn" type="button" role="tab" id="tab-claude" aria-controls="claude" aria-selected="true">Claude</button>
               <button class="tab-btn" type="button" role="tab" id="tab-chatgpt" aria-controls="chatgpt" aria-selected="false">ChatGPT</button>
-              <button class="tab-btn" type="button" role="tab" id="tab-other" aria-controls="other" aria-selected="false">Other apps</button>
+              <button class="tab-btn" type="button" role="tab" id="tab-grok" aria-controls="grok" aria-selected="false">Grok</button>
+              <button class="tab-btn" type="button" role="tab" id="tab-muse" aria-controls="muse" aria-selected="false">Muse</button>
+              <button class="tab-btn" type="button" role="tab" id="tab-other" aria-controls="other" aria-selected="false">Other</button>
             </div>
           </div>
 
@@ -1120,6 +1140,36 @@ export function renderConnectPage(mcpUrl: string): string {
             </ol>
           </div>
 
+          <div class="setup" id="grok" role="tabpanel" aria-labelledby="tab-grok" hidden>
+            <div class="setup-act">
+              <h2>Grok</h2>
+              <p>Grok Bot needs Premium, Super or Ultra, or a paid SuperGrok or Cursor plan.</p>
+              ${copyBox("grok-url", mcpUrl, "Copy server address")}
+            </div>
+            <ol class="steps setup-steps">
+              <li><h3>Add it</h3>
+                <p>Grok Bot: in Connect apps, select Add a custom connector, then Remote HTTPS. Paste the address and select Add plugin.</p>
+                <p style="margin-top:14px">Grok Build app: add this to <code>~/.cursor/mcp.json</code>, then restart.</p>${copyBox("grok-json", `{"mcpServers":{"cutroom":{"url":"${mcpUrl}"}}}`, "Copy Grok Build app settings")}
+                <p style="margin-top:14px">Grok Build terminal</p>${copyBox("grok-cmd", `grok mcp add --transport http cutroom ${mcpUrl}`, "Copy Grok Build command")}
+              </li>
+              <li><h3>Approve once</h3><p>Select Connect in Grok Bot, sign in from the Grok Build app, or use <code>/mcps</code> in the terminal.</p></li>
+              <li><h3>Send this</h3>${copyBox("say-grok", "Set up Cutroom", "Copy message")}</li>
+            </ol>
+          </div>
+
+          <div class="setup" id="muse" role="tabpanel" aria-labelledby="tab-muse" hidden>
+            <div class="setup-act">
+              <h2>Muse</h2>
+              <p>Meta's app. Works on the free plan, but not in every country. Your drafts come as text in the chat.</p>
+              ${copyBox("muse-add", `Create a custom connector named Cutroom using the remote MCP server at ${mcpUrl} with Streamable HTTP and OAuth sign-in.`, "Copy Muse message")}
+            </div>
+            <ol class="steps setup-steps">
+              <li><h3>Add it</h3><p>Copy the message and send it in a Muse chat.</p></li>
+              <li><h3>Approve once</h3><p>If Muse asks for a client ID, enter <code>muse</code>. Leave the secret empty.</p></li>
+              <li><h3>Then send this</h3>${copyBox("say-muse", "Set up Cutroom", "Copy message")}</li>
+            </ol>
+          </div>
+
           <div class="setup" id="other" role="tabpanel" aria-labelledby="tab-other" hidden>
             <div class="setup-act">
               <h2>Other apps</h2>
@@ -1129,9 +1179,8 @@ export function renderConnectPage(mcpUrl: string): string {
             <ol class="steps setup-steps">
               <li><h3>Run one command</h3>
                 <p>Claude Code</p>${copyBox("cli-cmd", `claude mcp add --transport http cutroom ${mcpUrl}`, "Copy Claude Code command")}
-                <p style="margin-top:14px">Grok Build</p>${copyBox("grok-cmd", `grok mcp add --transport http cutroom ${mcpUrl}`, "Copy Grok Build command")}
               </li>
-              <li><h3>Approve once</h3><p>Sign in from <code>/mcp</code> in Claude Code or <code>/mcps</code> in Grok Build. Your browser opens the approval page.</p></li>
+              <li><h3>Approve once</h3><p>Sign in from <code>/mcp</code> in Claude Code. Your browser opens the approval page.</p></li>
               <li><h3>Send this</h3>${copyBox("say-other", "Set up Cutroom", "Copy message")}</li>
             </ol>
           </div>
@@ -1233,7 +1282,7 @@ export function renderPricingPage(limits: PricingLimits): string {
           </dl>
           <div class="bill-why">
             <h2>Why is it free?</h2>
-            <p>Your AI apps do the heavy work. <span>We only store text.</span></p>
+            <p>Your AI apps do the heavy work.</p>
             <ul aria-hidden="true">
               <li><span class="logo">${LOGOS.claude}</span></li>
               <li><span class="logo">${LOGOS.chatgpt}</span></li>
