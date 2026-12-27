@@ -1165,10 +1165,11 @@ export function renderLandingPage(): string {
           fill(samples[key]);
           var to = card.offsetHeight;
           card.style.height = from + "px";
+          card.style.overflow = "hidden";
           void card.offsetHeight;
           card.style.height = to + "px";
           card.classList.remove("post-swap");
-          heightTimer = setTimeout(function () { card.style.height = ""; }, 500);
+          heightTimer = setTimeout(function () { card.style.height = card.style.overflow = ""; }, 500);
         }, 80);
       }
 
