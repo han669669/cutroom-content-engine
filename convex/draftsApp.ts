@@ -1,4 +1,4 @@
-import { BRAND_MARK, CUT, NAME } from "./brand";
+import { BRAND_MARK, CUT, INK, NAME, PAPER } from "./brand";
 
 export const DRAFTS_APP_URI = "ui://cutroom/drafts.html";
 
@@ -24,8 +24,8 @@ const DRAFTS_APP_HTML = String.raw`<!doctype html>
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>Cutroom drafts</title>
 <style>
-:root { --floor:#fafafa; --sunken:#f4f4f4; --surface:#fff; --ring:rgba(20,20,20,.12); --ink:#141414; --ink-2:#525252; --ink-3:#595959; --cut:${CUT.onLight}; --cta:#141414; --cta-ink:#fff; --warn:#8a4b00; color-scheme: light; }
-:root[data-theme="dark"] { --floor:#141414; --sunken:#1b1b1b; --surface:#1f1f1f; --ring:rgba(255,255,255,.14); --ink:#fafafa; --ink-2:#b5b5b5; --ink-3:#a3a3a3; --cut:${CUT.onDark}; --cta:#fafafa; --cta-ink:#141414; --warn:#f0b35c; color-scheme: dark; }
+:root { --floor:${PAPER}; --sunken:#f4f4f4; --surface:#fff; --ring:rgba(20,20,20,.12); --ink:${INK}; --ink-2:#525252; --ink-3:#595959; --cut:${CUT.onLight}; --cta:${INK}; --cta-ink:#fff; --warn:#8a4b00; color-scheme: light; }
+:root[data-theme="dark"] { --floor:${INK}; --sunken:#1b1b1b; --surface:#1f1f1f; --ring:rgba(255,255,255,.14); --ink:${PAPER}; --ink-2:#b5b5b5; --ink-3:#a3a3a3; --cut:${CUT.onDark}; --cta:${PAPER}; --cta-ink:${INK}; --warn:#f0b35c; color-scheme: dark; }
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
 body { margin: 0; background: var(--floor); color: var(--ink); -webkit-text-size-adjust: 100%; text-size-adjust: 100%; font: 16px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, Roboto, Helvetica, Arial, sans-serif; }

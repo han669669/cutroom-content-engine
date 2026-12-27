@@ -126,7 +126,7 @@ const HOW_IT_WORKS = `<section class="section">
 
 export const SHARED_STYLES = `
 :root {
-  --floor: #fafafa;
+  --floor: ${PAPER};
   --sunken: #f4f4f4;
   --surface: #ffffff;
   --hover: rgba(20, 20, 20, 0.05);
@@ -136,7 +136,7 @@ export const SHARED_STYLES = `
   --ink-2: #525252;
   --ink-3: #595959;
   --cut: ${CUT.onLight};
-  --cta-bg: #141414;
+  --cta-bg: ${INK};
   --cta-ink: #ffffff;
   --shadow-1: 0 1px 2px rgba(0, 0, 0, 0.04), 0 0 0 1px var(--ring);
   --shadow-2: 0 2px 6px rgba(0, 0, 0, 0.04), 0 12px 32px -12px rgba(0, 0, 0, 0.08), 0 0 0 1px var(--ring);
@@ -148,18 +148,18 @@ export const SHARED_STYLES = `
 }
 @media (prefers-color-scheme: dark) {
   :root {
-    --floor: #141414;
+    --floor: ${INK};
     --sunken: #1b1b1b;
     --surface: #1f1f1f;
     --hover: rgba(255, 255, 255, 0.07);
     --ring: rgba(255, 255, 255, 0.09);
     --ring-strong: rgba(255, 255, 255, 0.18);
-    --ink: #fafafa;
+    --ink: ${PAPER};
     --ink-2: #b5b5b5;
     --ink-3: #a3a3a3;
     --cut: ${CUT.onDark};
-    --cta-bg: #fafafa;
-    --cta-ink: #141414;
+    --cta-bg: ${PAPER};
+    --cta-ink: ${INK};
     --shadow-1: 0 1px 2px rgba(0, 0, 0, 0.25), 0 0 0 1px var(--ring);
     --shadow-2: 0 2px 8px rgba(0, 0, 0, 0.3), 0 16px 36px -12px rgba(0, 0, 0, 0.5), 0 0 0 1px var(--ring);
   }
@@ -409,7 +409,7 @@ a:hover > .out, a:focus-visible > .out { transform: translate(2px, -2px); }
 }
 .btn-hero-secondary {
   background: rgba(255, 255, 255, 0.86);
-  color: #141414;
+  color: ${INK};
   box-shadow: 0 1px 2px rgba(0, 0, 0, 0.06), 0 0 0 1px rgba(20, 20, 20, 0.12);
   backdrop-filter: blur(8px);
 }
@@ -417,7 +417,7 @@ a:hover > .out, a:focus-visible > .out { transform: translate(2px, -2px); }
 @media (prefers-color-scheme: dark) {
   .btn-hero-secondary {
     background: rgba(20, 20, 20, 0.72);
-    color: #fafafa;
+    color: ${PAPER};
     box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.22);
   }
   .btn-hero-secondary:hover { background: rgba(20, 20, 20, 0.9); }
@@ -509,7 +509,7 @@ a:hover > .out, a:focus-visible > .out { transform: translate(2px, -2px); }
   aspect-ratio: 16 / 9;
   display: block;
   border-radius: 10px;
-  background: #141414;
+  background: ${INK};
   object-fit: cover;
   box-shadow: 0 0 0 1px var(--ring);
 }
@@ -923,7 +923,7 @@ a:hover > .out, a:focus-visible > .out { transform: translate(2px, -2px); }
 .copy-icon-btn:active { transform: translateY(-50%) scale(0.92); }
 .copy-icon-btn[data-copied="true"] { color: var(--ink); }
 .site-foot {
-  --foot-ink: #fafafa;
+  --foot-ink: ${PAPER};
   --foot-ink-2: #b5b5b5;
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
@@ -932,7 +932,7 @@ a:hover > .out, a:focus-visible > .out { transform: translate(2px, -2px); }
   margin: 0 0 max(24px, env(safe-area-inset-bottom));
   padding: 40px 44px;
   border-radius: var(--r-outer);
-  background: #141414;
+  background: ${INK};
   color: var(--foot-ink);
 }
 .foot-name { display: inline-flex; align-items: center; gap: 12px; min-height: 44px; font-size: 20px; font-weight: 600; letter-spacing: -0.02em; color: var(--foot-ink); text-decoration: none; }
@@ -1739,13 +1739,14 @@ export function renderBrandPage(): string {
         var name = btn.getAttribute("aria-label") || label;
         var timer;
         btn.addEventListener("click", function () {
-          if (!navigator.clipboard) return;
-          navigator.clipboard.writeText(btn.getAttribute("data-hex")).then(function () {
-            text.textContent = "Copied";
-            btn.setAttribute("aria-label", "Copied");
+          function say(result) {
+            text.textContent = result;
+            btn.setAttribute("aria-label", result);
             clearTimeout(timer);
             timer = setTimeout(function () { text.textContent = label; btn.setAttribute("aria-label", name); }, 1600);
-          });
+          }
+          if (!navigator.clipboard) return say("Copy failed");
+          navigator.clipboard.writeText(btn.getAttribute("data-hex")).then(function () { say("Copied"); }, function () { say("Copy failed"); });
         });
       });
       // The PNG is drawn from the live SVG, so there is no second file to keep up to date.

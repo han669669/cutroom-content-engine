@@ -131,7 +131,7 @@ it("shows the current brand on the brand page, with working downloads", async ()
   for (const value of [NAME, SLOGAN, CUT.onLight, CUT.onDark, ...RIVER]) expect(page).toContain(value);
   // The outlined name must match the name. The pages also draw the logo with these colours.
   expect(WORDMARK.text).toBe(NAME);
-  for (const path of ["convex/pages.ts", "convex/draftsApp.ts"]) expect(read(path)).not.toMatch(/--cut: ?#/);
+  for (const path of ["convex/pages.ts", "convex/draftsApp.ts"]) expect(read(path)).not.toMatch(/--cut: ?#|#141414|#fafafa/);
   const files = [...page.matchAll(/href="(\/(?:brand|images)\/[^"]+)" download=/g)].map(([, path]) => path);
   expect(files.filter((path) => path.startsWith("/brand/")).map((path) => path.slice(7)).sort()).toEqual(Object.keys(BRAND_FILES).sort());
   for (const path of files) {
