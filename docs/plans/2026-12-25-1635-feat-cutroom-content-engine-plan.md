@@ -10,6 +10,8 @@ execution: code
 
 # Cutroom 1-Person Content Engine MCP - Plan
 
+> **Historical (25 December 2026).** Much of this changed later. For the current product, read `README.md` and `AGENTS.md`.
+
 > **MVP Scope Update (2026-12-25):** Per owner direction, the active MVP was simplified to **Convex + `@convex-dev/mcp` + Anchor Browser + Box.com Developer API** with manual posting kits only and our own `/llms.txt`. Deferred items (LinkedIn/X API publishing, analytics, Sunday top-10% ranking, 5–10 voice samples, and extra partner SDKs) moved to `docs/backlog.md`. Tagline locked: **"Cutroom, your written content that made the cut."**
 
 ## Goal Capsule
