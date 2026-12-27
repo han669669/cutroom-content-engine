@@ -675,6 +675,13 @@ it("gives search engines and assistants the same facts as the pages", async () =
   expect(faq.mainEntity.length).toBeGreaterThan(8);
   const llms = await get("/llms.txt");
   expect(llms).toMatch(/^# Cutroom\n\n> /);
+  const connect = await get("/connect");
+  // Grok Bot and Muse connect from these lines, and the page gives the same messages.
+  for (const message of ["Add MCP for https://cutroom.test/mcp", "Set up Cutroom MCP using https://cutroom.test/llms.txt"]) {
+    expect(llms).toContain(`"${message}"`);
+    expect(connect).toContain(message);
+  }
+  expect(llms).toContain("The Client ID is muse");
   for (const { name, acceptedAnswer } of faq.mainEntity) {
     expect(pricing).toContain(`<summary>${name}</summary>`);
     expect(llms).toContain(`**${name}** ${acceptedAnswer.text}`);
