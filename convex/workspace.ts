@@ -6,8 +6,8 @@ import { ownerId, splitAccess } from "./owner";
 
 const HOUR_MS = 60 * 60_000;
 const DAY_MS = 24 * HOUR_MS;
-const MAX_NEW_WORKSPACES_PER_HOUR = 100;
-const MAX_NEW_WORKSPACES_PER_SOURCE_DAY = 20;
+export const MAX_NEW_WORKSPACES_PER_HOUR = 100;
+export const MAX_NEW_WORKSPACES_PER_SOURCE_DAY = 20;
 
 // Every table that holds a workspace's records. Add new ones here, so that deletion clears them.
 const WORKSPACE_TABLES = [

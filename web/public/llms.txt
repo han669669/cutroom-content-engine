@@ -1,32 +1,25 @@
-# Cutroom
+# Cutroom (local Studio)
 
 > Cutroom, your written content that made the cut.
 
-Cutroom is a 1-person content engine MCP server and human-review studio built for `commercial.a11studio.pro` (a11 Studio, Singapore). It turns existing media (video notes, audio transcripts, images, text, and external links) into copy-ready posts in Han's exact brand voice using the user's own Claude subscription — with zero external LLM APIs.
+This file describes the local Cutroom Studio: a Node MCP server and review page that run only on this computer, for the `commercial.a11studio.pro` brand. It is not the hosted service. For the hosted service, which any person can connect to Claude, ChatGPT, Grok or Muse, read `https://colorless-dodo-671.convex.site/llms.txt`.
 
-## MVP Scope
-
-- **Active infrastructure:** Convex (`cutroom-content-engine`), `@convex-dev/mcp`, and Anchor Browser (`Free` plan empty session body default).
-- **Publishing mode:** Manual posting workflow with copy-ready channel kits, step-by-step checklists, direct compose links, and manual "mark as posted" tracking.
-- **Target channels (strictly 3):** LinkedIn Company Page (`linkedin_company`), X Company Account (`x_company`), Contra Community Feed (`contra_community`).
-- **Backlog:** Box.com watch folder, live LinkedIn/X API publishing, post analytics, Sunday top-10% winner ranking, `5–10` voice samples, and extra partner integrations (`docs/backlog.md`).
-
-## Convex Deployment (`cutroom-content-engine`)
-
-- Convex Cloud URL: `https://colorless-dodo-671.convex.cloud/`
-- Convex HTTP Actions / Site URL: `https://colorless-dodo-671.convex.site/`
-- Native Convex MCP endpoint: `https://colorless-dodo-671.convex.site/mcp`
-- Convex `llms.txt`: `https://colorless-dodo-671.convex.site/llms.txt`
+- Data stays in the local file store. The Studio does not read or write hosted workspaces.
+- It makes no LLM API calls. The connected assistant writes the copy.
+- Channels: LinkedIn Company Page (`linkedin_company`), X Company Account (`x_company`) and Contra Community Feed (`contra_community`).
+- Posting is manual, from copy-ready kits.
 
 ## Endpoints
 
-- MCP Streamable HTTP (Node full surface — tools, resources, prompts, MCP Apps Artifacts): `/mcp`
-- MCP Apps Artifact UI resource: `ui://cutroom/studio.html` (global entry point via `open_content_studio`)
-- Studio Review UI: `/`
-- Health check: `/api/health`
-- Machine-readable overview: `/llms.txt`
+The server binds to `127.0.0.1` and needs no access key.
 
-## MCP Tools (Active MVP — 16 Tools)
+- Studio page: `/`
+- MCP (Streamable HTTP): `/mcp`. A stdio server is also available.
+- MCP Apps page: `ui://cutroom/studio.html`, opened by `open_content_studio`
+- Health check: `/api/health`
+- This file: `/llms.txt`
+
+## MCP tools
 
 - `open_content_studio`: Open the interactive Cutroom Content Studio Artifact (global entry point; all inputs optional).
 - `list_businesses_and_voice`: Return the `commercial.a11studio.pro` brand voice profile, offers, proof points, and prohibited verticals.
@@ -49,5 +42,5 @@ Cutroom is a 1-person content engine MCP server and human-review studio built fo
 - No external LLM API keys.
 - No secrets, admin passwords, or `cdp_url` logged or committed anywhere.
 - Every Anchor Browser session is deleted in a `finally` block.
-- Manual posting only in MVP (no LinkedIn or X write tokens required).
+- Manual posting only. No LinkedIn or X write tokens.
 - Stdio transport writes all logs strictly to `stderr`; `stdout` is reserved for JSON-RPC.
