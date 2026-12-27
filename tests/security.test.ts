@@ -1,6 +1,10 @@
 import { readFileSync, readdirSync } from "node:fs";
 import { afterEach, expect, it, vi } from "vitest";
-import { requireOwner } from "../convex/owner";
+import { chmod, mkdir, mkdtemp, readFile, rm, stat, writeFile } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import path from "node:path";
+import { LocalFileStore } from "../server/src/data/local-store";
+import { ownerId, requireOwner } from "../convex/owner";
 import { extractExternalLink } from "../server/src/adapters/anchorbrowser";
 
 afterEach(() => {
@@ -13,7 +17,8 @@ it("rejects absent, unrelated and superseded owner identities", () => {
   for (const id of [undefined, "", "other", "owner-han"]) {
     expect(() => requireOwner(id)).toThrow("Owner access required");
   }
-  expect(() => requireOwner("configured-owner")).not.toThrow();
+  expect(ownerId()).toBe("configured-owner");
+  expect(() => requireOwner(ownerId())).not.toThrow();
 });
 
 it("checks the component identity before every tool operation", () => {
@@ -39,4 +44,24 @@ it("does not fetch links from the developer machine without an Anchor key", asyn
   vi.stubGlobal("fetch", fetch);
   expect((await extractExternalLink("https://example.org")).source).toBe("blocked");
   expect(fetch).not.toHaveBeenCalled();
+});
+
+it.skipIf(process.platform === "win32")("secures an older workspace before reading it without overwriting invalid data", async () => {
+  const root = await mkdtemp(path.join(tmpdir(), "cutroom-migration-"));
+  const dir = path.join(root, ".cutroom-data");
+  const file = path.join(dir, "store.json");
+  try {
+    await mkdir(dir);
+    await writeFile(file, '{"drafts":[]}');
+    await chmod(dir, 0o755);
+    await chmod(file, 0o644);
+    expect(await new LocalFileStore(dir).getSnapshot()).toEqual({ drafts: [] });
+    expect((await stat(dir)).mode & 0o777).toBe(0o700);
+    expect((await stat(file)).mode & 0o777).toBe(0o600);
+    await writeFile(file, "invalid");
+    await expect(new LocalFileStore(dir).getSnapshot()).rejects.toThrow();
+    expect(await readFile(file, "utf8")).toBe("invalid");
+  } finally {
+    await rm(root, { recursive: true, force: true });
+  }
 });

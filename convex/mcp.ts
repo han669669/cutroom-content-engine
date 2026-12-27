@@ -2,7 +2,8 @@ import { McpServer, tool } from "@convex-dev/mcp";
 import { ConvexError, v } from "convex/values";
 import { components, internal } from "./_generated/api";
 
-import { isOwner, requireOwner } from "./owner";
+import { internalAction } from "./_generated/server";
+import { isOwner, ownerId, requireOwner } from "./owner";
 
 const DEFAULT_BUSINESS_ID = "commercial-a11studio-pro";
 
@@ -754,6 +755,11 @@ export const {
   },
 });
 
-// Owner CLI helper (requires deploy credentials):
-// npx convex run mcp:createApiKeyForUser '{"userId":"owner-han","name":"Grok Build Desktop"}'
+// Only deployment administrators can call these internal functions.
 export const { createApiKeyForUser } = mcp.internalApi();
+
+export const createOwnerKey = internalAction({
+  args: { name: v.string() },
+  handler: async (ctx, { name }): Promise<{ id: string; apiKey: string; url: string }> =>
+    ctx.runAction(internal.mcp.createApiKeyForUser, { userId: ownerId(), name }),
+});

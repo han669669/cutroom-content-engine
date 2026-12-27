@@ -1,4 +1,5 @@
-import { mkdir, readFile, rename, writeFile } from "node:fs/promises";
+import { constants } from "node:fs";
+import { chmod, lstat, mkdir, open, rename, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { DEFAULT_BUSINESS_ID, buildSeedDatabase } from "../domain/seed-data.js";
 import type {
@@ -30,16 +31,35 @@ export class LocalFileStore implements CutroomStore {
 
   private async load(): Promise<CutroomDatabase> {
     if (this.cache) return this.cache;
+    const dir = path.dirname(this.filePath);
+    await mkdir(dir, { recursive: true, mode: 0o700 });
+    const info = await lstat(dir);
+    if (!info.isDirectory()) throw new Error("Use a dedicated workspace directory");
+    if (process.platform !== "win32" && (info.mode & 0o077)) {
+      // Never change permissions on an arbitrary user-supplied shared path.
+      if (path.basename(dir) !== ".cutroom-data") {
+        throw new Error("Use a private CUTROOM_DATA_DIR with permissions 0700");
+      }
+      await chmod(dir, 0o700);
+    }
+    let file;
     try {
-      const raw = await readFile(this.filePath, "utf-8");
-      const parsed = JSON.parse(raw) as CutroomDatabase;
-      this.cache = parsed;
-      return parsed;
-    } catch {
+      file = await open(this.filePath, constants.O_RDONLY | constants.O_NOFOLLOW | constants.O_NONBLOCK);
+    } catch (error) {
+      if ((error as NodeJS.ErrnoException).code !== "ENOENT") throw error;
       const seeded = buildSeedDatabase();
-      this.cache = seeded;
       await this.persist(seeded);
+      this.cache = seeded;
       return seeded;
+    }
+    try {
+      const stat = await file.stat();
+      if (!stat.isFile() || stat.nlink !== 1) throw new Error("Invalid workspace file");
+      if (process.platform !== "win32" && (stat.mode & 0o077)) await file.chmod(0o600);
+      this.cache = JSON.parse(await file.readFile("utf8")) as CutroomDatabase;
+      return this.cache;
+    } finally {
+      await file.close();
     }
   }
 
