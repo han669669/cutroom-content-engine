@@ -211,7 +211,7 @@ export function ConnectConsentPage() {
     }
   }
 
-  const cliMintCommand = `npx convex run mcp:createApiKeyForUser '{"userId":"owner-han","name":"Grok Build Desktop"}'`;
+  const cliMintCommand = `npx convex run mcp:createOwnerKey '{"name":"Grok Build Desktop"}'`;
   const allowDisabled = busy || (request?.kind === "device" && !codeConfirmed);
 
   return (

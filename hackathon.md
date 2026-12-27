@@ -13,7 +13,7 @@
 - **Auth:** Owner-scoped MCP credentials, local HTTP bearer authentication
 - **AI models:** none
 - **Started:** 2026-12-25T08:24:18Z
-- **Last updated:** 2026-12-27T01:56:25Z
+- **Last updated:** 2026-12-27T02:02:00Z
 
 ## Partner evidence
 
@@ -31,7 +31,12 @@ Added `/connect` OAuth consent page wired to `mcp.api()` (`web/src/ConnectConsen
 ### 2026-12-26 - working tree
 Added agent-agnostic handover docs (`docs/handover.md`), refreshed `AGENTS.md` and `README.md` to match the live 13-tool zero-BYOK Convex architecture (no AWS, no Render, `/demo` deleted, `/connect` with `Add to Claude` and inline copy icons), and added `npm run check:public` (`scripts/check-public.mjs`) to catch secrets, tokens, emails, UEN patterns, `/demo` links, and em dashes before pushes.
 
-### 2026-12-27 - working tree
+### 2026-12-27 - d5e4362
 Restricted hosted MCP operations to the verified workspace owner and moved backend operations to internal Convex functions. Kept the public demo independent of private records. Retained the Anchor Browser integration for owner-led research. Isolated local Studio storage and added authentication checks. Updated test dependencies and CI. Removed automatic client configuration and the setup skill. This public log is maintained directly from repository evidence.
 
 Evidence includes `convex/owner.ts`, `convex/mcp.ts`, `convex/anchor.ts`, `convex/http.ts`, `server/src/http.ts`, `tests/security.test.ts` and `tests/mcp-e2e.ts`. Local verification passed 21 tests, the MCP transport checks and the dependency audit.
+
+Production run 52041366044 deployed the owner restrictions and verified the public pages and sample voice response.
+
+### 2026-12-27 - working tree
+Updated the desktop key helper to follow the configured owner. Studio drops private state when access expires. Local file storage now checks older workspace permissions before reading data and preserves unreadable records. See `convex/mcp.ts`, `web/src/App.tsx`, `server/src/data/local-store.ts` and `tests/security.test.ts`.
