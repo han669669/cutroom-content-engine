@@ -20,8 +20,9 @@ Use the README for local access and CI. Studio uses a local-only store and binds
   - Cloud URL: `https://colorless-dodo-671.convex.cloud`
   - Site URL: `https://colorless-dodo-671.convex.site`
 - **Public routes:**
-  - `GET /` (`200`): Mobbin + Fluid Functionalism monochrome landing page, Pexels `31934685` hero with high-contrast mist scrim, autoplaying 15s `Make That Two` spot (`https://commercial.a11studio.pro/media/make-that-two.mp4`, `1280x720`, `1.27 MB`), click-only tab pill, 2026 idea-led LinkedIn/X/Contra drafts.
-  - `GET /connect` (`200`): human MCP setup page with `Add to Claude` deep link, inline copy-icon-to-tick buttons inside both code boxes, `Add to ChatGPT` steps, and the consent page for sign-in.
+  - `GET /` (`200`): Mobbin + Fluid Functionalism monochrome landing page, photo hero (`/images/hills-*.webp`, served by Convex) with high-contrast scrim, autoplaying 15s `Make That Two` spot (`https://commercial.a11studio.pro/media/make-that-two.mp4`, `1280x720`, `1.27 MB`), click-only tab pill, 2026 idea-led LinkedIn/X/Contra drafts.
+  - `GET /pricing` (`200`): free, no email or account, what a person needs, and the guest limits from `convex/notifications.ts` and `convex/research.ts`. Han has not decided on paid plans, so the page makes no promise about future prices.
+  - `GET /connect` (`200`): human MCP setup page with one tab for each app, `Add to Claude` deep link, inline copy-icon-to-tick buttons inside both code boxes, `Add to ChatGPT` steps, and the consent page for sign-in.
   - `GET /mcp` (`200` markdown / JSON-RPC): `@convex-dev/mcp` 2026-07-28 endpoint (`20` tools, one private workspace for each person, zero BYOK, `30`/min write rate limit, payload caps, `get_video_analysis_prompt`).
   - `GET /api/voice` (`200`): public distilled brand voice JSON (zero em dashes, zero private-note quotes, zero UEN).
   - `GET /llms.txt` (`200`), `GET /health` (`200`).

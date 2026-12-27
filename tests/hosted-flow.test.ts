@@ -3,6 +3,8 @@ import { Client, StreamableHTTPClientTransport } from "@modelcontextprotocol/cli
 import mcpTest from "@convex-dev/mcp/test";
 import { convexTest } from "convex-test";
 import { beforeEach, expect, it, vi } from "vitest";
+import { GUEST_LIMITS } from "../convex/notifications";
+import { GUEST_WORKSPACE_DAY_PAGES } from "../convex/research";
 import schema from "../convex/schema";
 
 const SITE = "https://cutroom.test";
@@ -637,4 +639,80 @@ it("connects Grok Bot and Grok Build, and names only their exact addresses", asy
   for (const name of called.filter((n) => !OWNER_TOOLS.has(n))) {
     expect((tools.find((tool) => tool.name === name)?._meta as any)?.ui?.visibility, name).toEqual(["model", "app"]);
   }
+});
+
+it("shows the pricing page with the limits that the code applies", async () => {
+  const response = await t.fetch("/pricing");
+  const html = await response.text();
+  expect(response.status).toBe(200);
+  expect(html).toContain("Cutroom is free.");
+  expect(html).toContain(`<dt>Storage each day</dt><dd>${GUEST_LIMITS.dayMb} MB</dd>`);
+  expect(html).toContain(`<dt>Web pages read each day</dt><dd>${GUEST_WORKSPACE_DAY_PAGES}</dd>`);
+});
+
+it("gives every app its own setup steps and links pricing from each public page", async () => {
+  const connect = await (await t.fetch("/connect")).text();
+  for (const id of ["claude", "chatgpt", "other"]) {
+    expect(connect).toContain(`aria-controls="${id}"`);
+    expect(connect).toContain(`id="${id}" role="tabpanel"`);
+  }
+  expect(connect).toContain(`connectorUrl=${encodeURIComponent("https://cutroom.test/mcp")}`);
+  expect(connect).toContain("grok mcp add --transport http cutroom https://cutroom.test/mcp");
+  expect(connect).toContain('href="https://claude.ai/new?q=Set%20up%20Cutroom"');
+  expect(connect).toContain('href="https://chatgpt.com/?prompt=Set%20up%20Cutroom"');
+  for (const path of ["/", "/connect", "/pricing", "/subprocessors"]) {
+    const html = await (await t.fetch(path)).text();
+    expect(html).toContain('href="/pricing"');
+    expect(html).toContain('href="/subprocessors"');
+  }
+});
+
+it("gives search engines and assistants the same facts as the pages", async () => {
+  const get = async (path: string) => await (await t.fetch(path)).text();
+  const pricing = await get("/pricing");
+  const faq = JSON.parse(pricing.match(/<script type="application\/ld\+json">(.*?)<\/script>/)![1]);
+  expect(faq.mainEntity.length).toBeGreaterThan(8);
+  const llms = await get("/llms.txt");
+  expect(llms).toMatch(/^# Cutroom\n\n> /);
+  for (const { name, acceptedAnswer } of faq.mainEntity) {
+    expect(pricing).toContain(`<summary>${name}</summary>`);
+    expect(llms).toContain(`**${name}** ${acceptedAnswer.text}`);
+  }
+  expect(await get("/robots.txt")).toContain("Sitemap: ");
+  const listed = [...(await get("/sitemap.xml")).matchAll(/<loc>(.*?)<\/loc>/g)].map(([, url]) => new URL(url).pathname);
+  expect(listed).toEqual(["/", "/pricing", "/connect", "/subprocessors"]);
+  for (const path of listed) {
+    const response = await t.fetch(path);
+    expect(response.headers.get("X-Robots-Tag")).toBeNull();
+    expect(await response.text()).toMatch(new RegExp(`<link rel="canonical" href="https://[^"/]+${path}" />`));
+  }
+  // The sample post is readable without a script.
+  expect(await get("/")).toMatch(/id="art-copy">[^<]{100,}/);
+  for (const path of ["/connect?request=none", "/connect/settings"]) {
+    expect((await t.fetch(path)).headers.get("X-Robots-Tag")).toBe("noindex");
+  }
+});
+
+it("serves every photo from this deployment", async () => {
+  const photos = new Set<string>();
+  for (const path of ["/", "/connect", "/pricing", "/subprocessors"]) {
+    const html = await (await t.fetch(path)).text();
+    expect(html).not.toMatch(/pexels/i);
+    for (const [photo] of html.matchAll(/\/images\/[\w.-]+/g)) photos.add(photo);
+  }
+  expect(photos.size).toBe(10);
+  for (const photo of photos) {
+    const response = await t.fetch(photo);
+    expect(response.headers.get("Content-Type")).toBe(photo.endsWith(".jpg") ? "image/jpeg" : "image/webp");
+    const bytes = new Uint8Array(await response.arrayBuffer());
+    expect(String.fromCharCode(...bytes.slice(photo.endsWith(".jpg") ? 6 : 8, photo.endsWith(".jpg") ? 10 : 12))).toBe(photo.endsWith(".jpg") ? "JFIF" : "WEBP");
+  }
+  expect((await t.fetch("/images/constructor")).status).toBe(404);
+});
+
+it("connects when a person presses Enter in the key field", async () => {
+  const start = await startSignIn("https://claude.ai/api/mcp/auth_callback");
+  const html = await (await t.fetch(start.consent.pathname + start.consent.search)).text();
+  // Enter uses the first submit button in the form.
+  expect(html.match(/<button[^>]*type="submit"[^>]*>/)![0]).toContain('value="allow"');
 });

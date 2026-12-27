@@ -55,11 +55,11 @@ export const latest = internalQuery({
 });
 
 const ALL_GUESTS = "all";
-const GUEST_WORKSPACE_DAY_PAGES = 10;
-const GUEST_DAY_PAGES = 50;
+export const GUEST_WORKSPACE_DAY_PAGES = 10;
+export const GUEST_DAY_PAGES = 50;
 // Anchor's pages give 0.00095 and 0.005 credits for one page. At the higher price this is 1.50 credits a month,
 // which is the most that the owner approved.
-const GUEST_MONTH_PAGES = 300;
+export const GUEST_MONTH_PAGES = 300;
 
 // Guests read pages on the owner's Anchor credits, so all guests together have one limit.
 export const reserveGuestPages = internalMutation({

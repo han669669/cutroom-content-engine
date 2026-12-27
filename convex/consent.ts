@@ -1,7 +1,7 @@
 import type { ActionCtx } from "./_generated/server";
 import { components, internal } from "./_generated/api";
 import { mcp } from "./mcp";
-import { FAVICON_LINK, SHARED_STYLES, escapeHtml, renderConnectPage } from "./pages";
+import { BRAND_LINK, FAVICON_LINK, SHARED_STYLES, escapeHtml, renderConnectPage } from "./pages";
 import { isOwner } from "./owner";
 import { appIdentities, identity, isWorkspaceKey, newWorkspaceKey, randomHex, sha256Hex } from "./workspace";
 
@@ -26,6 +26,7 @@ const HEADERS = {
     "default-src 'none'; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; frame-ancestors 'none'",
   "Referrer-Policy": "same-origin",
   "X-Content-Type-Options": "nosniff",
+  "X-Robots-Tag": "noindex",
 };
 
 function page(title: string, body: string, status = 200): Response {
@@ -38,24 +39,36 @@ function page(title: string, body: string, status = 200): Response {
   ${FAVICON_LINK}
   <title>${escapeHtml(title)}</title>
   <style>${SHARED_STYLES}
-    .consent { max-width: 520px; margin: 48px auto; }
-    .consent h1 { font-size: 28px; line-height: 1.2; margin: 0 0 12px; }
-    .consent p, .consent li { color: var(--ink-2); line-height: 1.55; }
-    .consent label { display: flex; gap: 10px; padding: 12px 0; line-height: 1.45; }
-    .consent input[type="text"], .consent input[type="password"] { width: 100%; min-height: 44px; padding: 10px 12px; font: inherit; color: var(--ink); background: var(--sunken); border: 1px solid var(--ring-strong); border-radius: var(--r-inner); }
+    .consent { max-width: 560px; margin: 0 auto; padding: 8px 0 max(40px, env(safe-area-inset-bottom)); }
+    .consent .panel { display: block; padding: clamp(20px, 5vw, 32px); }
+    .consent h1 { font-size: clamp(26px, 6vw, 32px); font-weight: 600; letter-spacing: -0.03em; line-height: 1.12; margin: 0 0 14px; overflow-wrap: anywhere; }
+    .consent h2 { font-size: 18px; margin: 28px 0 6px; padding-top: 24px; border-top: 1px solid var(--ring); }
+    .consent p { margin: 0 0 12px; color: var(--ink-2); overflow-wrap: anywhere; }
+    .consent p:last-child { margin-bottom: 0; }
+    .consent .back { margin-top: 28px; }
+    .consent .warn { padding: 12px 14px; background: var(--sunken); border-radius: var(--r-inner); color: var(--ink); }
+    .consent label { display: flex; align-items: flex-start; gap: 12px; min-height: 44px; padding: 10px 0; }
+    .consent input[type="radio"], .consent input[type="checkbox"] { flex: none; width: 20px; height: 20px; margin: 2px 0 0; accent-color: var(--ink); }
+    .consent input[type="text"], .consent input[type="password"] { width: 100%; min-height: 48px; padding: 10px 14px; font: inherit; color: var(--ink); background: var(--surface); border: 1px solid var(--ring-strong); border-radius: var(--r-inner); }
+    .consent .choices { display: grid; gap: 8px; margin-top: 20px; }
+    .consent .choice { padding: 14px 16px; border-radius: var(--r-inner); box-shadow: inset 0 0 0 1px var(--ring-strong); cursor: pointer; }
+    .consent .choice:has(input:checked) { background: var(--floor); box-shadow: inset 0 0 0 2px var(--ink); }
+    .consent .choice small { display: block; font-size: 14px; color: var(--ink-3); }
+    /* The key field appears only when it is needed. Browsers without :has always show it. */
+    .consent .choices:has(input[name="workspace"]:not([value="key"]):checked) .key-entry { display: none; }
     .consent .actions { display: flex; gap: 10px; margin-top: 20px; }
-    .consent .actions .btn { min-height: 44px; }
-    .consent .warn { padding: 12px; background: var(--sunken); border-radius: var(--r-inner); color: var(--ink); }
-    .consent h2 { font-size: 18px; margin: 28px 0 4px; }
-    .consent summary { min-height: 44px; display: flex; align-items: center; cursor: pointer; text-decoration: underline; }
+    .consent .actions .btn { min-height: 48px; font-size: 16px; }
+    .consent .decide .btn { flex: 1; }
+    .consent summary { min-height: 44px; display: flex; align-items: center; cursor: pointer; font-weight: 500; text-decoration: underline; text-underline-offset: 3px; }
     .consent .apps { list-style: none; margin: 0; padding: 0; }
-    .consent .apps li { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 12px 0; border-top: 1px solid var(--ring-strong); }
-    .consent .apps li > div { min-width: 0; overflow-wrap: anywhere; }
+    .consent .apps li { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; padding: 14px 0; border-top: 1px solid var(--ring); color: var(--ink-2); font-size: 14px; }
+    .consent .apps strong { color: var(--ink); font-size: 16px; }
+    .consent .apps li > div { flex: 1 1 200px; min-width: 0; overflow-wrap: anywhere; }
     .consent .btn-danger { background: #b42318; color: #fff; }
-    .consent code { overflow-wrap: anywhere; }
+    .consent code { display: block; padding: 12px 14px; border-radius: 10px; background: var(--floor); box-shadow: inset 0 0 0 1px var(--ring); font: 14px/1.5 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; color: var(--ink); overflow-wrap: anywhere; user-select: all; }
   </style>
 </head>
-<body><div class="wrap"><main class="consent"><div class="panel">${body}</div></main></div></body>
+<body><div class="wrap"><header class="nav">${BRAND_LINK}</header><main class="consent"><div class="panel">${body}</div></main></div></body>
 </html>`,
     { status, headers: HEADERS },
   );
@@ -142,21 +155,25 @@ export async function showConnect(ctx: ActionCtx, req: Request): Promise<Respons
     <form method="post" action="/connect">
       <input type="hidden" name="request" value="${escapeHtml(requestId)}" />
       ${deviceCheck}
-      ${
-        known
-          ? `<label><input type="radio" name="workspace" value="current" checked /> Use my workspace in this browser</label>`
-          : `<label><input type="radio" name="workspace" value="new" checked /> Create my private workspace. No account or password is necessary.</label>`
-      }
-      <label><input type="radio" name="workspace" value="key" /> Use a workspace key from another browser</label>
-      <input type="password" name="key" aria-label="Workspace key" placeholder="cutroom_ws_..." autocomplete="off" spellcheck="false" />
-      ${
-        known
-          ? `<label><input type="checkbox" name="replace" value="yes" /><span>Another key replaces the workspace in this browser. I saved <a href="/connect/settings" target="_blank">my current key</a> first.</span></label>`
-          : ""
-      }
-      <div class="actions">
+      <div class="choices">
+        ${
+          known
+            ? `<label class="choice"><input type="radio" name="workspace" value="current" checked /><span>Use my workspace in this browser</span></label>`
+            : `<label class="choice"><input type="radio" name="workspace" value="new" checked /><span>Create my private workspace<small>No email, account or password.</small></span></label>`
+        }
+        <label class="choice"><input type="radio" name="workspace" value="key" /><span>Use a workspace key from another browser</span></label>
+        <div class="key-entry">
+          <input type="password" name="key" aria-label="Workspace key" placeholder="cutroom_ws_..." autocomplete="off" autocapitalize="none" spellcheck="false" />
+          ${
+            known
+              ? `<label><input type="checkbox" name="replace" value="yes" /><span>Another key replaces the workspace in this browser. I saved <a href="/connect/settings" target="_blank">my current key</a> first.</span></label>`
+              : ""
+          }
+        </div>
+      </div>
+      <div class="actions decide">
         <button class="btn btn-primary" type="submit" name="decision" value="allow">Connect</button>
-        <button class="btn" type="submit" name="decision" value="deny" formnovalidate>Cancel</button>
+        <button class="btn btn-secondary" type="submit" name="decision" value="deny" formnovalidate>Cancel</button>
       </div>
     </form>`,
   );
@@ -290,10 +307,10 @@ export async function showSettings(ctx: ActionCtx, req: Request): Promise<Respon
 
     <h2>Workspace key</h2>
     <p>Use it to open the same brand voice and drafts from another browser. Keep it private. Anyone with this key can change or delete your workspace.</p>
-    <details><summary>Show the key</summary><p><code>${key}</code></p></details>
+    <details><summary>Show the key</summary><code>${key}</code></details>
     <details><summary>Replace the key</summary>
       <p>Do this if another person saw your key. Save this new key first:</p>
-      <p><code>${nextKey}</code></p>
+      <code>${nextKey}</code>
       <form method="post" action="/connect/settings">
         <input type="hidden" name="key" value="${nextKey}" />
         <label><input type="checkbox" required /><span>I saved the new key.</span></label>
@@ -315,7 +332,7 @@ export async function showSettings(ctx: ActionCtx, req: Request): Promise<Respon
       </form>
     </details>`
     }
-    <p><a href="/connect">Back to the connection guide</a></p>`,
+    <p class="back"><a href="/connect">Back to the connection guide</a></p>`,
   );
 }
 
