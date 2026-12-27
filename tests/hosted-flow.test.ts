@@ -155,7 +155,12 @@ it("gives the guide in a tool result and keeps one document link for later chats
 
 it("serves the drafts page to MCP Apps hosts and hides owner tools", async () => {
   const client = await signIn({}, { workspace: "new" });
-  expect(client.getServerCapabilities()).toMatchObject({ resources: {}, tools: {} });
+  expect(client.getServerCapabilities()).toMatchObject({ resources: {}, tools: {}, prompts: {} });
+  const { prompts } = await client.listPrompts();
+  expect(prompts.map((p) => p.title)).toEqual(["Set up Cutroom"]);
+  expect((await client.getPrompt({ name: prompts[0].name })).messages[0].content).toMatchObject({ text: "Set up Cutroom" });
+  await expect(client.getPrompt({ name: "other" })).rejects.toThrow("Unknown prompt");
+  expect(await call(client, "open_drafts")).toMatchObject({ isOwner: false, website: "" });
   const { tools } = await client.listTools();
   const opener: any = tools.find((tool) => tool.name === "open_drafts");
   expect(tools.map((tool) => tool.name)).not.toContain("start_web_research");
@@ -327,7 +332,7 @@ it("requires the matching code before an assistant without a browser gets access
 });
 
 it("asks for sign-in before it lists tools or resources", async () => {
-  for (const method of ["tools/list", "resources/list", "resources/read"]) {
+  for (const method of ["tools/list", "resources/list", "resources/read", "prompts/list", "prompts/get"]) {
     const refused = await t.fetch("/mcp", {
       method: "POST",
       headers: { "Content-Type": "application/json" },

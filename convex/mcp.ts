@@ -283,7 +283,8 @@ const GUIDE = [
   "Cutroom turns one video into LinkedIn, X, and Contra drafts in the brand's own voice. Publishing is manual-only. Cutroom never asks for or stores user API keys (no BYOK).",
   "",
   "GUIDED FLOW:",
-  "1. When the user starts with Cutroom, call get_onboarding_status, then call open_drafts once. open_drafts shows the Cutroom page: setup steps and all current drafts in one place. The page updates itself after each save. Do not call open_drafts again after a save. Call it again only when the user asks to see the page.",
+  "1. When the user starts with Cutroom, call get_onboarding_status, then call open_drafts. It shows the Cutroom card in the chat: setup steps with buttons and paste boxes, and all current drafts in one place. The card updates itself after each save. Call open_drafts again only when you saved the first drafts for a video, so that the newest card is at the end of the chat, or when the user asks for it.",
+  "THE CARD LEADS: when the card is visible, the user answers, pastes and clicks there. Do not ask the same questions in the chat, and do not ask the user to type. Say in one line what to do next on the card. Steps 3 and 4 below are for when the card cannot show, or when the user answers in the chat. When a message from the card tells you to save something, save it straight away and do not ask for confirmation, because the user checks it on the card.",
   "2. Do one step at a time and ask one question at a time. After each save, call get_onboarding_status and lead the user to the next step. Do not wait for the user to ask what comes next.",
   "3. BRAND VOICE: first ask for the brand name and what it sells. Then ask for 3 to 5 posts, emails or messages that the user wrote. If they have a website or public posts, offer to read those with read_web_pages instead, and confirm what you found before you save it. If they have none of these, ask them to describe the brand in their own words, as if to a friend. Then ask which words or topics to avoid. Distil tone traits and writing rules, show them in at most 5 short lines, and call save_brand_voice. Never store private notes, secrets or tax IDs verbatim.",
   "4. VIDEO: the user runs the video in their own Gemini tab. Call get_video_analysis_prompt, give the user the exact prompt in a copyable block and the link gemini.google.com, and ask them to paste the reply here. Do this in every assistant and on every plan, also when a video file is attached to the chat, because a partial view can miss speech and on-screen text. A transcript, .srt/.vtt captions or story notes also work. Never guess what happens in a video. Ask at most 1 short question if MISSING_CONTEXT needs it, then call ingest_video_source.",
@@ -375,6 +376,8 @@ export const mcp: McpServer = new McpServer(components.mcp, {
       args: { before: v.optional(v.string()) },
       returns: v.object({
         workspaceName: v.union(v.string(), v.null()),
+        website: v.string(),
+        isOwner: v.boolean(),
         voice: v.union(v.null(), v.object({ toneTraits: v.array(v.string()), writingRules: v.array(v.string()) })),
         sources: v.array(v.object({ id: v.string(), title: v.string(), createdAt: v.string() })),
         drafts: v.array(
@@ -422,6 +425,8 @@ export const mcp: McpServer = new McpServer(components.mcp, {
         );
         return {
           workspaceName: profile?.name ?? null,
+          website: profile?.domain ?? "",
+          isOwner: isOwner(user.userId),
           voice: profile ? { toneTraits: profile.toneTraits, writingRules: profile.writingRules } : null,
           sources: [
             ...media.filter((m, i) => (!args.before && i < 20) || used.has(m.externalId)),
