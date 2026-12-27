@@ -79,7 +79,7 @@ export const COST_QUESTIONS: Question[] = [
   },
   {
     q: "What does Cutroom keep?",
-    a: "Your brand voice, video notes, drafts and the names of the apps you connect, in a private workspace. A cookie in your browser holds the key. To stop abuse, Cutroom keeps a scrambled form of your network address for 24 hours.",
+    a: `Your brand voice, video notes, drafts and the names of the apps you connect, in a private workspace. A cookie in your browser holds the key. To stop abuse, Cutroom keeps a scrambled form of your network address for 24 hours. See the <a href="/subprocessors">services that handle your data</a>.`,
   },
   {
     q: "What if I lose my workspace key?",
@@ -128,7 +128,7 @@ export function renderRobots(): string {
 }
 
 export function renderSitemap(): string {
-  const urls = ["/", "/pricing", "/connect"].map((path) => `  <url><loc>${siteUrl(path)}</loc></url>`);
+  const urls = ["/", "/pricing", "/connect", "/subprocessors"].map((path) => `  <url><loc>${siteUrl(path)}</loc></url>`);
   return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.join("\n")}\n</urlset>\n`;
 }
 
@@ -162,6 +162,7 @@ ${[...DRAFT_QUESTIONS, ...COST_QUESTIONS].map(({ q, a }) => `- **${q}** ${plain(
 - [Home](${siteUrl()}): what Cutroom does, with a real video and its three drafts
 - [Pricing and questions](${siteUrl("/pricing")}): why it is free, what you need, limits, privacy
 - [Connect](${siteUrl("/connect")}): steps for Claude, ChatGPT, Claude Code and Grok Build
+- [Sub-processors](${siteUrl("/subprocessors")}): the services that handle Cutroom data
 
 ## Source
 

@@ -584,8 +584,10 @@ it("gives every app its own setup steps and links pricing from each public page"
   expect(connect).toContain("grok mcp add --transport http cutroom https://cutroom.test/mcp");
   expect(connect).toContain('href="https://claude.ai/new?q=Set%20up%20Cutroom"');
   expect(connect).toContain('href="https://chatgpt.com/?prompt=Set%20up%20Cutroom"');
-  for (const path of ["/", "/connect", "/pricing"]) {
-    expect(await (await t.fetch(path)).text()).toContain('href="/pricing"');
+  for (const path of ["/", "/connect", "/pricing", "/subprocessors"]) {
+    const html = await (await t.fetch(path)).text();
+    expect(html).toContain('href="/pricing"');
+    expect(html).toContain('href="/subprocessors"');
   }
 });
 
@@ -602,7 +604,7 @@ it("gives search engines and assistants the same facts as the pages", async () =
   }
   expect(await get("/robots.txt")).toContain("Sitemap: ");
   const listed = [...(await get("/sitemap.xml")).matchAll(/<loc>(.*?)<\/loc>/g)].map(([, url]) => new URL(url).pathname);
-  expect(listed).toEqual(["/", "/pricing", "/connect"]);
+  expect(listed).toEqual(["/", "/pricing", "/connect", "/subprocessors"]);
   for (const path of listed) {
     const response = await t.fetch(path);
     expect(response.headers.get("X-Robots-Tag")).toBeNull();
@@ -613,4 +615,21 @@ it("gives search engines and assistants the same facts as the pages", async () =
   for (const path of ["/connect?request=none", "/connect/settings"]) {
     expect((await t.fetch(path)).headers.get("X-Robots-Tag")).toBe("noindex");
   }
+});
+
+it("serves every photo from this deployment", async () => {
+  const photos = new Set<string>();
+  for (const path of ["/", "/connect", "/pricing", "/subprocessors"]) {
+    const html = await (await t.fetch(path)).text();
+    expect(html).not.toMatch(/pexels/i);
+    for (const [photo] of html.matchAll(/\/images\/[\w.-]+/g)) photos.add(photo);
+  }
+  expect(photos.size).toBe(10);
+  for (const photo of photos) {
+    const response = await t.fetch(photo);
+    expect(response.headers.get("Content-Type")).toBe(photo.endsWith(".jpg") ? "image/jpeg" : "image/webp");
+    const bytes = new Uint8Array(await response.arrayBuffer());
+    expect(String.fromCharCode(...bytes.slice(photo.endsWith(".jpg") ? 6 : 8, photo.endsWith(".jpg") ? 10 : 12))).toBe(photo.endsWith(".jpg") ? "JFIF" : "WEBP");
+  }
+  expect((await t.fetch("/images/constructor")).status).toBe(404);
 });

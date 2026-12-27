@@ -17,7 +17,6 @@ const TICK_ICON_SVG = `<svg width="16" height="16" viewBox="0 0 24 24" fill="non
 export const BRAND_LINK = `<a class="brand" href="/"><span class="brand-mark" aria-hidden="true"></span>Cutroom</a>`;
 
 function siteHead(path: string, title: string, description: string): string {
-  const image = "https://images.pexels.com/photos/36499252/pexels-photo-36499252.jpeg?auto=compress&amp;cs=tinysrgb&amp;w=1200&amp;h=630&amp;fit=crop";
   return `<meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   ${FAVICON_LINK}
@@ -30,7 +29,7 @@ function siteHead(path: string, title: string, description: string): string {
   <meta property="og:url" content="${siteUrl(path)}" />
   <meta property="og:title" content="${title}" />
   <meta property="og:description" content="${description}" />
-  <meta property="og:image" content="${image}" />
+  <meta property="og:image" content="${siteUrl("/images/share.jpg")}" />
   <meta property="og:image:width" content="1200" />
   <meta property="og:image:height" content="630" />
   <meta property="og:image:alt" content="Sunlight on dark green hills" />
@@ -38,7 +37,7 @@ function siteHead(path: string, title: string, description: string): string {
   <style>${SHARED_STYLES}</style>`;
 }
 
-function siteNav(current: "home" | "connect" | "pricing"): string {
+function siteNav(current?: "home" | "connect" | "pricing"): string {
   const here = (page: string) => (page === current ? ` aria-current="page"` : "");
   return `<div class="wrap">
     <header class="nav">
@@ -57,19 +56,18 @@ const SITE_FOOTER = `<footer>
         <nav aria-label="Footer">
           <a href="/connect">Connect</a>
           <a href="/pricing">Pricing</a>
+          <a href="/subprocessors">Sub-processors</a>
           <a href="/connect/settings">Workspace settings</a>
           <a href="${GITHUB_URL}" target="_blank" rel="noreferrer">GitHub</a>
           <a href="/llms.txt">llms.txt</a>
         </nav>
       </footer>`;
 
-function heroPhoto(photoId: number, position: string): string {
-  const src = (width: number) =>
-    `https://images.pexels.com/photos/${photoId}/pexels-photo-${photoId}.jpeg?auto=compress&amp;cs=tinysrgb&amp;w=${width}`;
+function heroPhoto(name: "hills" | "mist" | "tree", position: string): string {
   return `<img
         class="hero-photo"
-        src="${src(1920)}"
-        srcset="${[800, 1280, 1920, 2560].map((w) => `${src(w)} ${w}w`).join(", ")}"
+        src="/images/${name}-1600.webp"
+        srcset="${[800, 1600, 2400].map((w) => `/images/${name}-${w}.webp ${w}w`).join(", ")}"
         sizes="100vw"
         style="object-position:${position}"
         alt=""
@@ -626,6 +624,17 @@ a { color: inherit; }
   gap: 24px 32px;
 }
 .trio > div { border-top: 1px solid var(--ring-strong); padding-top: 14px; }
+.doc { padding-top: 56px; }
+.doc h1 { margin: 0 0 14px; font-size: clamp(32px, 6vw, 48px); line-height: 1.08; letter-spacing: -0.035em; font-weight: 600; }
+.doc h1 + .lead { margin-bottom: 48px; }
+.services { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); gap: 20px; }
+.services > div { padding: 24px; border-radius: 16px; background: var(--surface); box-shadow: 0 0 0 1px var(--ring); }
+.services h3 { margin: 0 0 8px; font-size: 20px; font-weight: 600; letter-spacing: -0.02em; }
+.services dl { margin: 0; }
+.services dl > div { padding: 12px 0; border-top: 1px solid var(--ring); }
+.services dt { font-size: 13px; color: var(--ink-3); }
+.services dd { margin: 2px 0 0; }
+.services a { display: inline-block; padding: 11px 0; margin: -9px 0; color: var(--ink); text-underline-offset: 3px; }
 .lead { margin: 0; max-width: 62ch; font-size: 18px; line-height: 1.6; color: var(--ink-2); text-wrap: pretty; }
 .page-links { margin: 0 0 48px; color: var(--ink-2); }
 .page-links a, .faq a, .trio a { color: var(--ink); text-underline-offset: 3px; }
@@ -840,7 +849,7 @@ export function renderLandingPage(): string {
 
   <main>
     <section class="hero-band">
-      ${heroPhoto(36499252, "center 45%")}
+      ${heroPhoto("hills", "center 45%")}
       <div class="hero">
         <h1>One video in. Three drafts you&rsquo;d actually post.</h1>
         <p class="sub">LinkedIn, X, and Contra. Connects to Claude, ChatGPT or Grok Build over MCP.</p>
@@ -987,7 +996,7 @@ export function renderConnectPage(mcpUrl: string): string {
 
   <main>
     <section class="hero-band">
-      ${heroPhoto(33315935, "center 45%")}
+      ${heroPhoto("mist", "center 45%")}
       <div class="hero hero-short">
         <h1>Connect Cutroom.</h1>
         <p class="sub">Pick your app. No email, no account.</p>
@@ -1125,7 +1134,7 @@ export function renderPricingPage(limits: PricingLimits): string {
 
   <main>
     <section class="hero-band">
-      ${heroPhoto(212409, "82% 100%")}
+      ${heroPhoto("tree", "82% 100%")}
       <div class="hero">
         <p class="hero-price nums" aria-hidden="true">$0</p>
         <h1>Cutroom is free.</h1>
@@ -1185,6 +1194,68 @@ export function renderPricingPage(limits: PricingLimits): string {
           ${questions("Cost, privacy and leaving", COST_QUESTIONS)}
         </div>
       </section>
+
+      ${SITE_FOOTER}
+    </div>
+  </main>
+</body>
+</html>`;
+}
+
+/** Checked against every outside request in convex/ on 27 December 2026. Change it when a service is added or removed. */
+export function renderSubprocessorsPage(): string {
+  return `<!doctype html>
+<html lang="en">
+<head>
+  ${siteHead("/subprocessors", "Cutroom sub-processors: who handles your data", "The two services that handle Cutroom data, what each one receives and when. Also: the apps you choose yourself, and what a page visit loads.")}
+</head>
+<body>
+  ${siteNav()}
+
+  <main>
+    <div class="wrap doc">
+      <h1>Sub-processors</h1>
+      <p class="lead">Two services handle data for Cutroom: Convex and Anchor Browser. This list was checked against the code on 27 December 2026.</p>
+
+      <section class="section">
+        <h2>Services that Cutroom uses</h2>
+        <div class="services">
+          <div>
+            <h3>Convex</h3>
+            <dl>
+              <div><dt>Job</dt><dd>Runs Cutroom, stores your workspace and serves these pages.</dd></div>
+              <div><dt>Receives</dt><dd>Your brand voice, video notes, drafts, the names of the apps you connect, and your network address with each request.</dd></div>
+              <div><dt>When</dt><dd>Each time you or your assistant uses Cutroom.</dd></div>
+              <div><dt>Their pages</dt><dd><a href="https://www.convex.dev/security">Security</a> and <a href="https://www.convex.dev/legal/subprocessors">sub-processors</a></dd></div>
+            </dl>
+          </div>
+          <div>
+            <h3>Anchor Browser</h3>
+            <dl>
+              <div><dt>Job</dt><dd>Opens public web pages, so your assistant can read them.</dd></div>
+              <div><dt>Receives</dt><dd>The addresses of those pages, such as your website or a post you published. Cutroom does not send it your saved voice, notes or drafts.</dd></div>
+              <div><dt>When</dt><dd>Only when your assistant reads a web page or checks a published post.</dd></div>
+              <div><dt>Their pages</dt><dd><a href="https://docs.anchorbrowser.io/security">Security</a> and <a href="https://trust.anchorbrowser.io/">trust portal</a></dd></div>
+            </dl>
+          </div>
+        </div>
+      </section>
+
+      <section class="section">
+        <h2>Apps that you choose</h2>
+        <div class="trio">
+          <div><h3>Your assistant</h3><p>Claude, ChatGPT or Grok Build writes the drafts and sees the chat, your voice and your notes. You use your own account, under that company's terms.</p></div>
+          <div><h3>Gemini</h3><p>You add the video to your own Google account. Cutroom does not connect to Gemini and does not receive the video file.</p></div>
+          <div><h3>LinkedIn, X and Contra</h3><p>You post there yourself. Cutroom does not connect to these accounts.</p></div>
+        </div>
+      </section>
+
+      <section class="section">
+        <h2>What a page visit loads</h2>
+        <p class="lead">Convex serves the pages and photos. The sample video on the home page comes from commercial.a11studio.pro, the website of a11 Studio, which runs on Render. The pages have no advertising or analytics scripts.</p>
+      </section>
+
+      <p class="page-links">To delete your data, open your <a href="/connect/settings">workspace settings</a>.</p>
 
       ${SITE_FOOTER}
     </div>

@@ -1,9 +1,10 @@
 import { httpRouter } from "convex/server";
 import { httpAction } from "./_generated/server";
 import { changeSettings, decideConnect, showConnect, showSettings } from "./consent";
+import { serveImage } from "./images";
 import { registerMcpRoutes } from "./mcpHttp";
 import { GUEST_LIMITS } from "./notifications";
-import { renderLandingPage, renderPricingPage } from "./pages";
+import { renderLandingPage, renderPricingPage, renderSubprocessorsPage } from "./pages";
 import { GUEST_DAY_PAGES, GUEST_MONTH_PAGES, GUEST_WORKSPACE_DAY_PAGES } from "./research";
 import { renderLlmsTxt, renderRobots, renderSitemap } from "./site";
 
@@ -34,6 +35,18 @@ http.route({
       headers: { "Content-Type": "text/html; charset=utf-8" },
     });
   }),
+});
+
+http.route({
+  path: "/subprocessors",
+  method: "GET",
+  handler: httpAction(async () => new Response(renderSubprocessorsPage(), { headers: { "Content-Type": "text/html; charset=utf-8" } })),
+});
+
+http.route({
+  pathPrefix: "/images/",
+  method: "GET",
+  handler: serveImage,
 });
 
 http.route({ path: "/connect", method: "GET", handler: httpAction(showConnect) });
