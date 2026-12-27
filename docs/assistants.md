@@ -14,6 +14,8 @@ Checked on 27 December 2026 against the sources below. The real Grok and Muse ap
 - The `muse` client is saved once, on first use. A later change to `MUSE_REDIRECTS` does not reach a live deployment until that saved record is updated.
 - Meta does not publish the Muse return address in its guides. It comes from `muse.ai/oauth/client.json` and from developers who connected Muse.
 - The sign-in page names the known return addresses by exact match and keeps the warning for all of them.
+- `/connect#grok` asks for the app first (Grok Bot, the Grok Build app or the terminal) and then shows only its steps. `/connect#muse` has the Muse steps. The page cannot know if an app is connected, so it shows no connection status.
+- Logos: the Muse mark comes unchanged from [muse.ai](https://muse.ai). Meta's [connector terms](https://platform.muse.ai/terms) give no licence for the logo, and Han chose to use it on 27 December 2026. The Grok Bot mark comes from the Lobe icon set, because no official download was found.
 - A listing in Muse's own connector list needs a Meta review, business checks, a privacy policy and a test account.
 
 Sources: [Grok Bot MCP support](https://docs.grok.com/grok-bot/mcp), [Grok Bot apps](https://docs.x.ai/grok-bot/computer-and-apps), [Grok Build MCP](https://docs.grok.com/build/agents-window/mcp), [Grok Build terminal](https://docs.grok.com/build/features/mcp-servers), [Muse connectors](https://www.meta.com/help/artificial-intelligence/1687253048996149), [Muse connector rules](https://platform.muse.ai/docs), [Muse connection test](https://github.com/thetangstr/agentdash/issues/674), [second Muse test](https://aruma256.dev/posts/muse-mcp).

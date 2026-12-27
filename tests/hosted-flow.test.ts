@@ -659,6 +659,10 @@ it("gives every app its own setup steps and links pricing from each public page"
   }
   expect(connect).toContain(`connectorUrl=${encodeURIComponent("https://cutroom.test/mcp")}`);
   expect(connect).toContain("grok mcp add --transport http cutroom https://cutroom.test/mcp");
+  for (const app of ["grok-bot", "grok-build", "grok-terminal"]) {
+    expect(connect).toContain(`aria-controls="${app}"`);
+    expect(connect).toContain(`id="${app}" role="tabpanel"`);
+  }
   expect(connect).toContain('href="https://claude.ai/new?q=Set%20up%20Cutroom"');
   expect(connect).toContain('href="https://chatgpt.com/?prompt=Set%20up%20Cutroom"');
   for (const path of ["/", "/connect", "/pricing", "/subprocessors"]) {
