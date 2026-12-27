@@ -8,8 +8,10 @@ Cutroom turns one video into LinkedIn, X, and Contra drafts in your own voice, p
 
 | Surface | URL | Notes |
 |---|---|---|
-| Landing page | `https://colorless-dodo-671.convex.site/` | Pexels hero, autoplaying 15s `Make That Two` spot, interactive channel preview |
+| Landing page | `https://colorless-dodo-671.convex.site/` | Photo hero, autoplaying 15s `Make That Two` spot, interactive channel preview |
 | Connect page | `https://colorless-dodo-671.convex.site/connect` | `Add to Claude` link, `Add to ChatGPT` steps, and the consent page that opens a private workspace |
+| Pricing page | `https://colorless-dodo-671.convex.site/pricing` | Free, no account, and the current guest limits |
+| Sub-processors | `https://colorless-dodo-671.convex.site/subprocessors` | Services that handle user data. Update it when a service is added or removed |
 | MCP endpoint | `https://colorless-dodo-671.convex.site/mcp` | `@convex-dev/mcp` Streamable HTTP (2026-07-28 + OAuth 2.1) |
 | Voice JSON | `https://colorless-dodo-671.convex.site/api/voice` | Fixed public sample, independent of private data |
 | Index | `https://colorless-dodo-671.convex.site/llms.txt` | Machine-readable overview |
