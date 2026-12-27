@@ -65,6 +65,7 @@ ul { padding-left: 18px; color: var(--ink-2); }
   <header><h1 id="name">Cutroom</h1><button class="btn" id="expand" type="button" hidden>Open larger</button></header>
   <div class="tabs" role="tablist" id="steps" aria-label="Cutroom steps"></div>
   <div id="note" role="status">Loading your workspace.</div>
+  <div id="help"></div>
   <main id="view"></main>
 </div>
 <script>
@@ -114,9 +115,26 @@ ul { padding-left: 18px; color: var(--ink-2); }
   }
   function say(text) {
     return request("ui/message", { role: "user", content: [{ type: "text", text: text }] }).then(function (result) {
-      if (result.isError) throw new Error("The chat did not accept the message.");
+      if (result.isError) throw new Error();
+      help("");
       note(isChatGpt ? "ChatGPT is working on it. This card updates by itself." : "If Claude shows Send or Allow, click it. This card then updates by itself.");
+    }).catch(function () {
+      help(text);
+      throw new Error("The chat did not accept the message. Copy it below and paste it in the chat.");
     });
+  }
+  function openLink(url) {
+    return request("ui/open-link", { url: url }).then(function (result) { if (result.isError) throw new Error(); help(""); }).catch(function () {
+      help(url);
+      throw new Error("The chat did not open the link. Copy the address below.");
+    });
+  }
+  // The way out when the chat refuses a request.
+  function help(text) {
+    byId("help").replaceChildren.apply(byId("help"), text ? [el("section", { className: "card" }, [
+      el("div", { className: "out", textContent: text }),
+      el("div", { className: "row" }, [button("Copy", function () { return copy(text); }, true)])
+    ])] : []);
   }
 
   function applyContext(change) {
@@ -138,6 +156,8 @@ ul { padding-left: 18px; color: var(--ink-2); }
     var newest = state ? state.drafts.reduce(function (at, d) { return d.updatedAt > at ? d.updatedAt : at; }, "") : "";
     var changed = next.drafts.filter(function (d) { return before[d.externalId] !== d.updatedAt && d.updatedAt > newest; })[0];
     var newSource = state && next.sources[0] && (!state.sources[0] || state.sources[0].id !== next.sources[0].id);
+    var learned = reviewVoice && next.voice && JSON.stringify(next.voice) !== JSON.stringify(state && state.voice);
+    if (learned) { texts.site = ""; texts.samples = ""; texts.voice = ""; }
     snapshot = text; state = next; lastChange = Date.now();
     var target = next.nextStep === "capture_brand_voice" ? "voice" : next.nextStep === "add_video" ? "video" : "drafts";
     if (!editing && target !== followed && !(texts[step] || "").trim()) step = target;
@@ -146,7 +166,7 @@ ul { padding-left: 18px; color: var(--ink-2); }
     if (reviewVoice && next.voice) step = "voice";
     var isNew = changed && !before[changed.externalId];
     if (!editing && !first && changed) { sourceId = changed.mediaItemId || ""; if (!isNew) channel = changed.channel; }
-    if (first) note(""); else if (reviewVoice && next.voice) note("Your voice is saved. Check it below."); else if (changed && !editing) note(isNew ? "New drafts are ready." : "Updated: " + channelName(changed.channel) + " draft.");
+    if (first) note(""); else if (learned) note("Your voice is saved. Check it below."); else if (changed && !editing) note(isNew ? "New drafts are ready." : "Updated: " + channelName(changed.channel) + " draft.");
     render();
   }
   var lastChange = Date.now(), lastPoll = 0;
@@ -261,7 +281,7 @@ ul { padding-left: 18px; color: var(--ink-2); }
       if (!/^https?:\/\//i.test(site)) site = "https://" + site;
       var samples = typed("samples");
       return say("Learn my brand voice from " + site + ". Read it with Cutroom read_web_pages, then save it with save_brand_voice straight away. I will check it on the Cutroom card. If you cannot read the page, tell me."
-        + (samples ? " These are posts that I published. Copy how they open and end, and save them as examplePosts:\n\n" + samples : "")).then(function () { reviewVoice = true; texts = {}; });
+        + (samples ? " These are posts that I published. Copy how they open and end, and save them as examplePosts:\n\n" + samples : "")).then(function () { reviewVoice = true; });
     }, true)]));
     return [card].concat(ownerCheck());
   }
@@ -328,7 +348,7 @@ ul { padding-left: 18px; color: var(--ink-2); }
     }), button("Learn from this post", function () {
       var text = typed("voice");
       if (!text) throw new Error("Paste a post first.");
-      return say("I published this post. Improve my saved Cutroom brand voice from it and keep my current rules.\n\n" + text).then(function () { reviewVoice = true; texts.voice = ""; render(); });
+      return say("I published this post. Improve my saved Cutroom brand voice from it and keep my current rules.\n\n" + text).then(function () { reviewVoice = true; });
     })]));
     return [card].concat(ownerCheck());
   }
@@ -339,7 +359,7 @@ ul { padding-left: 18px; color: var(--ink-2); }
       el("p", { textContent: "Copy the prompt, run it with your video in your own Gemini tab, and paste the reply here. A transcript or captions also work." }),
       el("div", { className: "row" }, [
         button("Copy the Gemini prompt", function () { return copy(state.videoPrompt); }),
-        button("Open Gemini", function () { return request("ui/open-link", { url: "https://gemini.google.com" }); })
+        button("Open Gemini", function () { return openLink("https://gemini.google.com"); })
       ])
     ]);
     input("video", "Gemini reply, transcript or captions", "TITLE: ...", 40000).forEach(function (n) { card.append(n); });
@@ -357,13 +377,14 @@ ul { padding-left: 18px; color: var(--ink-2); }
         var saved = JSON.parse(r.content[0].text);
         texts.video = ""; sourceId = saved.mediaItemId; step = "drafts"; render(); refresh();
         var doc = !isChatGpt && !state.documentUrl && wantsDoc ? " Then, if you have the Claude Docs tool, create one Claude Doc with all my Cutroom drafts, save its link with save_drafts_document, and keep that same doc updated." : "";
-        return say(draftRequest(saved.mediaItemId, saved.title) + doc);
+        return say(draftRequest(saved.mediaItemId) + doc);
       });
     }, true)]));
     return [card];
   }
-  function draftRequest(id, title) {
-    return "Write my LinkedIn, X and Contra drafts for the video \"" + title + "\". Read Cutroom source " + id + " and my brand voice first, then save the drafts.";
+  // These messages count as the person's own words, so they hold record ids and never titles from pasted text.
+  function draftRequest(id) {
+    return "Write my LinkedIn, X and Contra drafts for my new video. Read Cutroom source " + id + " and my brand voice first, then save the drafts.";
   }
 
   function draftCard(d) {
@@ -400,7 +421,7 @@ ul { padding-left: 18px; color: var(--ink-2); }
     card.append(el("div", { className: "row" }, actions));
     card.append(el("label", { textContent: "Change it with one click" }));
     card.append(el("div", { className: "row" }, CHANGES.map(function (c) {
-      return button(c[0], function () { return say("Change my " + channelName(d.channel) + " draft \"" + d.title + "\" (Cutroom draft " + d.externalId + "). " + c[1] + " Update the same draft."); });
+      return button(c[0], function () { return say("Change my " + channelName(d.channel) + " draft (Cutroom draft " + d.externalId + "). " + c[1] + " Update the same draft."); });
     })));
     return card;
   }
@@ -411,7 +432,7 @@ ul { padding-left: 18px; color: var(--ink-2); }
     var create = "Create one Claude Doc with all my current Cutroom drafts. Read them with list_drafts first. Save its link with save_drafts_document. Update that same doc after every change to my drafts.";
     var row = url ? [
       button("Update my Claude Doc", function () { return say("Update my drafts document " + url + " with my current Cutroom drafts. Read them with list_drafts first. Do not create a new document."); }),
-      button("Open my Claude Doc", function () { return request("ui/open-link", { url: url }); }),
+      button("Open my Claude Doc", function () { return openLink(url); }),
       button("Start a new Claude Doc", function () { return say(create); })
     ] : [button("Keep my drafts in a Claude Doc", function () { return say(create); })];
     return [el("div", { className: "row" }, row)];
@@ -438,23 +459,22 @@ ul { padding-left: 18px; color: var(--ink-2); }
       return load("", pages + 1).then(function (page) { pages += 1; accept(page); });
     })] : [];
     if (shown.length) return out.concat(shown.map(draftCard), older);
-    var title = sources.filter(function (s) { return s[0] === sourceId; })[0][1];
     out.push(el("section", { className: "card" }, [
       el("h2", { textContent: "No " + channelName(channel) + " draft yet" }),
       el("p", { textContent: "It appears here when your assistant saves it." }),
-      button("Write my drafts", function () { return say(sourceId ? draftRequest(sourceId, title) : "Write a " + channelName(channel) + " draft and save it to Cutroom."); }, true)
+      button("Write my drafts", function () { return say(sourceId ? draftRequest(sourceId) : "Write a " + channelName(channel) + " draft and save it to Cutroom."); }, true)
     ]));
     return out.concat(older);
   }
 
   function render() {
-    if (!state) return;
     byId("steps").hidden = replaced;
     if (replaced) {
       note("");
-      byId("view").replaceChildren(el("section", { className: "card" }, [el("p", { textContent: "A newer Cutroom card is open. Use that one." }), button("Use this card", function () { replaced = false; announce(); render(); refresh(); })]));
+      byId("view").replaceChildren(el("section", { className: "card" }, [el("p", { textContent: "A newer Cutroom card is open. Use that one." }), button("Use this card", function () { replaced = false; started = Date.now() + Math.random(); note(state ? "" : "Loading your workspace."); announce(); render(); refresh(); })]));
       return;
     }
+    if (!state) { byId("view").replaceChildren(); return; }
     byId("name").textContent = state.workspaceName ? state.workspaceName + " drafts" : "Cutroom";
     tabs(byId("steps"), STEPS, step, function (id) { step = id; render(); });
     var active = document.activeElement, id = active && (active.tagName === "TEXTAREA" || active.type === "text") ? active.id || "draft" : null;
@@ -465,16 +485,19 @@ ul { padding-left: 18px; color: var(--ink-2); }
   }
 
   // Only the newest card stays active. Older cards stop their updates, unless they hold unsaved text or are open large.
-  var others = null;
+  // The latest start wins, so two cards can never stop each other.
+  var others = null, started = Date.now() + Math.random();
   try {
     others = new BroadcastChannel("cutroom-card");
-    others.onmessage = function () {
+    others.onmessage = function (event) {
+      if (replaced || !(event.data > 0)) return;
+      if (event.data < started) { announce(); return; }
       var unsaved = editing || Object.keys(texts).some(function (k) { return k !== "check" && typed(k); });
       if (unsaved || context.displayMode === "fullscreen") return;
       replaced = true; render();
     };
   } catch (e) { /* Some hosts block this. Every card then stays active. */ }
-  function announce() { if (others) others.postMessage("open"); }
+  function announce() { if (others) others.postMessage(started); }
 
   byId("expand").addEventListener("click", function () { request("ui/request-display-mode", { mode: "fullscreen" }).catch(function (e) { note(e.message); }); });
   new ResizeObserver(function () {
