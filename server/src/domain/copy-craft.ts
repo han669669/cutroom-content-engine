@@ -1,4 +1,4 @@
-import type { VoiceProfile } from "./types.js";
+import type { ChannelId, VoiceProfile } from "./types.js";
 
 // How a draft is written. The person's own assistant reads this just before it writes.
 // Sources and the reason for each rule: docs/copywriting.md.
@@ -37,14 +37,18 @@ export const COPY_GUIDE = [
   "- Ask for one thing at most. End when the point is made.",
   "",
   "4. CUT",
+  "- Keep each post inside the length for its channel in part 5. To make it shorter, take out a whole point, not only words. Write a longer post only when the user asks for one or the brand voice shows it.",
   "- Read it aloud. Cut every word that does no work, and any first paragraph that only warms up.",
   "- Remove the marks of machine writing: 'It's not X, it's Y', groups of three for rhythm, a short slogan as the last line, '-ing' clauses that explain why something matters, and one sentence on each line all the way down.",
   "",
   "5. EACH CHANNEL HAS ITS OWN JOB",
-  "- linkedin_company: tell what happened and what it taught. 150 to 250 words when the facts support it, and shorter when they do not. First line under 140 characters, then a blank line. Name the people involved when the video names them. End on the most useful line. Ask a question only if the brand wants the answer, and never 'Agree?' or 'Thoughts?'.",
+  "- linkedin_company: tell what happened and what it taught. 80 to 120 words, and fewer when the facts are few. First line under 140 characters, then a blank line. Name the people involved when the video names them. End on the most useful line. Ask a question only if the brand wants the answer, and never 'Agree?' or 'Thoughts?'.",
   "- x_company: one complete thought, 280 characters or fewer, that a person would send to a friend. It must work without the video. No link in the main post.",
-  "- contra_community: show clients how the work was done. The goal, the obvious route that was refused, the decision, and what was delivered. Give one thing that another independent can use. Name an offer only if the brand voice has one saved. Add 2 to 5 exact skill or tool tags. Set addWorkToProfile to true only for finished work.",
+  "- contra_community: show clients how the work was done, in 40 to 60 words. The obvious route that was refused, the decision, and what was delivered. Add a tip for other independents or a saved offer only when there is room for it, and never both. Add 2 to 5 exact skill or tool tags. Set addWorkToProfile to true only for finished work.",
 ].join("\n");
+
+// The longest post that the guide asks for. X has a hard character limit instead.
+const MAX_WORDS: Partial<Record<ChannelId, number>> = { linkedin_company: 120, contra_community: 60 };
 
 const STOCK_OPENING =
   /^(unpopular opinion|hot take|here['’]s (why|how|what|the thing)|let['’]s talk about|ever wondered|have you ever|picture this|imagine (this|a world)|in today['’]s|stop scrolling|nobody (talks|is talking) about|you['’]re doing)\b/i;
@@ -90,9 +94,17 @@ export function openingLine(body: string): string {
  * Warnings only: these are reasons to look again, and a brand can have a good reason to keep one.
  * Pass sourceText (video notes and brand facts) to find numbers that no source supports.
  */
-export function checkCopy(body: string, sourceText?: string): string[] {
+export function checkCopy(body: string, sourceText?: string, channel?: ChannelId): string[] {
   const warnings: string[] = [];
   const opening = openingLine(body);
+
+  const maxWords = channel && MAX_WORDS[channel];
+  const wordCount = body.trim().split(/\s+/).length;
+  if (maxWords && wordCount > maxWords) {
+    warnings.push(
+      `${wordCount} words. Aim for ${maxWords} or fewer: take out a whole point. Keep it longer only if the user asked for that or the brand voice shows it.`,
+    );
+  }
 
   if (/\?$/.test(opening)) {
     warnings.push("The opening is a question. Try the answer, the event or the fact instead.");

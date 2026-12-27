@@ -887,7 +887,7 @@ export function renderLandingPage(): string {
                 preload="metadata"
               ></video>
               <div class="video-title">Make That Two</div>
-              <p class="video-note">Launch spot for Papa. (heypapa.pro). Two friends talk over coffee at a small-town diner; the app waits for the end card.</p>
+              <p class="video-note">Launch spot for Papa. (heypapa.pro). Two friends talk over coffee at a small-town diner; the name waits for the end card.</p>
               <dl class="spec-row">
                 <div><dt>Runtime</dt><dd class="nums">15s</dd></div>
                 <div><dt>Format</dt><dd class="nums">16:9</dd></div>
