@@ -1,4 +1,5 @@
 import { createHash, randomBytes } from "node:crypto";
+import { readFileSync } from "node:fs";
 import { Client, StreamableHTTPClientTransport } from "@modelcontextprotocol/client";
 import mcpTest from "@convex-dev/mcp/test";
 import { convexTest } from "convex-test";
@@ -700,7 +701,11 @@ it("serves every photo from this deployment", async () => {
     expect(html).not.toMatch(/pexels/i);
     for (const [photo] of html.matchAll(/\/images\/[\w.-]+/g)) photos.add(photo);
   }
-  expect(photos.size).toBe(10);
+  expect(photos.size).toBe(12);
+  // The check after a deploy requests a photo by name. A renamed photo must not break it.
+  const deployCheck = readFileSync(".github/workflows/ci.yml", "utf8").match(/\/images\/[\w.-]+/g) ?? [];
+  expect(deployCheck.length).toBeGreaterThan(0);
+  for (const photo of deployCheck) expect(photos).toContain(photo);
   for (const photo of photos) {
     const response = await t.fetch(photo);
     expect(response.headers.get("Content-Type")).toBe(photo.endsWith(".jpg") ? "image/jpeg" : "image/webp");
