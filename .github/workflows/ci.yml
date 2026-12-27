@@ -56,7 +56,7 @@ jobs:
         run: |
           set -eo pipefail
           base=https://colorless-dodo-671.convex.site
-          for route in / /health /connect /llms.txt; do
+          for route in / /health /connect /pricing /llms.txt; do
             curl --fail --silent --show-error --max-time 20 --output /dev/null "$base$route"
           done
           curl --fail --silent --show-error --max-time 20 "$base/api/voice" |

@@ -2,7 +2,8 @@ import { httpRouter } from "convex/server";
 import { httpAction } from "./_generated/server";
 import { changeSettings, decideConnect, showConnect, showSettings } from "./consent";
 import { registerMcpRoutes } from "./mcpHttp";
-import { renderLandingPage } from "./pages";
+import { GUEST_LIMITS } from "./notifications";
+import { renderLandingPage, renderPricingPage } from "./pages";
 
 const http = httpRouter();
 
@@ -14,6 +15,17 @@ http.route({
   method: "GET",
   handler: httpAction(async () => {
     return new Response(renderLandingPage(), {
+      status: 200,
+      headers: { "Content-Type": "text/html; charset=utf-8" },
+    });
+  }),
+});
+
+http.route({
+  path: "/pricing",
+  method: "GET",
+  handler: httpAction(async () => {
+    return new Response(renderPricingPage(GUEST_LIMITS), {
       status: 200,
       headers: { "Content-Type": "text/html; charset=utf-8" },
     });
@@ -71,6 +83,7 @@ Turns one video into LinkedIn, X, and Contra drafts in your own voice, inside Cl
 ## Endpoints
 - Landing page: https://colorless-dodo-671.convex.site/
 - Connect guide (human): https://colorless-dodo-671.convex.site/connect
+- Pricing (free, no account): https://colorless-dodo-671.convex.site/pricing
 - MCP (Convex native tools): https://colorless-dodo-671.convex.site/mcp
 - Health: https://colorless-dodo-671.convex.site/health
 - Brand voice: https://colorless-dodo-671.convex.site/api/voice

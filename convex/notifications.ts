@@ -102,6 +102,15 @@ const GUEST_WORKSPACE_TOTAL_BYTES = 10 * MB;
 const GUEST_DAY_BYTES = 25 * MB;
 const GUEST_TOTAL_BYTES = 250 * MB;
 
+// The pricing page shows these, so it always gives the real limits.
+export const GUEST_LIMITS = {
+  dayMb: GUEST_WORKSPACE_DAY_BYTES / MB,
+  totalMb: GUEST_WORKSPACE_TOTAL_BYTES / MB,
+  allDayMb: GUEST_DAY_BYTES / MB,
+  allTotalMb: GUEST_TOTAL_BYTES / MB,
+  writesPerMinute: WRITE_LIMIT_MAX_PER_WINDOW,
+};
+
 async function reserveGuestStorage(ctx: MutationCtx, workspaceId: string, bytes: number, nowMs: number): Promise<void> {
   const day = new Date(nowMs).toISOString().slice(0, 10);
   const changes = [];

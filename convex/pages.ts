@@ -12,6 +12,67 @@ export const FAVICON_LINK = `<link rel="icon" type="image/svg+xml" href="data:im
 const COPY_ICON_SVG = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>`;
 const TICK_ICON_SVG = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>`;
 
+const GITHUB_URL = "https://github.com/han669669/cutroom-content-engine";
+
+export const BRAND_LINK = `<a class="brand" href="/"><span class="brand-mark" aria-hidden="true"></span>Cutroom</a>`;
+
+function siteHead(title: string, description: string): string {
+  return `<meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  ${FAVICON_LINK}
+  <title>${title}</title>
+  <meta name="description" content="${description}" />
+  <style>${SHARED_STYLES}</style>`;
+}
+
+function siteNav(current: "home" | "connect" | "pricing"): string {
+  const here = (page: string) => (page === current ? ` aria-current="page"` : "");
+  return `<div class="wrap">
+    <header class="nav">
+      ${BRAND_LINK}
+      <nav class="nav-links" aria-label="Primary">
+        <a class="nav-text nav-wide" href="${GITHUB_URL}" target="_blank" rel="noreferrer">GitHub</a>
+        <a class="nav-text" href="/pricing"${here("pricing")}>Pricing</a>
+        <a class="btn btn-secondary btn-sm" href="/connect"${here("connect")}>Connect MCP</a>
+      </nav>
+    </header>
+  </div>`;
+}
+
+const SITE_FOOTER = `<footer>
+        <div>Cutroom</div>
+        <nav aria-label="Footer">
+          <a href="/connect">Connect</a>
+          <a href="/pricing">Pricing</a>
+          <a href="/connect/settings">Workspace settings</a>
+          <a href="${GITHUB_URL}" target="_blank" rel="noreferrer">GitHub</a>
+          <a href="/llms.txt">llms.txt</a>
+        </nav>
+      </footer>`;
+
+function heroPhoto(photoId: number, position: string): string {
+  const src = (width: number) =>
+    `https://images.pexels.com/photos/${photoId}/pexels-photo-${photoId}.jpeg?auto=compress&amp;cs=tinysrgb&amp;w=${width}`;
+  return `<img
+        class="hero-photo"
+        src="${src(1920)}"
+        srcset="${[800, 1280, 1920, 2560].map((w) => `${src(w)} ${w}w`).join(", ")}"
+        sizes="100vw"
+        style="object-position:${position}"
+        alt=""
+        fetchpriority="high"
+        decoding="async"
+      />
+      <div class="hero-scrim" aria-hidden="true"></div>`;
+}
+
+function copyBox(id: string, text: string, label: string): string {
+  return `<div class="code-wrap">
+            <code class="code-box" id="${id}">${escapeHtml(text)}</code>
+            <button class="copy-icon-btn" type="button" data-copy="${id}" aria-label="${label}">${COPY_ICON_SVG}</button>
+          </div>`;
+}
+
 export const SHARED_STYLES = `
 :root {
   --floor: #fafafa;
@@ -57,16 +118,20 @@ html, body {
   background: var(--floor);
   color: var(--ink);
   font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, Roboto, Helvetica, Arial, sans-serif;
-  font-size: 15px;
+  font-size: 16px;
   line-height: 1.55;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
 }
 a { color: inherit; }
+[hidden] { display: none !important; }
+:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
 .wrap {
   max-width: 1080px;
   margin: 0 auto;
-  padding: 0 24px;
+  padding: 0 clamp(16px, 4vw, 24px);
 }
 .mono {
   font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
@@ -121,7 +186,15 @@ a { color: inherit; }
   transition: background-color var(--spring-fast), color var(--spring-fast);
   white-space: nowrap;
 }
-.nav-text:hover { background: var(--hover); color: var(--ink); }
+.nav-text:hover, .nav-text[aria-current] { color: var(--ink); }
+.nav-text:hover { background: var(--hover); }
+@media (max-width: 640px) {
+  .nav-text { display: inline-flex; align-items: center; min-height: 44px; }
+}
+@media (max-width: 480px) {
+  .nav { gap: 8px; }
+  .nav-wide { display: none; }
+}
 
 .btn {
   display: inline-flex;
@@ -171,7 +244,6 @@ a { color: inherit; }
   width: 100%;
   height: 100%;
   object-fit: cover;
-  object-position: center 54%;
   display: block;
 }
 .hero-scrim {
@@ -219,9 +291,17 @@ a { color: inherit; }
   text-wrap: balance;
   color: var(--ink);
 }
+.hero-price {
+  margin: 0 0 6px;
+  font-size: clamp(88px, 17vw, 152px);
+  font-weight: 600;
+  letter-spacing: -0.06em;
+  line-height: 0.95;
+}
 .hero p.sub {
   margin: 18px auto 0;
   max-width: 520px;
+  text-wrap: balance;
   font-size: 17px;
   line-height: 1.5;
   color: #262626;
@@ -428,31 +508,143 @@ a { color: inherit; }
   .post-card { min-height: 410px; }
 }
 @media (max-width: 640px) {
-  .hero { padding: 48px 20px 140px; }
-  .shell { margin-top: -36px; }
+  .hero { padding: 48px 20px 110px; }
+  .shell { margin-top: -36px; padding: 5px; }
   .artifact-bar { padding: 12px 16px; }
   .tab-group { width: 100%; justify-content: space-between; }
   .tab-btn { flex: 1; text-align: center; }
   .post-card { min-height: 500px; }
 }
+/* A phone on its side is wide but short. */
+@media (max-height: 480px) and (orientation: landscape) {
+  .hero { padding: 28px 24px 84px; }
+  .hero-price { font-size: 80px; }
+}
+@media (pointer: coarse) {
+  .tab-btn { min-height: 44px; }
+  .btn-sm { min-height: 44px; }
+}
 
-.connect-head {
-  max-width: 600px;
-  padding: 40px 0 28px;
-}
-.connect-head h1 {
-  margin: 0;
-  font-size: clamp(32px, 4.6vw, 44px);
-  font-weight: 600;
-  letter-spacing: -0.035em;
-  line-height: 1.08;
-}
-.connect-grid {
+.hero-short { padding-bottom: 132px; }
+.shell-tabs { display: flex; justify-content: center; padding: 14px 20px; border-bottom: 1px solid var(--ring); }
+.setup {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 16px;
-  margin-bottom: 20px;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  min-height: 424px;
 }
+.setup-act {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 14px;
+  padding: 32px;
+  background: var(--floor);
+  border-right: 1px solid var(--ring);
+}
+.setup-act h2, .section h2 { margin: 0; font-size: 26px; font-weight: 600; letter-spacing: -0.03em; line-height: 1.15; }
+.setup-act p { margin: 0; color: var(--ink-2); }
+.setup-act .small, .small { font-size: 14px; color: var(--ink-3); }
+.setup-act .btn { min-height: 52px; font-size: 16px; margin-top: 8px; }
+.steps {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: step;
+}
+.setup-steps { padding: 32px; min-width: 0; }
+.steps > li {
+  position: relative;
+  counter-increment: step;
+  padding: 0 0 26px 46px;
+}
+.steps > li:last-child { padding-bottom: 0; }
+.steps > li::before {
+  content: counter(step);
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: var(--surface);
+  box-shadow: inset 0 0 0 1px var(--ring-strong);
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 30px;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+.steps > li:not(:last-child)::after {
+  content: "";
+  position: absolute;
+  left: 14.5px;
+  top: 36px;
+  bottom: 6px;
+  width: 1px;
+  background: var(--ring-strong);
+}
+.steps h3, .trio h3 { margin: 0; font-size: 16px; font-weight: 600; letter-spacing: -0.01em; line-height: 30px; }
+.steps p, .trio p { margin: 0; color: var(--ink-2); }
+.steps .code-wrap { margin-top: 10px; }
+.section { margin: 0 0 56px; }
+.section > h2 { margin-bottom: 20px; }
+.trio {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 210px), 1fr));
+  gap: 24px 32px;
+}
+.trio > div { border-top: 1px solid var(--ring-strong); padding-top: 14px; }
+.page-links { margin: 0 0 48px; color: var(--ink-2); }
+.page-links a, .faq a, .trio a { color: var(--ink); text-underline-offset: 3px; }
+
+.bill { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); }
+.bill dl { margin: 0; padding: 20px 32px; }
+.bill dl > div, .limits > div {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 20px;
+  padding: 13px 0;
+  border-bottom: 1px solid var(--ring);
+}
+.bill dt, .limits dt { color: var(--ink-2); }
+.bill dd, .limits dd { margin: 0; font-weight: 500; text-align: right; font-variant-numeric: tabular-nums; }
+.bill dl > div:last-child { border-bottom: none; font-size: 22px; font-weight: 600; letter-spacing: -0.02em; padding-top: 18px; }
+.bill dl > div:last-child > * { color: var(--ink); font-weight: 600; }
+.bill-why { padding: 32px; background: var(--floor); border-left: 1px solid var(--ring); }
+.bill-why h2 { margin: 0 0 12px; font-size: 20px; font-weight: 600; letter-spacing: -0.02em; }
+.bill-why p { margin: 0 0 12px; color: var(--ink-2); }
+.bill-why p:last-child { margin: 0; }
+.limits { margin: 0 0 16px; border-top: 1px solid var(--ring-strong); }
+.split { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 44px 48px; }
+.faq details { border-bottom: 1px solid var(--ring); }
+.faq details:first-of-type { border-top: 1px solid var(--ring-strong); }
+.faq summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  min-height: 52px;
+  padding: 10px 0;
+  font-weight: 500;
+  cursor: pointer;
+  list-style: none;
+}
+.faq summary::-webkit-details-marker { display: none; }
+.faq summary::after { content: "+"; font-size: 20px; font-weight: 400; color: var(--ink-3); }
+.faq details[open] summary::after { content: "\\2212"; }
+.faq p { margin: 0; padding: 0 32px 18px 0; color: var(--ink-2); max-width: 65ch; }
+@media (max-width: 780px) {
+  .setup, .bill, .split { grid-template-columns: minmax(0, 1fr); }
+  .setup { min-height: 0; }
+  .setup-act { border-right: none; border-bottom: 1px solid var(--ring); }
+  .bill-why { border-left: none; border-top: 1px solid var(--ring); }
+  .setup-act, .setup-steps, .bill-why { padding: 24px 20px; }
+  .bill dl { padding: 10px 20px; }
+  .shell-tabs { padding: 12px; }
+  .section { margin-bottom: 44px; }
+}
+
 .panel {
   border-radius: 16px;
   background: var(--surface);
@@ -482,11 +674,11 @@ a { color: inherit; }
 .code-box {
   margin: 0;
   font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-  font-size: 12.5px;
+  font-size: 13px;
   line-height: 1.5;
   color: var(--ink);
   white-space: pre-wrap;
-  word-break: break-all;
+  overflow-wrap: anywhere;
 }
 .copy-icon-btn {
   position: absolute;
@@ -513,42 +705,9 @@ a { color: inherit; }
 .copy-icon-btn:hover { background: var(--hover); color: var(--ink); }
 .copy-icon-btn:active { transform: translateY(-50%) scale(0.92); }
 .copy-icon-btn[data-copied="true"] { color: var(--ink); }
-.panel .cta-row { margin-top: auto; justify-content: flex-start; padding-top: 2px; }
-.tools-list {
-  margin: 0;
-  padding: 0;
-  list-style: none;
-  border-top: 1px solid var(--ring);
-}
-.tools-list li {
-  display: grid;
-  grid-template-columns: minmax(0, 220px) minmax(0, 1fr);
-  gap: 12px;
-  padding: 12px 0;
-  border-bottom: 1px solid var(--ring);
-  font-size: 13px;
-}
-.tools-list code {
-  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-  font-size: 12.5px;
-  color: var(--ink);
-}
-.tools-list span { color: var(--ink-2); }
-.tools-list.steps li { grid-template-columns: 24px 1fr; }
-.connect-meta {
-  font-size: 12px;
-  color: var(--ink-3);
-  margin: 20px 0 48px;
-}
-.connect-meta a { color: var(--ink); text-underline-offset: 3px; }
-@media (max-width: 780px) {
-  .connect-grid { grid-template-columns: 1fr; }
-  .tools-list:not(.steps) li { grid-template-columns: 1fr; gap: 4px; }
-}
-
 footer {
   border-top: 1px solid var(--ring);
-  padding: 28px 0 44px;
+  padding: 16px 0 max(32px, env(safe-area-inset-bottom));
   display: flex;
   justify-content: space-between;
   align-items: center;
@@ -557,13 +716,15 @@ footer {
   font-size: 13px;
   color: var(--ink-3);
 }
+footer nav { display: flex; flex-wrap: wrap; gap: 0 20px; }
 footer a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
   text-decoration: none;
   color: var(--ink-3);
-  margin-left: 16px;
   transition: color var(--spring-fast);
 }
-footer a:first-child { margin-left: 0; }
 footer a:hover { color: var(--ink); }
 
 @media (prefers-reduced-motion: reduce) {
@@ -590,11 +751,23 @@ function wireTabs(groupEl, onSelect) {
   function activeBtn() {
     return buttons.find(function (b) { return b.getAttribute("aria-selected") === "true"; }) || buttons[0];
   }
-  buttons.forEach(function (btn) {
+  buttons.forEach(function (btn, i) {
+    btn.tabIndex = btn.getAttribute("aria-selected") === "true" ? 0 : -1;
     btn.addEventListener("click", function () {
-      buttons.forEach(function (b) { b.setAttribute("aria-selected", b === btn ? "true" : "false"); });
+      buttons.forEach(function (b) {
+        b.setAttribute("aria-selected", b === btn ? "true" : "false");
+        b.tabIndex = b === btn ? 0 : -1;
+      });
       moveTo(btn, false);
       onSelect(btn);
+    });
+    btn.addEventListener("keydown", function (e) {
+      var step = e.key === "ArrowRight" ? 1 : e.key === "ArrowLeft" ? -1 : 0;
+      if (!step) return;
+      e.preventDefault();
+      var next = buttons[(i + step + buttons.length) % buttons.length];
+      next.focus();
+      next.click();
     });
   });
   window.addEventListener("resize", function () { moveTo(activeBtn(), true); });
@@ -607,42 +780,20 @@ export function renderLandingPage(): string {
   return `<!doctype html>
 <html lang="en">
 <head>
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
-  ${FAVICON_LINK}
-  <title>Cutroom: One video in, three drafts you'd actually post</title>
-  <meta name="description" content="LinkedIn, X, and Contra drafts in your own voice. Connects to Claude or Grok Build over MCP. No API key, no autoposting." />
-  <style>${SHARED_STYLES}</style>
+  ${siteHead("Cutroom: One video in, three drafts you'd actually post", "LinkedIn, X, and Contra drafts in your own voice. Connects to Claude, ChatGPT or Grok Build over MCP. Free, with no API key and no autoposting.")}
 </head>
 <body>
-  <div class="wrap">
-    <header class="nav">
-      <a class="brand" href="/"><span class="brand-mark" aria-hidden="true"></span>Cutroom</a>
-      <nav class="nav-links" aria-label="Primary">
-        <a class="nav-text" href="https://github.com/han669669/cutroom-content-engine" target="_blank" rel="noreferrer">GitHub</a>
-        <a class="btn btn-secondary btn-sm" href="/connect">Connect MCP</a>
-      </nav>
-    </header>
-  </div>
+  ${siteNav("home")}
 
   <main>
     <section class="hero-band">
-      <img
-        class="hero-photo"
-        src="https://images.pexels.com/photos/31934685/pexels-photo-31934685.jpeg?auto=compress&cs=tinysrgb&w=1920"
-        width="1920"
-        height="1440"
-        alt=""
-        loading="eager"
-        decoding="async"
-      />
-      <div class="hero-scrim" aria-hidden="true"></div>
+      ${heroPhoto(31934685, "center 54%")}
       <div class="hero">
         <h1>One video in. Three drafts you&rsquo;d actually post.</h1>
-        <p class="sub">LinkedIn, X, and Contra. Connects to Claude or Grok Build over MCP.</p>
+        <p class="sub">LinkedIn, X, and Contra. Connects to Claude, ChatGPT or Grok Build over MCP.</p>
         <div class="cta-row">
           <a class="btn btn-primary" href="/connect">Connect MCP</a>
-          <a class="btn btn-hero-secondary" href="https://github.com/han669669/cutroom-content-engine" target="_blank" rel="noreferrer">View source</a>
+          <a class="btn btn-hero-secondary" href="/pricing">Free, no account</a>
         </div>
       </div>
     </section>
@@ -654,9 +805,9 @@ export function renderLandingPage(): string {
             <span class="file-chip mono">Make That Two</span>
             <div class="tab-group" role="tablist" aria-label="Channel preview" id="hero-tabs">
               <div class="tab-pill" aria-hidden="true"></div>
-              <button class="tab-btn" type="button" role="tab" aria-selected="true" data-ch="linkedin">LinkedIn</button>
-              <button class="tab-btn" type="button" role="tab" aria-selected="false" data-ch="x">X</button>
-              <button class="tab-btn" type="button" role="tab" aria-selected="false" data-ch="contra">Contra</button>
+              <button class="tab-btn" type="button" role="tab" aria-controls="art-card" aria-selected="true" data-ch="linkedin">LinkedIn</button>
+              <button class="tab-btn" type="button" role="tab" aria-controls="art-card" aria-selected="false" data-ch="x">X</button>
+              <button class="tab-btn" type="button" role="tab" aria-controls="art-card" aria-selected="false" data-ch="contra">Contra</button>
             </div>
           </div>
           <div class="artifact-grid">
@@ -683,7 +834,7 @@ export function renderLandingPage(): string {
             </div>
 
             <div class="col-out">
-              <div class="post-card" id="art-card">
+              <div class="post-card" id="art-card" role="tabpanel" aria-label="Sample post">
                 <div class="post-head">
                   <div class="post-who">
                     <strong id="art-author">a11 Studio</strong>
@@ -704,15 +855,7 @@ export function renderLandingPage(): string {
         </div>
       </section>
 
-      <footer>
-        <div>Cutroom</div>
-        <div>
-          <a href="/connect">MCP</a>
-          <a href="/api/voice">Voice JSON</a>
-          <a href="/llms.txt">llms.txt</a>
-          <a href="/health">Health</a>
-        </div>
-      </footer>
+      ${SITE_FOOTER}
     </div>
   </main>
 
@@ -785,120 +928,127 @@ export function renderLandingPage(): string {
 }
 
 export function renderConnectPage(mcpUrl: string): string {
-  const safeMcpUrl = escapeHtml(mcpUrl);
-  const cliCmd = `claude mcp add --transport http cutroom ${mcpUrl}`;
-  const safeCliCmd = escapeHtml(cliCmd);
   const addToClaudeUrl = `https://claude.ai/customize/connectors?modal=add-custom-connector&connectorName=Cutroom&connectorUrl=${encodeURIComponent(mcpUrl)}`;
-  const safeAddToClaudeUrl = escapeHtml(addToClaudeUrl);
 
   return `<!doctype html>
 <html lang="en">
 <head>
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
-  ${FAVICON_LINK}
-  <title>Connect Cutroom MCP</title>
-  <meta name="description" content="Connect Claude or ChatGPT to Cutroom." />
-  <style>${SHARED_STYLES}</style>
+  ${siteHead("Connect Cutroom to Claude, ChatGPT or Grok Build", "Add Cutroom to your assistant. No email and no account.")}
+  <noscript><style>.setup[hidden] { display: grid !important; } .shell-tabs { display: none; }</style></noscript>
 </head>
 <body>
-  <div class="wrap">
-    <header class="nav">
-      <a class="brand" href="/"><span class="brand-mark" aria-hidden="true"></span>Cutroom</a>
-      <nav class="nav-links" aria-label="Primary">
-        <a class="nav-text" href="/">Home</a>
-        <a class="nav-text" href="https://github.com/han669669/cutroom-content-engine" target="_blank" rel="noreferrer">GitHub</a>
-      </nav>
-    </header>
+  ${siteNav("connect")}
 
-    <main>
-      <div class="connect-head">
-        <h1>Connect Claude or ChatGPT.</h1>
+  <main>
+    <section class="hero-band">
+      ${heroPhoto(33315935, "center 45%")}
+      <div class="hero hero-short">
+        <h1>Connect Cutroom.</h1>
+        <p class="sub">Pick your app. No email, no account.</p>
       </div>
+    </section>
 
-      <div class="connect-grid">
-        <div class="panel">
-          <h2>Claude</h2>
-          <ul class="tools-list steps">
-            <li><code>1</code><span>Select Add to Claude, then confirm the name and address.</span></li>
-            <li><code>2</code><span>Select Connect and create your private workspace.</span></li>
-            <li><code>3</code><span>Start a chat and say &ldquo;Set up Cutroom and keep my drafts in one Claude Doc&rdquo;.</span></li>
-          </ul>
-          <div class="cta-row">
-            <a class="btn btn-primary btn-sm" href="${safeAddToClaudeUrl}" target="_blank" rel="noreferrer">Add to Claude</a>
+    <div class="wrap">
+      <section class="shell" aria-label="Setup">
+        <div class="shell-inner">
+          <div class="shell-tabs">
+            <div class="tab-group" role="tablist" aria-label="Your app" id="app-tabs">
+              <div class="tab-pill" aria-hidden="true"></div>
+              <button class="tab-btn" type="button" role="tab" id="tab-claude" aria-controls="claude" aria-selected="true">Claude</button>
+              <button class="tab-btn" type="button" role="tab" id="tab-chatgpt" aria-controls="chatgpt" aria-selected="false">ChatGPT</button>
+              <button class="tab-btn" type="button" role="tab" id="tab-other" aria-controls="other" aria-selected="false">Other apps</button>
+            </div>
+          </div>
+
+          <div class="setup" id="claude" role="tabpanel" aria-labelledby="tab-claude">
+            <div class="setup-act">
+              <h2>Claude</h2>
+              <p>Works on every plan. The Free plan allows one custom connector.</p>
+              <a class="btn btn-primary" href="${escapeHtml(addToClaudeUrl)}" target="_blank" rel="noreferrer">Add to Claude</a>
+              <p class="small">Opens Claude with the address filled in.</p>
+            </div>
+            <ol class="steps setup-steps">
+              <li><h3>Add it</h3><p>Select Add to Claude, then confirm the name and address.</p></li>
+              <li><h3>Approve once</h3><p>Select Connect. Cutroom creates your private workspace.</p></li>
+              <li><h3>Start a chat and send this</h3>${copyBox("say-claude", "Set up Cutroom and keep my drafts in one Claude Doc", "Copy message")}</li>
+            </ol>
+          </div>
+
+          <div class="setup" id="chatgpt" role="tabpanel" aria-labelledby="tab-chatgpt" hidden>
+            <div class="setup-act">
+              <h2>ChatGPT</h2>
+              <p>Use a computer. Your plan or workspace must allow custom MCP servers.</p>
+              <a class="btn btn-primary" id="add-chatgpt" href="https://chatgpt.com/plugins" target="_blank" rel="noreferrer">Add to ChatGPT</a>
+              <p class="small" id="chatgpt-note" role="status">Copies the address and opens ChatGPT.</p>
+              ${copyBox("chatgpt-url", mcpUrl, "Copy server address")}
+            </div>
+            <ol class="steps setup-steps">
+              <li><h3>Add a server</h3><p>In Plugins, select plus, then Add custom MCP server.</p></li>
+              <li><h3>Paste the address</h3><p>Name it Cutroom. Paste the address under Connection and select OAuth.</p></li>
+              <li><h3>Create and approve</h3><p>Read the warning, select Create as a plugin, install it, then connect your workspace.</p></li>
+              <li><h3>Start a chat, type @, select Cutroom and send this</h3>${copyBox("say-chatgpt", "Set up Cutroom", "Copy message")}</li>
+            </ol>
+          </div>
+
+          <div class="setup" id="other" role="tabpanel" aria-labelledby="tab-other" hidden>
+            <div class="setup-act">
+              <h2>Other apps</h2>
+              <p>Use this address in any app that supports remote MCP servers with OAuth.</p>
+              ${copyBox("mcp-url", mcpUrl, "Copy server address")}
+            </div>
+            <ol class="steps setup-steps">
+              <li><h3>Run one command</h3>
+                <p>Claude Code</p>${copyBox("cli-cmd", `claude mcp add --transport http cutroom ${mcpUrl}`, "Copy Claude Code command")}
+                <p style="margin-top:14px">Grok Build</p>${copyBox("grok-cmd", `grok mcp add --transport http cutroom ${mcpUrl}`, "Copy Grok Build command")}
+              </li>
+              <li><h3>Approve once</h3><p>Sign in from <code>/mcp</code> in Claude Code or <code>/mcps</code> in Grok Build. Your browser opens the approval page.</p></li>
+              <li><h3>Send this</h3>${copyBox("say-other", "Set up Cutroom", "Copy message")}</li>
+            </ol>
           </div>
         </div>
+      </section>
 
-        <div class="panel">
-          <h2>ChatGPT on the web</h2>
-          <ul class="tools-list steps">
-            <li><code>1</code><span>Select Add to ChatGPT. It copies the address and opens Plugins.</span></li>
-            <li><code>2</code><span>Select plus, then Add custom MCP server. Paste the address and select OAuth.</span></li>
-            <li><code>3</code><span>Select Create as a plugin, install it, and connect your workspace.</span></li>
-            <li><code>4</code><span>Start a chat, type @, select Cutroom and say &ldquo;Set up Cutroom&rdquo;.</span></li>
-          </ul>
-          <div class="cta-row">
-            <a class="btn btn-primary btn-sm" id="add-chatgpt" href="https://chatgpt.com/plugins" target="_blank" rel="noreferrer">Add to ChatGPT</a>
-          </div>
-          <p class="connect-meta" id="chatgpt-note" role="status">Your ChatGPT plan or workspace must allow custom MCP servers.</p>
+      <section class="section">
+        <h2>Then, in the chat</h2>
+        <div class="trio">
+          <div><h3>Your voice</h3><p>Paste 3 to 5 things you wrote. Cutroom saves your writing rules.</p></div>
+          <div><h3>Your video</h3><p>Run our prompt with your video in your own Gemini tab. Paste the reply.</p></div>
+          <div><h3>Your drafts</h3><p>LinkedIn, X and Contra drafts appear on one page. You copy and post them yourself.</p></div>
         </div>
-      </div>
+      </section>
 
-      <div class="panel" style="margin-bottom:20px;">
-        <h2>Server address</h2>
-        <div class="code-wrap">
-          <pre class="code-box" id="mcp-url">${safeMcpUrl}</pre>
-          <button class="copy-icon-btn" type="button" data-copy="mcp-url" aria-label="Copy MCP URL">${COPY_ICON_SVG}</button>
-        </div>
-        <h2>Claude Code</h2>
-        <div class="code-wrap">
-          <pre class="code-box" id="cli-cmd">${safeCliCmd}</pre>
-          <button class="copy-icon-btn" type="button" data-copy="cli-cmd" aria-label="Copy command">${COPY_ICON_SVG}</button>
-        </div>
-      </div>
+      <p class="page-links">Already connected? Open your <a href="/connect/settings">workspace settings</a> to see your key, disconnect an app or delete your drafts.</p>
 
-      <div class="panel">
-        <h2>What happens next</h2>
-        <ul class="tools-list steps">
-          <li><code>1</code><span>Your assistant asks about your brand and 3 to 5 things you wrote. It saves your writing rules.</span></li>
-          <li><code>2</code><span>Cutroom gives you a prompt. Run it with your video in your own Gemini tab, then paste the reply in the chat.</span></li>
-          <li><code>3</code><span>Your LinkedIn, X and Contra drafts appear on one Cutroom page. The page updates itself, so you do not search the chat. In Claude, you can also keep them in one Claude Doc.</span></li>
-          <li><code>4</code><span>You copy each post and publish it yourself.</span></li>
-        </ul>
-      </div>
-
-      <p class="connect-meta">
-        Disconnect an app, use another browser or delete your drafts: <a href="/connect/settings">workspace settings</a>. Raw spec: <a href="/mcp">/mcp</a> · <a href="/llms.txt">/llms.txt</a>
-      </p>
-    </main>
-
-    <footer>
-      <div>Cutroom</div>
-      <div>
-        <a href="/">Home</a>
-        <a href="/api/voice">Voice JSON</a>
-        <a href="/llms.txt">llms.txt</a>
-        <a href="/health">Health</a>
-      </div>
-    </footer>
-  </div>
+      ${SITE_FOOTER}
+    </div>
+  </main>
 
   <script>
     (function () {
+      ${CLICK_TAB_SCRIPT}
       var copySvg = ${JSON.stringify(COPY_ICON_SVG)};
       var tickSvg = ${JSON.stringify(TICK_ICON_SVG)};
+      var group = document.getElementById("app-tabs");
+      wireTabs(group, function (btn) {
+        var id = btn.getAttribute("aria-controls");
+        Array.prototype.slice.call(document.querySelectorAll(".setup")).forEach(function (panel) { panel.hidden = panel.id !== id; });
+        history.replaceState(null, "", "#" + id);
+      });
+      var linked = document.getElementById("tab-" + location.hash.slice(1));
+      if (linked) linked.click();
+
       document.getElementById("add-chatgpt").addEventListener("click", function () {
         if (!navigator.clipboard) return;
-        navigator.clipboard.writeText(document.getElementById("mcp-url").textContent || "").then(function () {
-          document.getElementById("chatgpt-note").textContent = "Address copied. Paste it as the Server URL in ChatGPT.";
+        navigator.clipboard.writeText(document.getElementById("chatgpt-url").textContent || "").then(function () {
+          document.getElementById("chatgpt-note").textContent = "Address copied. Paste it in ChatGPT.";
         });
       });
       Array.prototype.slice.call(document.querySelectorAll("[data-copy]")).forEach(function (btn) {
         var timer = null;
+        var label = btn.getAttribute("aria-label");
         btn.addEventListener("click", function () {
-          var target = document.getElementById(btn.getAttribute("data-copy"));
-          if (!target || !navigator.clipboard) return;
-          navigator.clipboard.writeText(target.textContent || "").then(function () {
+          if (!navigator.clipboard) return;
+          navigator.clipboard.writeText(document.getElementById(btn.getAttribute("data-copy")).textContent || "").then(function () {
             btn.innerHTML = tickSvg;
             btn.setAttribute("data-copied", "true");
             btn.setAttribute("aria-label", "Copied");
@@ -906,13 +1056,99 @@ export function renderConnectPage(mcpUrl: string): string {
             timer = setTimeout(function () {
               btn.innerHTML = copySvg;
               btn.removeAttribute("data-copied");
-              btn.setAttribute("aria-label", btn.getAttribute("data-copy") === "mcp-url" ? "Copy MCP URL" : "Copy command");
+              btn.setAttribute("aria-label", label);
             }, 1600);
           });
         });
       });
     })();
   </script>
+</body>
+</html>`;
+}
+
+export interface PricingLimits {
+  dayMb: number;
+  totalMb: number;
+  allDayMb: number;
+  allTotalMb: number;
+  writesPerMinute: number;
+}
+
+export function renderPricingPage(limits: PricingLimits): string {
+  return `<!doctype html>
+<html lang="en">
+<head>
+  ${siteHead("Cutroom pricing: free, with no account", "Cutroom is free. No email, no account and no payment card. See why, what you bring and the limits.")}
+</head>
+<body>
+  ${siteNav("pricing")}
+
+  <main>
+    <section class="hero-band">
+      ${heroPhoto(212409, "82% 100%")}
+      <div class="hero">
+        <p class="hero-price nums" aria-hidden="true">$0</p>
+        <h1>Cutroom is free.</h1>
+        <p class="sub">No email, no account, no payment card.</p>
+        <div class="cta-row">
+          <a class="btn btn-primary" href="/connect">Connect MCP</a>
+        </div>
+      </div>
+    </section>
+
+    <div class="wrap">
+      <section class="shell" aria-label="The full bill">
+        <div class="shell-inner bill">
+          <dl>
+            <div><dt>Brand voice, video notes and drafts</dt><dd>$0</dd></div>
+            <div><dt>Email address</dt><dd>Not asked</dd></div>
+            <div><dt>Account and password</dt><dd>None</dd></div>
+            <div><dt>Payment card</dt><dd>Not asked</dd></div>
+            <div><dt>Posts published without you</dt><dd>None</dd></div>
+            <div><dt>Total</dt><dd>$0</dd></div>
+          </dl>
+          <div class="bill-why">
+            <h2>Why is it free?</h2>
+            <p>The expensive work happens in apps you already use. Your assistant writes the drafts. Your own Gemini tab watches the video.</p>
+            <p>Cutroom gives them the instructions and keeps your voice and drafts together. That needs only a small database, and a11 Studio runs it.</p>
+          </div>
+        </div>
+      </section>
+
+      <section class="section">
+        <h2>What you bring</h2>
+        <div class="trio">
+          <div><h3>An assistant</h3><p>Claude works on every plan, Free included. ChatGPT needs a plan that allows custom MCP servers. Grok Build also works.</p></div>
+          <div><h3>A Google account</h3><p>You open Gemini in your own browser to watch the video.</p></div>
+          <div><h3>Your own words</h3><p>Paste 3 to 5 posts, emails or messages, so the drafts sound like you.</p></div>
+        </div>
+        <p class="small" style="margin:20px 0 0">Those apps have their own prices and limits. You pay them directly, or use their free plans.</p>
+      </section>
+
+      <section class="section split">
+        <div>
+          <h2 style="margin-bottom:20px">The limits</h2>
+          <dl class="limits">
+            <div><dt>Text saved each day</dt><dd>${limits.dayMb} MB</dd></div>
+            <div><dt>Text saved in total</dt><dd>${limits.totalMb} MB</dd></div>
+            <div><dt>Changes each minute</dt><dd>${limits.writesPerMinute}</dd></div>
+          </dl>
+          <p class="small">1 MB is about 150,000 English words. All free workspaces also share ${limits.allDayMb} MB a day and ${limits.allTotalMb} MB in total. At a limit you cannot save, but you can still read and copy your drafts.</p>
+        </div>
+
+        <div class="faq">
+          <h2 style="margin-bottom:20px">Before you ask</h2>
+          <details><summary>Can Cutroom charge me later?</summary><p>There is no paid plan today. Cutroom never asks for a payment card, so it has nothing to charge.</p></details>
+          <details><summary>What does Cutroom keep?</summary><p>Your brand voice, video notes and drafts, in a private workspace. A cookie in your browser holds the key. To stop abuse, Cutroom keeps a scrambled form of your network address for 24 hours.</p></details>
+          <details><summary>What if I lose my workspace key?</summary><p>Nobody can recover it, because Cutroom has no email address for you. Save a copy from your <a href="/connect/settings">workspace settings</a>.</p></details>
+          <details><summary>How do I leave?</summary><p>Delete everything from your <a href="/connect/settings">workspace settings</a>. You do not need to contact anyone.</p></details>
+        </div>
+      </section>
+
+      ${SITE_FOOTER}
+    </div>
+  </main>
 </body>
 </html>`;
 }
