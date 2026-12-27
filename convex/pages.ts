@@ -96,14 +96,14 @@ const HOW_IT_WORKS = `<section class="section">
         <ol class="flow">
           <li>
             <div class="flow-art" aria-hidden="true"><span class="flow-field">yourbrand.com</span></div>
-            <h3>Drop your website</h3><p>Cutroom learns how you sound.</p>
+            <h3>Drop your website</h3><p>Add a post you wrote, too.</p>
           </li>
           <li>
             <div class="flow-art" aria-hidden="true"><span class="flow-video"></span><span class="logo">${LOGOS.gemini}</span></div>
             <h3>Show Gemini your video</h3><p>Paste back what it saw.</p>
           </li>
           <li>
-            <div class="flow-art" aria-hidden="true"><span class="flow-post">LinkedIn</span><span class="flow-post">X</span><span class="flow-post">Contra</span></div>
+            <div class="flow-art" aria-hidden="true"><span class="flow-post">${LOGOS.linkedin}</span><span class="flow-post">${LOGOS.x}</span><span class="flow-post">${LOGOS.contra}</span></div>
             <h3>Copy. Post. Done.</h3><p>Change any draft with one click.</p>
           </li>
         </ol>
@@ -683,7 +683,7 @@ a { color: inherit; }
 .flow-art { display: flex; align-items: center; justify-content: center; gap: 8px; height: 148px; margin-bottom: 18px; border-radius: 12px; background: var(--sunken); font-size: 14px; font-weight: 500; }
 .flow-field, .flow-post { padding: 9px 14px; border-radius: 10px; background: var(--surface); box-shadow: 0 0 0 1px var(--ring-strong); }
 .flow-field::after { content: ""; display: inline-block; width: 1.5px; height: 15px; margin-left: 3px; vertical-align: -2px; background: var(--ink); }
-.flow-post { padding: 9px 11px; }
+.flow-post { display: grid; width: 52px; height: 52px; padding: 13px; border-radius: 14px; }
 .flow-video { position: relative; width: 84px; aspect-ratio: 16 / 10; border-radius: 10px; background: var(--ink); }
 .flow-video::after { content: ""; position: absolute; left: 50%; top: 50%; transform: translate(-38%, -50%); border-left: 14px solid var(--surface); border-block: 9px solid transparent; }
 .flow-art .logo { width: 40px; height: 40px; margin-left: 8px; }
