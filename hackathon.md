@@ -31,6 +31,9 @@ Added `/connect` OAuth consent page wired to `mcp.api()` (`web/src/ConnectConsen
 ### 2026-12-26 - working tree
 Added agent-agnostic handover docs (`docs/handover.md`), refreshed `AGENTS.md` and `README.md` to match the live 13-tool zero-BYOK Convex architecture (no AWS, no Render, `/demo` deleted, `/connect` with `Add to Claude` and inline copy icons), and added `npm run check:public` (`scripts/check-public.mjs`) to catch secrets, tokens, emails, UEN patterns, `/demo` links, and em dashes before pushes.
 
+### 2026-12-27 - a GitHub link that shows it leaves the site
+The header link to GitHub is now the GitHub mark with an outward arrow and an "Opens GitHub" label on hover and keyboard focus. The footer link has the same mark and arrow. Evidence: `convex/pages.ts`.
+
 ### 2026-12-27 - d5e4362
 Restricted hosted MCP operations to the verified workspace owner and moved backend operations to internal Convex functions. Kept the public demo independent of private records. Retained the Anchor Browser integration for owner-led research. Isolated local Studio storage and added authentication checks. Updated test dependencies and CI. Removed automatic client configuration and the setup skill. This public log is maintained directly from repository evidence.
 

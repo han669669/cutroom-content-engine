@@ -55,7 +55,7 @@ export const COST_QUESTIONS: Question[] = [
     a: `Your voice, video notes, drafts and connected app names. Also a scrambled network address for 24 hours, to stop abuse. One cookie holds your key. <a href="/subprocessors">Who handles it</a>`,
   },
   { q: "What if I lose my key?", a: `It is gone. We have no email for you, so save a copy in ${SETTINGS_LINK}.` },
-  { q: "Who made this?", a: `<a href="${STUDIO_URL}">a11 Studio</a>, a small video studio in Singapore. We built it for our own posts. The code is on <a href="${GITHUB_URL}">GitHub</a>.` },
+  { q: "Who made this?", a: `<a href="${STUDIO_URL}">a11 Studio</a>, a small video studio in Singapore. We built it for our own posts. The code is on <a href="${GITHUB_URL}" target="_blank" rel="noreferrer">GitHub</a>.` },
 ];
 
 const plain = (html: string) => html.replace(/<[^>]+>/g, "");
