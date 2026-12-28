@@ -66,3 +66,5 @@ Refined the card after a recorded run in the real Claude app, which went from co
 Added a section to the pricing page for people who have no video yet. It shows stills from the a11 Studio commercials and links to that paid service. It takes no input and makes no script (`convex/pages.ts`, `tests/hosted-flow.test.ts`).
 
 Centred the words in every button on the pages and on the card. The font kept more space below the letters than above them, and an arrow pushed the words sideways. One shared rule now fixes both, and a test checks each new button (`convex/brand.ts`, `tests/docs.test.ts`, `tests/card-e2e.ts`).
+
+Made the text beside the a11 Studio stills shorter, with one left edge and a full-width button on phones (`convex/pages.ts`).

@@ -294,9 +294,9 @@ a:hover > .out, a:focus-visible > .out { transform: translate(2px, -2px); }
   transition: transform var(--spring-fast), background-color var(--spring-fast), opacity var(--spring-fast), box-shadow var(--spring-fast);
 }
 ${BUTTON_TEXT}
-/* The words stay in the middle: the arrow sits in the space beside them. */
-.btn:has(> .out) { position: relative; padding-inline: 36px; }
-.btn > .out { position: absolute; right: 15px; }
+/* The words stay in the middle: the arrow sits at the right edge. */
+.btn:has(> .out) { position: relative; padding-inline: 48px; }
+.btn > .out { position: absolute; right: 20px; }
 .btn:active { transform: scale(0.97); }
 .btn-primary { background: var(--cta-bg); color: var(--cta-ink); }
 .btn-primary:hover { opacity: 0.88; }
@@ -855,18 +855,17 @@ ${BUTTON_TEXT}
 .studio { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); align-items: center; gap: 24px 48px; padding: 20px 20px 20px 40px; border-radius: 24px; background: var(--sunken); }
 .studio-text p { margin: 14px 0 24px; font-size: 20px; line-height: 1.4; color: var(--ink-2); text-wrap: balance; }
 .studio h2 { font-size: clamp(38px, 4.6vw, 56px); line-height: 1.04; letter-spacing: -0.04em; }
-.studio-text .studio-by { margin: 0 0 10px; font-size: 15px; font-weight: 500; }
-.studio-text .studio-out { margin: 12px 0 0; font-size: 14px; color: var(--ink-3); overflow-wrap: anywhere; }
 .studio .out { width: 12px; height: 12px; }
 .studio figure { margin: 0; min-width: 0; }
 .studio-films { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
 .studio-films img { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 8px; }
 .studio-films img:first-child { grid-column: 1 / -1; border-radius: 14px; }
-.studio figcaption { margin: 10px 2px 0; font-size: 13px; color: var(--ink-3); }
 @media (max-width: 860px) {
-  .studio { grid-template-columns: minmax(0, 1fr); padding: 12px 12px 24px; }
+  .studio { grid-template-columns: minmax(0, 1fr); padding: 16px 16px 20px; }
   .studio figure { order: -1; }
-  .studio-text { padding: 0 10px; }
+  .studio-text { padding: 0; }
+  .studio-text p { margin: 10px 0 20px; font-size: 18px; }
+  .studio .btn { width: 100%; max-width: 440px; min-height: 52px; }
 }
 @media (max-width: 780px) {
   .setup, .bill, .split { grid-template-columns: minmax(0, 1fr); }
@@ -1567,11 +1566,9 @@ export function renderPricingPage(limits: PricingLimits): string {
 
       <section class="section studio">
         <div class="studio-text">
-          <p class="studio-by">Paid service by a11 Studio</p>
           <h2>No video yet?</h2>
-          <p>We write and make the commercial for you.</p>
-          <a class="btn btn-primary" href="${STUDIO_URL}" target="_blank" rel="noopener" aria-describedby="studio-out"><span class="btn-text">Get a commercial made</span>${OUT_ARROW}</a>
-          <p class="studio-out" id="studio-out">Opens ${STUDIO_URL.replace("https://", "")} in a new tab</p>
+          <p>a11 Studio makes the commercial for you, as a paid service.</p>
+          <a class="btn btn-primary" href="${STUDIO_URL}" target="_blank" rel="noopener" aria-label="Get a commercial made (opens in a new tab)"><span class="btn-text">Get a commercial made</span>${OUT_ARROW}</a>
         </div>
         <figure>
           <div class="studio-films">
@@ -1580,7 +1577,6 @@ export function renderPricingPage(limits: PricingLimits): string {
             <img src="/images/film-make-that-two.webp" width="480" height="270" alt="Two men drink coffee at a diner counter" loading="lazy" />
             <img src="/images/film-this-just-in.webp" width="480" height="270" alt="Two radio hosts look at each other" loading="lazy" />
           </div>
-          <figcaption>Stills from our own commercials.</figcaption>
         </figure>
       </section>
 
