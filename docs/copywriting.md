@@ -4,7 +4,7 @@ Cutroom does not call a language model. The person's own Claude or ChatGPT write
 
 1. The Gemini prompt collects the raw material: strong lines, exact facts, the reader and what changes.
 2. `COPY_GUIDE` in `server/src/domain/copy-craft.ts` tells the assistant how to write. `get_brand_voice` returns it just before the assistant writes.
-3. `checkCopy` in the same file warns about weak openings, machine-writing patterns and numbers that the video does not support.
+3. `checkCopy` in the same file warns about weak openings, machine-writing patterns, and numbers or quotes that the video does not support. `sameTextWarnings` warns when two channels get almost the same post for one video (hosted version only). These are warnings. They never block a save, and they do not find every false claim.
 
 The saved brand voice leads. The rules on truth always apply.
 
