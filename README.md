@@ -11,7 +11,8 @@ Cutroom turns one video into LinkedIn, X, and Contra drafts in your own voice, w
 | Landing page | `https://colorless-dodo-671.convex.site/` | Photo hero, autoplaying 15s `Make That Two` spot, interactive channel preview |
 | Connect page | `https://colorless-dodo-671.convex.site/connect` | Steps for each app, and the consent page that opens a private workspace |
 | Settings | `https://colorless-dodo-671.convex.site/connect/settings` | Workspace key, connected apps and workspace deletion |
-| Pricing page | `https://colorless-dodo-671.convex.site/pricing` | Free, no account, and the current guest limits |
+| Pricing page | `https://colorless-dodo-671.convex.site/pricing` | Free, no account, the current guest limits, and a link to the paid a11 Studio commercial service |
+| About | `https://colorless-dodo-671.convex.site/about` | What the tool is, in words that need no context, then who made it and how it got its name |
 | Sub-processors | `https://colorless-dodo-671.convex.site/subprocessors` | Services that handle user data. Update it when a service is added or removed |
 | Brand kit | `https://colorless-dodo-671.convex.site/brand` | Logo, colours, slogan and link preview, with downloads. Made from `convex/brand.ts` |
 | MCP endpoint | `https://colorless-dodo-671.convex.site/mcp` | `@convex-dev/mcp` Streamable HTTP (2026-07-28 + OAuth 2.1) |

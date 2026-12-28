@@ -1,4 +1,4 @@
-import { appData, COST_QUESTIONS, DRAFT_QUESTIONS, faqData, GITHUB_URL, siteUrl, type PricingLimits, type Question, STUDIO_URL } from "./site";
+import { appData, COST_QUESTIONS, DRAFT_QUESTIONS, faqData, GITHUB_URL, siteUrl, STUDIO_URL, type PricingLimits, type Question } from "./site";
 import { BRAND_FILES, BRAND_MARK, CUT, FAVICON_LINK, INK, NAME, PAPER, RIVER, SLOGAN } from "./brand";
 import { LOGOS } from "./logos";
 import { partnerMarks } from "./partnerMarks";
@@ -749,19 +749,40 @@ a:hover > .out, a:focus-visible > .out { transform: translate(2px, -2px); }
 .services dt { font-size: 13px; color: var(--ink-3); }
 .services dd { margin: 2px 0 0; }
 .services a { display: inline-block; padding: 11px 0; margin: -9px 0; color: var(--ink); text-underline-offset: 3px; }
-.about { padding-top: clamp(48px, 9vw, 104px); }
-.about h1 { margin: 0; font-size: clamp(44px, 9vw, 96px); line-height: 1; letter-spacing: -0.045em; font-weight: 600; text-wrap: balance; }
-.about-story { display: grid; gap: 22px; max-width: 660px; margin: clamp(28px, 4vw, 44px) 0 clamp(44px, 6vw, 72px); }
-.about-story p { margin: 0; font-size: clamp(20px, 2.4vw, 26px); line-height: 1.4; letter-spacing: -0.015em; color: var(--ink-2); text-wrap: pretty; }
-.about-story b { font-weight: 600; color: var(--ink); }
-.about-find { padding: clamp(28px, 6vw, 72px) clamp(20px, 5vw, 64px); border-radius: 24px; background: #141414; color: #e5e5e5; font-size: clamp(18px, 2vw, 22px); line-height: 1.45; }
-.about-find p { margin: 0; }
-.about-address { margin: 14px 0 20px; font-size: clamp(32px, 9.6vw, 108px); line-height: 1; letter-spacing: -0.05em; font-weight: 600; color: #8f8f8f; }
-.about-address span { white-space: nowrap; }
-.about-address b { font-weight: 600; color: ${CUT.onDark}; }
-.about-end { display: flex; flex-wrap: wrap; align-items: center; gap: 16px 24px; padding-top: 32px; }
-.about-end p { margin: 0 auto 0 0; font-size: clamp(20px, 2.4vw, 26px); font-weight: 600; letter-spacing: -0.02em; }
-.about-end .out { width: 12px; height: 12px; }
+.what-page { padding-top: clamp(48px, 9vw, 104px); }
+.what-page h1 { margin: 0 0 18px; font-size: clamp(42px, 8vw, 84px); line-height: 1; letter-spacing: -0.045em; font-weight: 600; text-wrap: balance; }
+.what-page .lead { max-width: 36em; font-size: clamp(18px, 2vw, 22px); line-height: 1.45; }
+.what-page h2 { margin: 0; font-size: 26px; font-weight: 600; letter-spacing: -0.03em; line-height: 1.15; }
+.what-show { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 6fr); align-items: center; gap: 20px; margin: clamp(28px, 4vw, 44px) 0; padding: 20px; border-radius: 24px; background: var(--sunken); }
+.what-video { position: relative; }
+.what-video img { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 14px; }
+.what-video i { position: absolute; inset: 0; width: 64px; height: 64px; margin: auto; border-radius: 50%; background: rgba(20, 20, 20, 0.72) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cpath fill='white' d='M26 21v22l18-11z'/%3E%3C/svg%3E"); }
+.what-show ul { display: grid; gap: 10px; margin: 0; padding: 0; list-style: none; }
+.what-show li { display: flex; align-items: center; gap: 14px; padding: 18px; border-radius: 14px; background: var(--surface); font-size: 17px; font-weight: 500; line-height: 1.35; }
+.what-show li svg { flex: none; width: 26px; height: 26px; }
+.what-facts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 32px 40px; margin: 0; }
+.what-facts dt { margin-bottom: 6px; font-size: 19px; font-weight: 600; letter-spacing: -0.015em; }
+.what-facts dd { margin: 0; font-size: 17px; line-height: 1.5; color: var(--ink-2); text-wrap: pretty; }
+.what-story { max-width: 720px; margin: clamp(48px, 6vw, 72px) 0; }
+.what-story p { margin: 14px 0 0; font-size: clamp(20px, 2.4vw, 26px); line-height: 1.4; letter-spacing: -0.015em; color: var(--ink-2); text-wrap: pretty; }
+@media (max-width: 860px) {
+  .what-show { grid-template-columns: minmax(0, 1fr); gap: 12px; padding: 12px; }
+  .what-facts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 560px) {
+  .what-end p { width: 100%; }
+  .what-facts { grid-template-columns: minmax(0, 1fr); gap: 24px; }
+}
+.what-find { padding: clamp(28px, 6vw, 72px) clamp(20px, 5vw, 64px); border-radius: 24px; background: ${INK}; color: #e5e5e5; font-size: clamp(18px, 2vw, 22px); line-height: 1.45; }
+.what-find p { margin: 10px 0 0; }
+.what-find .what-address { margin: 20px 0; font-size: clamp(26px, 8.4vw, 96px); line-height: 1; letter-spacing: -0.05em; font-weight: 600; color: #8f8f8f; }
+.what-address span { white-space: nowrap; }
+.what-address b { font-weight: 600; color: ${CUT.onDark}; }
+.what-find h2 { color: ${PAPER}; }
+@media (prefers-color-scheme: dark) { .what-find { background: var(--sunken); } }
+.what-end { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; padding: 32px 0 64px; }
+.what-end p { margin: 0 auto 0 0; font-size: clamp(20px, 2.4vw, 26px); font-weight: 600; letter-spacing: -0.02em; }
+.what-end .out { width: 12px; height: 12px; }
 
 .lead { margin: 0; max-width: 62ch; font-size: 18px; line-height: 1.6; color: var(--ink-2); text-wrap: pretty; }
 .page-links { margin: 0 0 48px; color: var(--ink-2); }
@@ -858,6 +879,23 @@ a:hover > .out, a:focus-visible > .out { transform: translate(2px, -2px); }
 }
 .faq details[open] summary::before { content: "\\2212"; background: var(--ink); color: var(--surface); }
 .faq p { margin: 0; padding: 0 0 16px 40px; color: var(--ink-2); max-width: 65ch; }
+.studio { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); align-items: center; gap: 24px 48px; padding: 20px 20px 20px 40px; border-radius: 24px; background: var(--sunken); }
+.studio-text p { margin: 14px 0 24px; font-size: 20px; line-height: 1.4; color: var(--ink-2); text-wrap: balance; }
+.studio h2 { font-size: clamp(38px, 4.6vw, 56px); line-height: 1.04; letter-spacing: -0.04em; }
+.studio-text .studio-by { margin: 0 0 10px; font-size: 15px; font-weight: 500; }
+.studio-text .studio-out { margin: 12px 0 0; font-size: 14px; color: var(--ink-3); overflow-wrap: anywhere; }
+.studio .btn { gap: 8px; }
+.studio .out { width: 12px; height: 12px; }
+.studio figure { margin: 0; min-width: 0; }
+.studio-films { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.studio-films img { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 8px; }
+.studio-films img:first-child { grid-column: 1 / -1; border-radius: 14px; }
+.studio figcaption { margin: 10px 2px 0; font-size: 13px; color: var(--ink-3); }
+@media (max-width: 860px) {
+  .studio { grid-template-columns: minmax(0, 1fr); padding: 12px 12px 24px; }
+  .studio figure { order: -1; }
+  .studio-text { padding: 0 10px; }
+}
 @media (max-width: 780px) {
   .setup, .bill, .split { grid-template-columns: minmax(0, 1fr); }
   .setup { min-height: 0; }
@@ -1555,6 +1593,25 @@ export function renderPricingPage(limits: PricingLimits): string {
         </details>
       </section>
 
+      <section class="section studio">
+        <div class="studio-text">
+          <p class="studio-by">Paid service by a11 Studio</p>
+          <h2>No video yet?</h2>
+          <p>We write and make the commercial for you.</p>
+          <a class="btn btn-primary" href="${STUDIO_URL}" target="_blank" rel="noopener" aria-describedby="studio-out">Get a commercial made${OUT_ARROW}</a>
+          <p class="studio-out" id="studio-out">Opens ${STUDIO_URL.replace("https://", "")} in a new tab</p>
+        </div>
+        <figure>
+          <div class="studio-films">
+            <img src="/images/film-portrait-day.webp" width="960" height="540" alt="Two firefighters in dress uniform smile at a table" loading="lazy" />
+            <img src="/images/film-just-a-photo.webp" width="480" height="270" alt="A man holds four cans in a corner shop" loading="lazy" />
+            <img src="/images/film-make-that-two.webp" width="480" height="270" alt="Two men drink coffee at a diner counter" loading="lazy" />
+            <img src="/images/film-this-just-in.webp" width="480" height="270" alt="Two radio hosts look at each other" loading="lazy" />
+          </div>
+          <figcaption>From commercials we made with AI tools for our own app, Papa.</figcaption>
+        </figure>
+      </section>
+
       <section class="section" id="questions">
         <h2>Quick answers</h2>
         <div class="split">
@@ -1571,37 +1628,58 @@ export function renderPricingPage(limits: PricingLimits): string {
 }
 
 /** Checked against every outside request in convex/ on 27 December 2026. Change it when a service is added or removed. */
-/** Han's own story, in Han's words. Every line is a fact that Han told us or that the project log shows. */
+/** How the name was found. Replace this one block if the name changes. */
+const ABOUT_NAME = `<section class="what-find">
+        <h2>Why Dodo?</h2>
+        <p>It sounds funny. Then I looked at the web address I was given on the first day:</p>
+        <p class="what-address"><span>colorless-</span><wbr /><span><b>dodo</b>-671</span></p>
+        <p>It was there the whole time.</p>
+      </section>`;
+
+/** The product first, in words that need no context, then Han's story. Every line is a fact that Han told us or that the project log shows. */
 export function renderAboutPage(): string {
   return `<!doctype html>
 <html lang="en">
 <head>
-  ${siteHead("/about", `About ${NAME}: made by Han at a11 Studio`, "Why I made this, and the dodo that was hiding in the address the whole time.")}
+  ${siteHead("/about", `About ${NAME}: made by Han at a11 Studio`, "What it is, who it is for and how it works, in plain words. And who made it.")}
 </head>
 <body>
   ${siteNav()}
 
   <main>
-    <div class="wrap about">
-      <h1>I made this for&nbsp;me.</h1>
+    <div class="wrap what-page">
+      <h1>One video in. Three posts out.</h1>
+      <p class="lead">You made a video. Now you have to write about it, again and again. This writes the first drafts for you.</p>
 
-      <div class="about-story">
-        <p><b>I’m Han.</b> I make commercials at a11 Studio in Singapore.</p>
-        <p>I wanted one thing: <b>video in, posts out.</b> For LinkedIn, X and Contra.</p>
-        <p>So I built it, with AI agents. It went live on 25 December 2026, for a hackathon called Build Break.</p>
-        <p>I called it Cutroom. Too generic. Then I thought of <b>Dodo.</b> Four letters, and it sounds funny.</p>
+      <div class="what-show" aria-hidden="true">
+        <div class="what-video"><img src="/images/film-make-that-two-1120.webp" alt="" width="1120" height="630" /><i></i></div>
+        <ul>
+          <li>${LOGOS.linkedin}<span>For 41 years, he ordered the same breakfast.</span></li>
+          <li>${LOGOS.x}<span>The only sales pitch in my ad is four words.</span></li>
+          <li>${LOGOS.contra}<span>I made a 15-second ad for an app and left the app out.</span></li>
+        </ul>
       </div>
 
-      <section class="about-find">
-        <p>Then I looked at the address Convex gave me.</p>
-        <h2 class="about-address"><span>colorless-</span><wbr /><span><b>dodo</b>-671</span></h2>
-        <p>The dodo was there the whole time. I never noticed.</p>
+      <dl class="what-facts">
+        <div><dt>Who is it for?</dt><dd>People who make videos and also have to write the posts.</dd></div>
+        <div><dt>Where does it work?</dt><dd>Inside the AI chat app you already use, such as Claude or ChatGPT.</dd></div>
+        <div><dt>What do I do?</dt><dd>Show it a post you wrote, so that it sounds like you. Then let Google’s Gemini watch your video, and paste its notes.</dd></div>
+        <div><dt>What do I get?</dt><dd>Three drafts: for LinkedIn, for X, and for Contra, a site where freelancers find work.</dd></div>
+        <div><dt>Does it post for me?</dt><dd>No. You change what you like, then you post.</dd></div>
+        <div><dt>What does it cost?</dt><dd>Nothing. There is no account to make.</dd></div>
+      </dl>
+
+      <section class="what-story">
+        <h2>Why I made it</h2>
+        <p>I’m Han. I make commercials at a11 Studio in Singapore. I had the videos. I wanted the posts. So I built this for myself, with AI agents, and put it online on 25 December 2026.</p>
       </section>
 
-      <div class="about-end">
+      ${ABOUT_NAME}
+
+      <div class="what-end">
         <p>Got a video?</p>
         <a class="btn btn-secondary" href="${STUDIO_URL}" target="_blank" rel="noreferrer" aria-label="See my commercials, opens in a new tab">See my commercials ${OUT_ARROW}</a>
-        <a class="btn btn-primary" href="/connect">Connect MCP</a>
+        <a class="btn btn-primary" href="/connect">Try it free</a>
       </div>
 
       ${SITE_FOOTER}
