@@ -1623,7 +1623,6 @@ export function renderPricingPage(limits: PricingLimits): string {
 </html>`;
 }
 
-/** Checked against every outside request in convex/ on 27 December 2026. Change it when a service is added or removed. */
 /** How the name was found. Replace this one block if the name changes. */
 const ABOUT_NAME = `<section class="what-find">
         <h2>Why Dodo?</h2>
@@ -1658,7 +1657,7 @@ export function renderAboutPage(): string {
 
       <dl class="what-facts">
         <div><dt>Who is it for?</dt><dd>People who make videos and also have to write the posts.</dd></div>
-        <div><dt>Where does it work?</dt><dd>Inside your AI chat app: Claude on any plan, or ChatGPT on a work or school plan.</dd></div>
+        <div><dt>Where does it work?</dt><dd>Inside your AI chat app: Claude on any plan, ChatGPT on a work or school plan, Grok or Muse.</dd></div>
         <div><dt>What do I do?</dt><dd>Show it a post you wrote, so that it sounds like you. Then let Google’s Gemini watch your video, and paste its notes.</dd></div>
         <div><dt>What do I get?</dt><dd>Three drafts: for LinkedIn, for X, and for Contra, a site where freelancers find work.</dd></div>
         <div><dt>Does it post for me?</dt><dd>No. You change what you like, then you post.</dd></div>
@@ -1685,6 +1684,7 @@ export function renderAboutPage(): string {
 </html>`;
 }
 
+/** Checked against every outside request in convex/ on 27 December 2026. Change it when a service is added or removed. */
 export function renderSubprocessorsPage(): string {
   return `<!doctype html>
 <html lang="en">

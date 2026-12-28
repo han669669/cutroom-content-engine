@@ -141,7 +141,7 @@ ${[...DRAFT_QUESTIONS, ...COST_QUESTIONS].map(({ q, a }) => `- **${q}** ${plain(
 - [Home](${siteUrl()}): what Cutroom does, with a real video and its three drafts
 - [Pricing and questions](${siteUrl("/pricing")}): why it is free, what you need, limits, privacy
 - [Connect](${siteUrl("/connect")}): steps for Claude, ChatGPT, Grok Bot, Grok Build, Muse and Claude Code
-- [About](${siteUrl("/about")}): who made this, why, and how it got its name
+- [About](${siteUrl("/about")}): what it is, who made it, why, and how it got its name
 - [Sub-processors](${siteUrl("/subprocessors")}): the services that handle Cutroom data
 - [Brand kit](${siteUrl("/brand")}): the logo, colours, slogan and link preview, with files to download. Change nothing in the logo
 
