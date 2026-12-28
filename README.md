@@ -26,7 +26,7 @@ Cutroom turns one video into LinkedIn, X, and Contra drafts in your own voice, w
 
 | Part | Path | Deployed? | Details |
 |---|---|---|---|
-| Convex backend + MCP | `convex/` | Hosted target | `21` tools (`5` for the owner only), one private workspace for each person, `30`/min write limit for each workspace, drafts page `ui://cutroom/drafts.html`, free-tier Gemini handoff, Anchor Browser, optional Firecrawl research and Sentry reporting. See `docs/handover.md` for release status. |
+| Convex backend + MCP | `convex/` | Yes | `21` tools (`5` for the owner only), one private workspace for each person, `30`/min write limit for each workspace, drafts page `ui://cutroom/drafts.html`, free-tier Gemini handoff, Anchor Browser, optional Firecrawl research and Sentry reporting. See `docs/handover.md` for what is not verified in production. |
 | Node MCP server | `server/` | No (local only) | `16` tools, `8` resources, `5` prompts, `ui://cutroom/studio.html` Artifacts app, stdio + Streamable HTTP |
 | React Studio UI | `web/` | No (local only) | Human review UI served by `server/` on `127.0.0.1:4317` |
 
