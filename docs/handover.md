@@ -22,7 +22,7 @@ Read AGENTS.md, README.md, and docs/handover.md. Check git status, run npm run c
 
 ## Open checklist
 
-**Week 2 candidate, not deployed:** Firecrawl and Sentry are hosted additions, not Studio features. Local Convex tests cover research to cited drafts with mock sources and Sentry with an in-memory transport. Confirm the Firecrawl provider balance, reset date and no top-ups. Check the Sentry DSN and environment separately for each deployment. A configured project is not proof of event delivery. Get approval before any live credit use, synthetic event, merge, deployment or submission. Do not switch the live demo until verified. Main CI can deploy on merge.
+**Week 2 candidate, not deployed:** Firecrawl and Sentry are hosted additions, not Studio features. One approved Firecrawl run returned a source and saved a linked draft locally. One development event reached Sentry. The provider billing cycle crosses a calendar boundary, so the ledger uses a rolling window. Check remaining provider credits and disable top-ups before release. The ledger is deployment-local and cannot see the test spend or other clients. Production Sentry still needs `SENTRY_DSN` and `SENTRY_ENVIRONMENT`. Get approval before further live use, merge, deployment or submission. Main CI can deploy on merge.
 
 Partner marks in `convex/partnerMarks.ts` are embedded copies of the official [Convex](https://www.convex.dev/favicon.ico), [Anchor Browser](https://anchorbrowser.io/), [Firecrawl](https://www.firecrawl.dev/favicon.png) and [Sentry](https://sentry.io/favicon.ico) site icons, for identification only. No endorsement or third-party image requests.
 

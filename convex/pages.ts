@@ -1542,7 +1542,7 @@ export function renderPricingPage(limits: PricingLimits): string {
           <div><dt>Storage each day</dt><dd>${limits.dayMb} MB</dd></div>
           <div><dt>Changes each minute</dt><dd>${limits.writesPerMinute}</dd></div>
           <div><dt>Web pages read each day</dt><dd>${limits.dayPages}</dd></div>
-          <div><dt>Topic credits per month</dt><dd>${WORKSPACE_CREDITS}</dd></div>
+          <div><dt>Topic credits per 31 days</dt><dd>${WORKSPACE_CREDITS}</dd></div>
         </dl>
         <details class="fine">
           <summary>Fine print</summary>
@@ -1550,7 +1550,7 @@ export function renderPricingPage(limits: PricingLimits): string {
             <li>1 MB is about 70,000 English words. Each saved edit counts.</li>
             <li>All free users share ${limits.allDayMb} MB a day and ${limits.allTotalMb} MB in total.</li>
             <li>All free users share ${limits.allDayPages} web pages a day and ${limits.allMonthPages} a month.</li>
-            <li>Topic research uses up to ${RUN_CREDITS} credits per request. Everyone shares ${MONTHLY_CREDITS} credits per UTC month. No top-ups.</li>
+            <li>Topic research uses up to ${RUN_CREDITS} credits per request. Everyone shares ${MONTHLY_CREDITS} credits over any 31 days. No top-ups.</li>
             <li>Storage full? You can still read and copy your drafts.</li>
           </ul>
         </details>

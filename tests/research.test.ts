@@ -60,13 +60,17 @@ it("serializes credit reservations and never refunds an uncertain failure or set
   request.mockRejectedValue(new Error("timeout"));
   await t.action(internal.firecrawl.search, topic);
   const rows = await t.run(ctx => ctx.db.query("researchBudgets").collect());
-  expect(rows.map(row => row.credits)).toEqual([5, 5]);
+  expect(rows.map(row => row.charges.map(c => c.credits))).toEqual([[2, 3], [2, 3]]);
 });
 
 it.each([["one", WORKSPACE_CREDITS], ["all", MONTHLY_CREDITS]] as const)("rejects exhausted %s budgets before sending anything", async (businessId, credits) => {
-  await t.run(ctx => ctx.db.insert("researchBudgets", { businessId, month: new Date().toISOString().slice(0, 7), credits }));
+  vi.useFakeTimers();
+  vi.setSystemTime(new Date("2027-01-01T00:00:01Z"));
+  await t.run(ctx => ctx.db.insert("researchBudgets", { businessId, charges: [{ at: Date.now() - 2000, credits }] }));
   expect((await t.action(internal.firecrawl.search, topic)).warning).toContain("credits");
   expect(request).not.toHaveBeenCalled();
+  vi.advanceTimersByTime(31 * 86_400_000);
+  expect(await t.mutation(internal.researchBudget.reserve, run)).toEqual({ reserved: true });
 });
 
 it("refuses private queries and never returns redirected content", async () => {

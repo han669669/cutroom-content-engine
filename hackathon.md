@@ -13,12 +13,12 @@
 - **Auth:** Other (@convex-dev/mcp)
 - **AI models:** none
 - **Started:** 2026-12-25T11:28:50Z
-- **Last updated:** 2026-12-28T05:50:00Z
+- **Last updated:** 2026-12-28T06:06:20Z
 
 ## Partner evidence
 
-- **Firecrawl:** v2 Search and selected Scrape in `convex/firecrawl.ts`, shared reservations in `convex/researchBudget.ts`. `tests/hosted-flow.test.ts` takes a fixture ferry announcement through authenticated MCP to a LinkedIn draft and two X parts with links. Mock responses, not live research.
-- **Sentry:** `convex/monitoring.ts` reports fixed error categories using the Node SDK, called from `convex/mcpHttp.ts` and `convex/firecrawl.ts`. `tests/research.test.ts` checks the actual SDK envelope with an in-memory transport. External delivery not yet verified.
+- **Firecrawl:** v2 Search and selected Scrape in `convex/firecrawl.ts`, shared reservations in `convex/researchBudget.ts`. One approved local MCP run reached both real endpoints (HTTP 200), used three credits and saved a linked draft locally. `tests/hosted-flow.test.ts` reproduces the flow with a fictional ferry announcement, not the live news item.
+- **Sentry:** `convex/monitoring.ts` reports fixed error categories using the Node SDK, called from `convex/mcpHttp.ts` and `convex/firecrawl.ts`. One approved synthetic event from the local action reached Sentry as `CutroomError: mcp_exception`. `tests/research.test.ts` checks the SDK envelope in memory. Production reporting not verified.
 
 - **Convex:** hosts the MCP server, sign-in, private workspaces, drafts and public pages (`convex/convex.config.ts`, `convex/schema.ts`, `convex/mcp.ts`, `convex/workspace.ts`, `convex/http.ts`, `convex/crons.ts`)
 - **Anchor Browser:** reads brand websites, pages that a video names and published posts, and runs web research for the owner (`convex/anchor.ts`, `convex/research.ts`)
@@ -50,4 +50,4 @@ Added Grok Bot, Grok Build and Muse, with a one-message setup for Grok Bot and M
 Added a public brand kit page with the logo, app icon, colours, slogan, background, link preview and example LinkedIn and X posts. Logos download as SVG or PNG, and a click copies a colour. The name, slogan, logo and colours now come from one file, which the header, footer, browser icon and chat card also read. Every download was checked on the live page in Chromium; Safari and real phones are not verified (`convex/brand.ts`, `convex/pages.ts`, `convex/http.ts`, `tests/docs.test.ts`).
 
 ### 2026-12-28 - working tree
-Added a topic route alongside video intake, with a public search, dated evidence when available and links on each draft. Anchor Browser still handles known pages. Added a direct Sentry Node action for selected hosted failures and updated the website, privacy disclosures and assistant guide. Local tests use stand-ins; new live partner calls, production and competition submission are not verified (`convex/mcp.ts`, `convex/draftsApp.ts`, `convex/pages.ts`, `convex/site.ts`, `tests/research.test.ts`).
+Added topic research alongside video intake, with dates when available and links on each draft. Anchor Browser still handles known pages. Added a direct Sentry Node action and updated the site, privacy disclosures and assistant guide. Verified Firecrawl and Sentry from a local harness, then made the budget span calendar boundaries because provider months can start mid-month. No new live Anchor check, production release or submission (`convex/mcp.ts`, `convex/draftsApp.ts`, `convex/pages.ts`, `convex/site.ts`, `tests/research.test.ts`).

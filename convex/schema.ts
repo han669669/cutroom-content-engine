@@ -26,8 +26,7 @@ const skillIdValidator = v.union(
 export default defineSchema({
   researchBudgets: defineTable({
     businessId: v.string(),
-    month: v.string(),
-    credits: v.number(),
+    charges: v.array(v.object({ at: v.number(), credits: v.number() })),
     lease: v.optional(v.string()),
     until: v.optional(v.number()),
     cacheKey: v.optional(v.string()),

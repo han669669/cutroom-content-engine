@@ -91,7 +91,7 @@ it("gives the limits and tool counts that the code applies", () => {
   for (const fact of [
     `\`${tools.length}\` tools (\`${OWNER_TOOLS.size}\` for the owner only)`,
     `\`${writesPerMinute}\`/min write limit`,
-    `${RUN_CREDITS} credits per run, ${WORKSPACE_CREDITS} per workspace and ${MONTHLY_CREDITS} shared per UTC month`,
+    `${RUN_CREDITS} credits per run, ${WORKSPACE_CREDITS} per workspace and ${MONTHLY_CREDITS} shared per rolling 31 days`,
     `${dayMb} MB each day and ${totalMb} MB in total for one workspace`,
     `${allDayMb} MB each day and ${allTotalMb} MB in total for all guests`,
     `can read ${GUEST_WORKSPACE_DAY_PAGES} web pages each day, and all guests together ${GUEST_DAY_PAGES} each day and ${GUEST_MONTH_PAGES} each month`,
