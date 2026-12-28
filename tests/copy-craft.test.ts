@@ -33,12 +33,14 @@ describe("copy checks", () => {
     expect(quotes('"I saw the photo," he said.')).toHaveLength(1);
     for (const real of ['"I saw the photograph," he said.', "“Don’t you want it … after 41 years?”", 'We call it "the jam".']) expect(quotes(real)).toEqual([]);
     expect(checkCopy('He said, "This jam changed my life."')).toEqual([]);
+    expect(checkCopy('"We sold 1200 jars at the café."', "<v Tom>We sold 1,200\n<v Tom>jars at the cafe\u0301.")).toEqual([]);
   });
 
   it("warns when two channels get almost the same post for one video", () => {
     const post = "Mina burned her first batch, then sold out by noon. She bakes 12 loaves a day. She put one loaf beside the window and let the light do the work.";
     const d = (externalId: string, channel: "linkedin_company" | "x_company" | "contra_community", body: string, extra = {}) => ({ externalId, channel, body, status: "in_review", mediaItemId: "m1", ...extra });
-    const li = d("li", "linkedin_company", `${post}\n\nThe burned batch stayed in the video, because it is true.`);
+    const link = "https://example.com/news/2026/12/how-a-small-bakery-sold-out-by-noon-with-one-video";
+    const li = d("li", "linkedin_company", `${post}\n\nThe burned batch stayed in the video, because it is true. ${link}`);
     expect([...sameTextWarnings([li, d("x", "x_company", post.toUpperCase())]).keys()]).toEqual(["li", "x"]);
     expect(sameTextWarnings([li, d("x", "x_company", post)]).get("x")).toContain("LinkedIn draft");
     for (const other of [
@@ -47,6 +49,7 @@ describe("copy checks", () => {
       d("x", "x_company", post, { mediaItemId: "m2" }),
       d("x", "x_company", post, { status: "rejected" }),
       d("li2", "linkedin_company", post),
+      d("x", "x_company", `Bread at noon. ${link}`),
     ]) expect(sameTextWarnings([li, other]).size).toBe(0);
     expect([...sameTextWarnings([li, d("x", "x_company", post, { status: "published" })]).keys()]).toEqual(["li"]);
     expect(sameTextWarnings(buildSeedDatabase().drafts.map((s) => ({ ...s, externalId: s.id }))).size).toBe(0);

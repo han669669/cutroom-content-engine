@@ -73,7 +73,9 @@ function wordNumbers(text: string): string[] {
 // Capitals, punctuation, curly quotes and "forty-one" or "41" do not make a quote different.
 function plainWords(text: string): string {
   return text
+    .normalize("NFC")
     .toLowerCase()
+    .replace(/(\d),(?=\d)/g, "$1")
     .replace(NUMBER_WORDS, (n) => wordNumbers(n)[0]!)
     .replace(/['’]/g, "")
     .replace(/[^\p{L}\p{N}]+/gu, " ")
@@ -82,8 +84,8 @@ function plainWords(text: string): string {
 
 /** Quotes of 3 words or more that the source does not contain. Shorter ones are mostly names and labels. */
 function unknownQuotes(body: string, facts: string): string[] {
-  // The number and time lines of a caption file can stand in the middle of a quote.
-  const known = ` ${plainWords(facts.replace(/^[\d \t\r>-]+$/gm, " "))} `;
+  // The number lines, time lines and speaker tags of a caption file can stand in the middle of a quote.
+  const known = ` ${plainWords(facts.replace(/^[\d \t\r>-]+$|<[^<>\n]*>/gm, " "))} `;
   return [...body.matchAll(/"([^"\n]+)"|“([^”\n]+)”/g)]
     .map((m) => (m[1] ?? m[2])!.trim())
     .filter((quote) => plainWords(quote).split(" ").length >= 3)
@@ -93,7 +95,7 @@ function unknownQuotes(body: string, facts: string): string[] {
 const CHANNEL_NAMES: Record<ChannelId, string> = { linkedin_company: "LinkedIn", x_company: "X", contra_community: "Contra" };
 
 function threeWordRuns(text: string): Set<string> {
-  const words = plainWords(text).split(" ");
+  const words = plainWords(text.replace(/https?:\/\/\S+/g, " ")).split(" ");
   return new Set(words.slice(2).map((_, i) => words.slice(i, i + 3).join(" ")));
 }
 
