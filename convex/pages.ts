@@ -743,10 +743,6 @@ a:hover > .out, a:focus-visible > .out { transform: translate(2px, -2px); }
 .services > div { padding: 24px; border-radius: 16px; background: var(--surface); box-shadow: 0 0 0 1px var(--ring); }
 .services h3 { display: flex; align-items: center; gap: 10px; margin: 0 0 8px; font-size: 20px; font-weight: 600; letter-spacing: -0.02em; }
 .services h3 img { aspect-ratio: 1; border-radius: 6px; }
-.research-example { padding: clamp(22px, 4vw, 44px); border-radius: 24px; background: var(--sunken); }
-.research-example h2 { margin: 0 0 12px; text-wrap: balance; }
-.research-example p { max-width: 55ch; line-height: 1.55; margin: 0 0 20px; color: var(--ink-2); }
-.research-example blockquote { max-width: 42ch; margin: 0 0 24px; padding-left: 16px; border-left: 3px solid var(--cut); font-size: clamp(18px, 2.5vw, 24px); line-height: 1.35; }
 .services dl { margin: 0; }
 .services dl > div { padding: 8px 0; }
 .services dt { font-size: 13px; color: var(--ink-3); }
@@ -1177,14 +1173,6 @@ export function renderLandingPage(): string {
         </div>
       </section>
 
-      <section class="section research-example">
-        <h2>No video today?</h2>
-        <p>Ask your assistant to check the news first. Try this:</p>
-        <blockquote>What changed in Singapore transport this week? Show me dates and links. Then draft a short LinkedIn post.</blockquote>
-        <p>Review the sources. Pick one idea. You decide what to post.</p>
-        <a class="btn btn-primary" href="/connect">Connect your assistant</a>
-      </section>
-
       <section class="section about">
         <h2>What is Cutroom?</h2>
         <p>A free MCP server that turns a video or topic into posts that sound like you.</p>
@@ -1397,10 +1385,6 @@ export function renderConnectPage(mcpUrl: string): string {
 
       ${HOW_IT_WORKS}
 
-      <section class="section research-example">
-        <h2>Try a topic instead</h2>
-        <p>Send “Find recent sources on a public topic. Ask me before searching.” Check the dates and links, then ask for a post or an X thread.</p>
-      </section>
       <p class="page-links">Already connected? <a href="/connect/settings">Open your settings</a></p>
 
       ${SITE_FOOTER}
