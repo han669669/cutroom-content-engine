@@ -13,7 +13,7 @@
 - **Auth:** Other (@convex-dev/mcp)
 - **AI models:** none
 - **Started:** 2026-12-25T11:28:50Z
-- **Last updated:** 2026-12-28T07:02:40Z
+- **Last updated:** 2026-12-28T07:30:19Z
 
 ## Partner evidence
 
@@ -53,3 +53,6 @@ Added a public brand kit page with the logo, app icon, colours, slogan, backgrou
 Review follow-up: excluded provider-routed domains before page reads, corrected unexpected charge accounting and queued error delivery outside the request. Regression cases in `tests/research.test.ts` use mocks. The earlier live checks did not exercise these follow-up changes.
 
 Added topic research alongside video intake, with dates when available and links on each draft. Anchor Browser still handles known pages. Added a direct Sentry Node action and updated the site, privacy disclosures and assistant guide. Verified Firecrawl and Sentry from a local harness, then made the budget span calendar boundaries because provider months can start mid-month. Released to production, where the public pages, sign-in discovery and `/mcp` sign-in check respond correctly. A guest sign-in on the live site ran one topic search, saved a draft with its source and deleted the workspace. One test event, started by hand, reached Sentry from production; a report from a real failure is not verified (`convex/mcp.ts`, `convex/draftsApp.ts`, `convex/pages.ts`, `convex/site.ts`, `tests/research.test.ts`).
+
+### 2026-12-28 - working tree
+Removed the topic examples from the home and Connect pages, because they distracted from the video flow. Topic research itself still works (`convex/pages.ts`).
