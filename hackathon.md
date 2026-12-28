@@ -13,7 +13,7 @@
 - **Auth:** Other (@convex-dev/mcp)
 - **AI models:** none
 - **Started:** 2026-12-25T11:28:50Z
-- **Last updated:** 2026-12-28T06:32:04Z
+- **Last updated:** 2026-12-28T06:55:14Z
 
 ## Partner evidence
 
@@ -49,7 +49,7 @@ Added Grok Bot, Grok Build and Muse, with a one-message setup for Grok Bot and M
 ### 2026-12-27 - e4cbce4
 Added a public brand kit page with the logo, app icon, colours, slogan, background, link preview and example LinkedIn and X posts. Logos download as SVG or PNG, and a click copies a colour. The name, slogan, logo and colours now come from one file, which the header, footer, browser icon and chat card also read. Every download was checked on the live page in Chromium; Safari and real phones are not verified (`convex/brand.ts`, `convex/pages.ts`, `convex/http.ts`, `tests/docs.test.ts`).
 
-### 2026-12-28 - working tree
+### 2026-12-28 - 4c3136d
 Review follow-up: excluded provider-routed domains before page reads, corrected unexpected charge accounting and queued error delivery outside the request. Regression cases in `tests/research.test.ts` use mocks. The earlier live checks did not exercise these follow-up changes.
 
-Added topic research alongside video intake, with dates when available and links on each draft. Anchor Browser still handles known pages. Added a direct Sentry Node action and updated the site, privacy disclosures and assistant guide. Verified Firecrawl and Sentry from a local harness, then made the budget span calendar boundaries because provider months can start mid-month. No new live Anchor check, production release or submission (`convex/mcp.ts`, `convex/draftsApp.ts`, `convex/pages.ts`, `convex/site.ts`, `tests/research.test.ts`).
+Added topic research alongside video intake, with dates when available and links on each draft. Anchor Browser still handles known pages. Added a direct Sentry Node action and updated the site, privacy disclosures and assistant guide. Verified Firecrawl and Sentry from a local harness, then made the budget span calendar boundaries because provider months can start mid-month. Released to production, where the public pages, sign-in discovery and `/mcp` sign-in check respond correctly. Firecrawl search, Sentry reporting and signed-in use are not verified in production (`convex/mcp.ts`, `convex/draftsApp.ts`, `convex/pages.ts`, `convex/site.ts`, `tests/research.test.ts`).
