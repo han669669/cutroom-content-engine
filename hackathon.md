@@ -13,11 +13,11 @@
 - **Auth:** Other (@convex-dev/mcp)
 - **AI models:** none
 - **Started:** 2026-12-25T11:28:50Z
-- **Last updated:** 2026-12-28T06:55:14Z
+- **Last updated:** 2026-12-28T06:57:49Z
 
 ## Partner evidence
 
-- **Firecrawl:** v2 Search and selected Scrape in `convex/firecrawl.ts`, shared reservations in `convex/researchBudget.ts`. One approved local MCP run reached both real endpoints (HTTP 200), used three credits and saved a linked draft locally. `tests/hosted-flow.test.ts` reproduces the flow with a fictional ferry announcement, not the live news item.
+- **Firecrawl:** v2 Search and selected Scrape in `convex/firecrawl.ts`, shared reservations in `convex/researchBudget.ts`. One approved local MCP run reached both real endpoints (HTTP 200), used three credits and saved a linked draft locally. `tests/hosted-flow.test.ts` reproduces the flow with a fictional ferry announcement, not the live news item. One approved search on the live site, through guest sign-in, returned a dated news page and saved a draft with its link.
 - **Sentry:** `convex/monitoring.ts` reports fixed error categories using the Node SDK, called from `convex/mcpHttp.ts` and `convex/firecrawl.ts`. One approved synthetic event from the local action reached Sentry as `CutroomError: mcp_exception`. `tests/research.test.ts` checks the SDK envelope in memory. Production reporting not verified.
 
 - **Convex:** hosts the MCP server, sign-in, private workspaces, drafts and public pages (`convex/convex.config.ts`, `convex/schema.ts`, `convex/mcp.ts`, `convex/workspace.ts`, `convex/http.ts`, `convex/crons.ts`)
@@ -52,4 +52,4 @@ Added a public brand kit page with the logo, app icon, colours, slogan, backgrou
 ### 2026-12-28 - 4c3136d
 Review follow-up: excluded provider-routed domains before page reads, corrected unexpected charge accounting and queued error delivery outside the request. Regression cases in `tests/research.test.ts` use mocks. The earlier live checks did not exercise these follow-up changes.
 
-Added topic research alongside video intake, with dates when available and links on each draft. Anchor Browser still handles known pages. Added a direct Sentry Node action and updated the site, privacy disclosures and assistant guide. Verified Firecrawl and Sentry from a local harness, then made the budget span calendar boundaries because provider months can start mid-month. Released to production, where the public pages, sign-in discovery and `/mcp` sign-in check respond correctly. Firecrawl search, Sentry reporting and signed-in use are not verified in production (`convex/mcp.ts`, `convex/draftsApp.ts`, `convex/pages.ts`, `convex/site.ts`, `tests/research.test.ts`).
+Added topic research alongside video intake, with dates when available and links on each draft. Anchor Browser still handles known pages. Added a direct Sentry Node action and updated the site, privacy disclosures and assistant guide. Verified Firecrawl and Sentry from a local harness, then made the budget span calendar boundaries because provider months can start mid-month. Released to production, where the public pages, sign-in discovery and `/mcp` sign-in check respond correctly. A guest sign-in on the live site ran one topic search, saved a draft with its source and deleted the workspace. Sentry reporting is not verified in production (`convex/mcp.ts`, `convex/draftsApp.ts`, `convex/pages.ts`, `convex/site.ts`, `tests/research.test.ts`).
