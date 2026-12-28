@@ -55,7 +55,7 @@ export const COST_QUESTIONS: Question[] = [
   { q: "How do I leave?", a: `Delete everything in ${SETTINGS_LINK}. Nothing to cancel.` },
   {
     q: "What do you keep?",
-    a: `Your voice, video notes, drafts and connected app names. To stop abuse, also a scrambled network address for 24 hours, and a rough network group that about a million addresses share. One cookie holds your key. <a href="/subprocessors">Who handles it</a>`,
+    a: `Your voice, video notes, drafts and connected app names. To stop abuse, also a scrambled network address for 24 hours, and a rough network group that about a million addresses share. The group's research credit count stays for up to 31 days, even after you delete your workspace. One cookie holds your key. <a href="/subprocessors">Who handles it</a>`,
   },
   { q: "What if I lose my key?", a: `It is gone. We have no email for you, so save a copy in ${SETTINGS_LINK}.` },
   { q: "Who made this?", a: `<a href="${STUDIO_URL}">a11 Studio</a>, a small video studio in Singapore. We built it for our own posts. The code is on <a href="${GITHUB_URL}" target="_blank" rel="noreferrer">GitHub</a>.` },

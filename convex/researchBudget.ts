@@ -9,6 +9,7 @@ export const WORKSPACE_CREDITS = 30;
 export const NETWORK_CREDITS = 150;
 export const RUN_CREDITS = 3;
 const SHARED = "all";
+const LEASE_MS = 60_000;
 const CACHE_MS = 30 * 60_000;
 const WINDOW_MS = 31 * 24 * 60 * 60_000;
 
@@ -43,14 +44,14 @@ export const reserve = internalMutation({
       { row: shared, scope: SHARED, cap: MONTHLY_CREDITS, whose: "All Cutroom users together have" },
     ];
     const network = await networkScope(ctx, businessId);
-    if (network) limits.push({ row: await budget(ctx, network), scope: network, cap: NETWORK_CREDITS, whose: "Workspaces from your network together have" });
+    if (network) limits.push({ row: await budget(ctx, network), scope: network, cap: NETWORK_CREDITS, whose: "Your network group has" });
     const changes = [];
     for (const { row, scope, cap, whose } of limits) {
       const charges = row?.charges.filter(charge => charge.at > now - WINDOW_MS) ?? [];
       if (charges.reduce((sum, charge) => sum + charge.credits, RUN_CREDITS) > cap) {
         return { error: `${whose} no research credits left for now. Use a source you already have. The rest of Cutroom still works.` };
       }
-      const until = now + 60_000;
+      const until = now + LEASE_MS;
       charges.push({ at: until, credits: RUN_CREDITS });
       changes.push({ row, values: { businessId: scope, charges, lease, until } });
     }
@@ -58,7 +59,20 @@ export const reserve = internalMutation({
       if (row) await ctx.db.patch(row._id, values);
       else await ctx.db.insert("researchBudgets", values);
     }
+    if (network) await ctx.scheduler.runAfter(WINDOW_MS + LEASE_MS, internal.researchBudget.forgetNetwork, { network });
     return { reserved: true };
+  },
+});
+
+// A network row outlives its workspaces, so it must not keep search times for longer than the limit needs them.
+export const forgetNetwork = internalMutation({
+  args: { network: v.string() },
+  handler: async (ctx, { network }) => {
+    const row = await budget(ctx, network);
+    if (!row) return;
+    const charges = row.charges.filter(charge => charge.at > Date.now() - WINDOW_MS);
+    if (charges.length) await ctx.db.patch(row._id, { charges });
+    else await ctx.db.delete(row._id);
   },
 });
 

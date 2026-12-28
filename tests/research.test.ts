@@ -220,3 +220,28 @@ it("still records the real cost when the person deletes the workspace during a s
   // The network keeps the full reservation, so a deletion never gives credits back.
   expect(rows.find(row => row.businessId.startsWith("network:"))!.charges[0].credits).toBe(3);
 });
+
+it("forgets a quiet network after 31 days, and keeps newer charges", async () => {
+  vi.useFakeTimers();
+  await join("203.0.113.7", "ws_first");
+  await join("203.0.113.7", "ws_second");
+  await spend("ws_first");
+  const network = () => t.run(async ctx => (await ctx.db.query("researchBudgets").collect()).find(row => row.businessId.startsWith("network:")));
+  const wait = async (days: number) => {
+    // The stand-in scheduler cannot wait more than 24 days, so this runs the step on its date.
+    vi.setSystemTime(Date.now() + days * 86_400_000);
+    await t.mutation(internal.researchBudget.forgetNetwork, { network: name });
+  };
+  const name = (await network())!.businessId;
+  const steps = await t.run(ctx => ctx.db.system.query("_scheduled_functions").collect());
+  const dates = steps.filter(step => step.name.includes("forgetNetwork")).map(step => step.scheduledTime);
+  expect(dates).toHaveLength(10);
+  expect(Math.min(...dates)).toBeGreaterThan(Date.now() + 31 * 86_400_000);
+  await wait(20);
+  await spend("ws_second");
+  expect((await network())!.charges).toHaveLength(20);
+  await wait(12);
+  expect((await network())!.charges).toHaveLength(10);
+  await wait(20);
+  expect(await network()).toBeNull();
+});
