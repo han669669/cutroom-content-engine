@@ -29,6 +29,7 @@ beforeEach(() => {
     const url = new URL(input);
     const route = url.origin === "https://publish.x.com" ? "X" : `${init.method} ${url.pathname}${url.search}`;
     if (route !== "X") expect(url.origin).toBe("https://api.anchorbrowser.io");
+    if (route === "X") expect(url.searchParams.get("url")).toMatch(/\/status\/12$/);
     if (route === "X") expect(new Headers(init.headers).has("anchor-api-key")).toBe(false);
     calls.push({ route, body: init.body ? JSON.parse(String(init.body)) : null, key: new Headers(init.headers).get("anchor-api-key") });
     const reply = replies[route];
@@ -167,7 +168,7 @@ it("reads an X post from X's own embed address, without Anchor credits", async (
   const ana = await connect(guest("a"));
   const { results } = await call(ana, "save_content_drafts", { drafts: [{ channel: "x_company", title: "T", topHook: "H", body: "Nobody asked for this video. We made it anyway." }] });
   const externalId = results[0].externalId;
-  await call(ana, "update_draft_status", { externalId, status: "published", publishedUrl: "https://x.com/tide/status/12?s=20" });
+  await call(ana, "update_draft_status", { externalId, status: "published", publishedUrl: "https://x.com/tide/status/12/video/1?s=20" });
   const embed = (text: string) => () => Response.json({ html: `<blockquote><p>${text} <a href="https://t.co/a">https://t.co/a</a></p>&mdash; Tide (@tide)</blockquote>` });
 
   replies.X = embed("Nobody asked for this video. We made it anyway.");
@@ -179,6 +180,9 @@ it("reads an X post from X's own embed address, without Anchor credits", async (
   replies.X = embed("Nobody asked for this video.");
   expect((await call(ana, "read_web_pages", { urls: ["https://twitter.com/tide/status/12"] })).pages[0].text).toContain("Nobody asked for this video.");
   expect(sent(UNLOCK)).toEqual([]);
+  // X swaps a bare domain for its own link. Other sites keep it, so there a changed domain still counts.
+  expect(comparePost("See more at a11studio.pro today.", '<p>See more at <a href="https://t.co/a">https://t.co/a</a> today.</p>').match).toBe("same");
+  expect(comparePost("Nobody asked for this video.\nSee a11studio.pro.", "<p>Nobody asked for this video.</p><p>See other.pro.</p>").match).toBe("different");
 });
 
 it("never calls a sign-in or block page a different post", () => {
