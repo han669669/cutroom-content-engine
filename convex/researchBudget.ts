@@ -71,7 +71,8 @@ export const settle = internalMutation({
     const rows = [shared, own, ...(network ? [await budget(ctx, network)] : [])];
     if (!Number.isSafeInteger(credits) || credits < 1) return;
     const leased = rows.filter(row => row !== null && row.lease === lease) as NonNullable<typeof own>[];
-    if (leased.length < rows.length) return;
+    // The person can delete the workspace during a search. The shared count must still get the real cost.
+    if (!leased.some(row => row.businessId === SHARED)) return;
     for (const row of leased) {
       await ctx.db.patch(row._id, {
         lease: undefined, until: undefined,

@@ -206,3 +206,17 @@ it("lets only one of many simultaneous requests take the last shared credits", a
   const shared = await t.run(ctx => ctx.db.query("researchBudgets").withIndex("by_business", q => q.eq("businessId", "all")).unique());
   expect(shared!.charges.reduce((sum, charge) => sum + charge.credits, 0)).toBe(MONTHLY_CREDITS);
 });
+
+it("still records the real cost when the person deletes the workspace during a search", async () => {
+  await join("203.0.113.7", "ws_gone");
+  const gone = { businessId: "ws_gone", cacheKey: "key", lease: "gone" };
+  await t.mutation(internal.researchBudget.reserve, gone);
+  await t.mutation(internal.workspace.remove, { keyHash: "ws_gone" });
+  await t.mutation(internal.workspace.removeRecords, { workspaceId: "ws_gone" });
+  await t.mutation(internal.researchBudget.settle, { ...gone, credits: 8, result: "{}" });
+  const rows = await t.run(ctx => ctx.db.query("researchBudgets").collect());
+  expect(rows.map(row => row.businessId)).not.toContain("ws_gone");
+  expect(rows.find(row => row.businessId === "all")!.charges[0].credits).toBe(8);
+  // The network keeps the full reservation, so a deletion never gives credits back.
+  expect(rows.find(row => row.businessId.startsWith("network:"))!.charges[0].credits).toBe(3);
+});
