@@ -9,6 +9,8 @@ export const DAY_CREDITS = 100;
 export const WORKSPACE_CREDITS = 30;
 // Five full workspaces. A home or an office can share it, but one network cannot use most of MONTHLY_CREDITS.
 export const NETWORK_CREDITS = 150;
+// Over any 24 hours, so that one network cannot use all of DAY_CREDITS and block everyone else.
+export const NETWORK_DAY_CREDITS = 30;
 export const RUN_CREDITS = 3;
 const SHARED = "all";
 const LEASE_MS = 60_000;
@@ -43,24 +45,24 @@ export const reserve = internalMutation({
       return { error: "Research is busy. Try again in a minute." };
     }
     const limits = [
-      { row: own, scope: businessId, cap: WORKSPACE_CREDITS, whose: "This workspace has" },
-      { row: shared, scope: SHARED, cap: MONTHLY_CREDITS, whose: "All Cutroom users together have" },
+      { row: own, scope: businessId, cap: WORKSPACE_CREDITS, dayCap: WORKSPACE_CREDITS, whose: "This workspace has" },
+      { row: shared, scope: SHARED, cap: MONTHLY_CREDITS, dayCap: DAY_CREDITS, whose: "All Cutroom users together have" },
     ];
     const network = await networkScope(ctx, businessId);
-    if (network) limits.push({ row: await budget(ctx, network), scope: network, cap: NETWORK_CREDITS, whose: "Your network group has" });
+    if (network) limits.push({ row: await budget(ctx, network), scope: network, cap: NETWORK_CREDITS, dayCap: NETWORK_DAY_CREDITS, whose: "Your network group has" });
     const changes = [];
-    for (const { row, scope, cap, whose } of limits) {
+    for (const { row, scope, cap, dayCap, whose } of limits) {
       const charges = row?.charges.filter(charge => charge.at > now - WINDOW_MS) ?? [];
       if (charges.reduce((sum, charge) => sum + charge.credits, RUN_CREDITS) > cap) {
         return { error: `${whose} no research credits left for now. Use a source you already have. The rest of Cutroom still works.` };
       }
+      const today = charges.filter(charge => charge.at > now - DAY_MS);
+      if (today.reduce((sum, charge) => sum + charge.credits, RUN_CREDITS) > dayCap) {
+        return { error: `${whose} no research credits left for today. Try again tomorrow, or use a source you already have. The rest of Cutroom still works.` };
+      }
       const until = now + LEASE_MS;
       charges.push({ at: until, credits: RUN_CREDITS });
       changes.push({ row, values: { businessId: scope, charges, lease, until } });
-    }
-    const today = shared?.charges.filter(charge => charge.at > now - DAY_MS) ?? [];
-    if (today.reduce((sum, charge) => sum + charge.credits, RUN_CREDITS) > DAY_CREDITS) {
-      return { error: "All Cutroom users together have no research credits left for today. Try again tomorrow, or use a source you already have. The rest of Cutroom still works." };
     }
     for (const { row, values } of changes) {
       if (row) await ctx.db.patch(row._id, values);

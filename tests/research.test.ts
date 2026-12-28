@@ -2,7 +2,7 @@ import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { convexTest } from "convex-test";
 import schema from "../convex/schema";
 import { internal } from "./convex/generated-api";
-import { DAY_CREDITS, MONTHLY_CREDITS, NETWORK_CREDITS, WORKSPACE_CREDITS } from "../convex/researchBudget";
+import { DAY_CREDITS, MONTHLY_CREDITS, NETWORK_CREDITS, NETWORK_DAY_CREDITS, WORKSPACE_CREDITS } from "../convex/researchBudget";
 import { reportFailure } from "../convex/reportFailure";
 
 const modules = import.meta.glob(["../convex/**/*.ts", "./convex/**/*.ts"]);
@@ -144,8 +144,8 @@ it("only sends the fixed error classification through the real SDK with an in-me
 const join = (ip: string | undefined, workspaceId: string) =>
   t.withRequestMetadata({ ip: ip ?? null }).mutation(internal.workspace.create, { workspaceId, keyHash: workspaceId, access: "a" });
 
-/** Runs paid searches until the budget refuses, and returns the credits that were spent. Then 12 hours pass. */
-async function spend(businessId: string, hours = 12) {
+/** Runs paid searches until the budget refuses, and returns the credits that were spent. Then 25 hours pass. */
+async function spend(businessId: string, hours = 25) {
   if (!vi.isFakeTimers()) vi.useFakeTimers({ toFake: ["Date"] });
   for (let credits = 0; ; credits += 3) {
     const run = { businessId, cacheKey: "key", lease: crypto.randomUUID() };
@@ -265,4 +265,17 @@ it("stops several networks from using all shared credits in one day", async () =
   expect(await t.mutation(internal.researchBudget.reserve, { ...run, businessId: "ws_day_39" })).toHaveProperty("error");
   vi.setSystemTime(Date.now() + 2 * 3_600_000);
   expect(await t.mutation(internal.researchBudget.reserve, { ...run, businessId: "ws_day_39" })).toEqual({ reserved: true });
+});
+
+it("leaves most of each day's credits to other networks", async () => {
+  let used = 0;
+  for (let i = 0; i < 5; i += 1) {
+    await join("203.0.113.7", `ws_one_${i}`);
+    used += await spend(`ws_one_${i}`, 0);
+  }
+  expect(used).toBe(NETWORK_DAY_CREDITS);
+  const refused = await t.mutation(internal.researchBudget.reserve, { ...run, businessId: "ws_one_4" });
+  expect(refused.error).toContain("Your network group has no research credits left for today");
+  await join("198.51.100.9", "ws_other");
+  expect(await spend("ws_other", 0)).toBe(WORKSPACE_CREDITS);
 });
