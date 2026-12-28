@@ -1321,7 +1321,7 @@ export function renderConnectPage(mcpUrl: string): string {
   return `<!doctype html>
 <html lang="en">
 <head>
-  ${siteHead("/connect", "Connect Dodo to Claude, ChatGPT or Grok", "Add the Dodo by a11 Studio MCP server to Claude, ChatGPT, Grok, Muse or Claude Code. Clear steps for each app, with no email and no account.")}
+  ${siteHead("/connect", "Connect Dodo by a11 Studio to Claude, ChatGPT or Grok", "Add the Dodo by a11 Studio MCP server to Claude, ChatGPT, Grok, Muse or Claude Code. Clear steps for each app, with no email and no account.")}
   <noscript><style>.setup[hidden] { display: grid !important; } .grok-steps[hidden] { display: block !important; } .shell-tabs { position: absolute; visibility: hidden; }</style></noscript>
 </head>
 <body>
@@ -1512,7 +1512,7 @@ export function renderPricingPage(limits: PricingLimits): string {
   return `<!doctype html>
 <html lang="en">
 <head>
-  ${siteHead("/pricing", "Dodo pricing: free video to post drafts, no account", "Dodo is free. No email, no account and no payment card. See why, what you need, the limits, and answers about voice, editing and privacy.")}
+  ${siteHead("/pricing", "Dodo by a11 Studio pricing: free video to post drafts, no account", "Dodo is free. No email, no account and no payment card. See why, what you need, the limits, and answers about voice, editing and privacy.")}
   ${faqData()}
 </head>
 <body>
@@ -1645,7 +1645,7 @@ export function renderAboutPage(): string {
   return `<!doctype html>
 <html lang="en">
 <head>
-  ${siteHead("/about", `About ${NAME}: made by Han at a11 Studio`, "What it is, who it is for and how it works, in plain words. And who made it.")}
+  ${siteHead("/about", `About ${FULL_NAME}: made by Han`, "What it is, who it is for and how it works, in plain words. And who made it.")}
 </head>
 <body>
   ${siteNav()}
@@ -1698,7 +1698,7 @@ export function renderSubprocessorsPage(): string {
   return `<!doctype html>
 <html lang="en">
 <head>
-  ${siteHead("/subprocessors", "Dodo sub-processors: who handles your data", "Who handles your data, what each service receives and when. Also: the apps you choose yourself, and what a page visit loads.")}
+  ${siteHead("/subprocessors", "Dodo by a11 Studio sub-processors: who handles your data", "Who handles your data, what each service receives and when. Also: the apps you choose yourself, and what a page visit loads.")}
 </head>
 <body>
   ${siteNav()}
@@ -1800,7 +1800,7 @@ export function renderBrandPage(): string {
   return `<!doctype html>
 <html lang="en">
 <head>
-  ${siteHead("/brand", `${NAME} brand kit: logo, colours and link preview`, `The ${NAME} logo, app icon, colours, slogan and link preview, ready to copy or download.`)}
+  ${siteHead("/brand", `${FULL_NAME} brand kit: logo, colours and link preview`, `The ${NAME} logo, app icon, colours, slogan and link preview, ready to copy or download.`)}
 </head>
 <body>
   ${siteNav()}

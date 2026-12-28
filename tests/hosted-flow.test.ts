@@ -876,6 +876,9 @@ it("serves every photo from this deployment", async () => {
     const bytes = new Uint8Array(await response.arrayBuffer());
     expect(String.fromCharCode(...bytes.slice(photo.endsWith(".jpg") ? 6 : 8, photo.endsWith(".jpg") ? 10 : 12))).toBe(photo.endsWith(".jpg") ? "JFIF" : "WEBP");
   }
+  const [preview, oldPreview] = await Promise.all(["share-dodo", "share-cut"].map((name) => t.fetch(`/images/${name}.jpg`)));
+  expect(oldPreview.status).toBe(200);
+  expect(await oldPreview.arrayBuffer()).toEqual(await preview.arrayBuffer());
   expect((await t.fetch("/images/constructor")).status).toBe(404);
 });
 
