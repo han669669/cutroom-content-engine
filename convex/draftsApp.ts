@@ -369,7 +369,8 @@ ul { padding-left: 18px; color: var(--ink-2); }
 
   function videoView() {
     var card = el("section", { className: "card" }, [
-      el("h2", { textContent: "Add your video" }),
+      el("h2", { textContent: "Start with a topic or video" }),
+      button("Research a topic", function () { return say("Ask me for a public topic, time window and post format. Confirm the Firecrawl credit cost with me before research_topic. Show sources and dates before you draft."); }),
       el("p", { textContent: "Run our prompt with your video in Gemini. Paste the reply." }),
       el("div", { className: "row" }, [
         button("Copy prompt", function () { return copy(state.videoPrompt); }),
@@ -424,6 +425,11 @@ ul { padding-left: 18px; color: var(--ink-2); }
       return card;
     }
     card.append(el("div", { className: "body", textContent: d.body }));
+    if (d.urls && d.urls.length) {
+      var links = el("details", {}, [el("summary", { textContent: "Draft links (" + d.urls.length + ")" })]);
+      d.urls.forEach(function (url) { links.append(el("p", { className: "body", textContent: url })); });
+      card.append(links);
+    }
     if (d.issues.length) card.append(el("ul", { className: "issues" }, d.issues.map(function (i) { return el("li", { textContent: i }); })));
     var actions = [
       button("Copy", function () { return copy(d.body); }, true),
@@ -456,7 +462,7 @@ ul { padding-left: 18px; color: var(--ink-2); }
     var known = {}; sources.forEach(function (s) { known[s[0]] = true; });
     function groupOf(d) { return d.mediaItemId && known[d.mediaItemId] ? d.mediaItemId : ""; }
     if (state.drafts.some(function (d) { return !groupOf(d); })) sources.push(["", "Other drafts"]);
-    if (!sources.length) return [el("section", { className: "card" }, [el("h2", { textContent: "No drafts yet" }), el("p", { textContent: "Add a video first." })])];
+    if (!sources.length) return [el("section", { className: "card" }, [el("h2", { textContent: "No drafts yet" }), el("p", { textContent: "Start with a public topic or add a video." })])];
     if (!sources.some(function (s) { return s[0] === sourceId; })) sourceId = sources[0][0];
     if (sources.length > 1) {
       var select = el("select", {}, sources.map(function (s) { return el("option", { value: s[0], textContent: s[1] }); }));

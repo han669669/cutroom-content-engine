@@ -1,6 +1,12 @@
 import { appData, COST_QUESTIONS, DRAFT_QUESTIONS, faqData, GITHUB_URL, siteUrl, type PricingLimits, type Question } from "./site";
 import { BRAND_FILES, BRAND_MARK, CUT, FAVICON_LINK, INK, NAME, PAPER, RIVER, SLOGAN } from "./brand";
 import { LOGOS } from "./logos";
+import { partnerMarks } from "./partnerMarks";
+import { MONTHLY_CREDITS, WORKSPACE_CREDITS, RUN_CREDITS } from "./researchBudget";
+
+function provider(name: keyof typeof partnerMarks) {
+  return `<h3><img width="28" height="28" alt="" src="${partnerMarks[name]}" />${name}</h3>`;
+}
 
 export function escapeHtml(value: string): string {
   return value
@@ -732,9 +738,15 @@ a:hover > .out, a:focus-visible > .out { transform: translate(2px, -2px); }
 .doc { padding-top: 56px; }
 .doc h1 { margin: 0 0 14px; font-size: clamp(32px, 6vw, 48px); line-height: 1.08; letter-spacing: -0.035em; font-weight: 600; }
 .doc h1 + .lead { margin-bottom: 48px; }
-.services { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); gap: 20px; }
+.services { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
+@media (max-width: 720px) { .services { grid-template-columns: 1fr; } }
 .services > div { padding: 24px; border-radius: 16px; background: var(--surface); box-shadow: 0 0 0 1px var(--ring); }
-.services h3 { margin: 0 0 8px; font-size: 20px; font-weight: 600; letter-spacing: -0.02em; }
+.services h3 { display: flex; align-items: center; gap: 10px; margin: 0 0 8px; font-size: 20px; font-weight: 600; letter-spacing: -0.02em; }
+.services h3 img { aspect-ratio: 1; border-radius: 6px; }
+.research-example { padding: clamp(22px, 4vw, 44px); border-radius: 24px; background: var(--sunken); }
+.research-example h2 { margin: 0 0 12px; text-wrap: balance; }
+.research-example p { max-width: 55ch; line-height: 1.55; margin: 0 0 20px; color: var(--ink-2); }
+.research-example blockquote { max-width: 42ch; margin: 0 0 24px; padding-left: 16px; border-left: 3px solid var(--cut); font-size: clamp(18px, 2.5vw, 24px); line-height: 1.35; }
 .services dl { margin: 0; }
 .services dl > div { padding: 8px 0; }
 .services dt { font-size: 13px; color: var(--ink-3); }
@@ -1087,7 +1099,7 @@ export function renderLandingPage(): string {
   return `<!doctype html>
 <html lang="en">
 <head>
-  ${siteHead("/", HOME_TITLE, "One video in, three drafts you'd actually post, in your own voice. Works in Claude, ChatGPT or Grok Build. Free, with no account.")}
+  ${siteHead("/", HOME_TITLE, "Start with a video or a public topic. Check recent sources and draft LinkedIn, X and Contra posts in your voice. You post by hand.")}
   ${appData()}
 </head>
 <body>
@@ -1165,9 +1177,17 @@ export function renderLandingPage(): string {
         </div>
       </section>
 
+      <section class="section research-example">
+        <h2>No video today?</h2>
+        <p>Ask your assistant to check the news first. Try this:</p>
+        <blockquote>What changed in Singapore transport this week? Show me dates and links. Then draft a short LinkedIn post.</blockquote>
+        <p>Review the sources. Pick one idea. You decide what to post.</p>
+        <a class="btn btn-primary" href="/connect">Connect your assistant</a>
+      </section>
+
       <section class="section about">
         <h2>What is Cutroom?</h2>
-        <p>A free MCP server that turns your video into posts that sound like you.</p>
+        <p>A free MCP server that turns a video or topic into posts that sound like you.</p>
         <ul class="works-in" aria-label="Works in">
           <li><span class="logo">${LOGOS.claude}</span>Claude</li>
           <li><span class="logo">${LOGOS.chatgpt}</span>ChatGPT</li>
@@ -1377,6 +1397,10 @@ export function renderConnectPage(mcpUrl: string): string {
 
       ${HOW_IT_WORKS}
 
+      <section class="section research-example">
+        <h2>Try a topic instead</h2>
+        <p>Send “Find recent sources on a public topic. Ask me before searching.” Check the dates and links, then ask for a post or an X thread.</p>
+      </section>
       <p class="page-links">Already connected? <a href="/connect/settings">Open your settings</a></p>
 
       ${SITE_FOOTER}
@@ -1518,6 +1542,7 @@ export function renderPricingPage(limits: PricingLimits): string {
           <div><dt>Storage each day</dt><dd>${limits.dayMb} MB</dd></div>
           <div><dt>Changes each minute</dt><dd>${limits.writesPerMinute}</dd></div>
           <div><dt>Web pages read each day</dt><dd>${limits.dayPages}</dd></div>
+          <div><dt>Topic credits per month</dt><dd>${WORKSPACE_CREDITS}</dd></div>
         </dl>
         <details class="fine">
           <summary>Fine print</summary>
@@ -1525,6 +1550,7 @@ export function renderPricingPage(limits: PricingLimits): string {
             <li>1 MB is about 70,000 English words. Each saved edit counts.</li>
             <li>All free users share ${limits.allDayMb} MB a day and ${limits.allTotalMb} MB in total.</li>
             <li>All free users share ${limits.allDayPages} web pages a day and ${limits.allMonthPages} a month.</li>
+            <li>Topic research uses up to ${RUN_CREDITS} credits per request. Everyone shares ${MONTHLY_CREDITS} credits per UTC month. No top-ups.</li>
             <li>Storage full? You can still read and copy your drafts.</li>
           </ul>
         </details>
@@ -1550,7 +1576,7 @@ export function renderSubprocessorsPage(): string {
   return `<!doctype html>
 <html lang="en">
 <head>
-  ${siteHead("/subprocessors", "Cutroom sub-processors: who handles your data", "The two services that handle Cutroom data, what each one receives and when. Also: the apps you choose yourself, and what a page visit loads.")}
+  ${siteHead("/subprocessors", "Cutroom sub-processors: who handles your data", "Who handles your data, what each service receives and when. Also: the apps you choose yourself, and what a page visit loads.")}
 </head>
 <body>
   ${siteNav()}
@@ -1558,13 +1584,13 @@ export function renderSubprocessorsPage(): string {
   <main>
     <div class="wrap doc">
       <h1>Sub-processors</h1>
-      <p class="lead">Two services handle your data. Checked against the code on 27 December 2026.</p>
+      <p class="lead">What each service receives and when. Optional services need configuration.</p>
 
       <section class="section">
         <h2>Services that Cutroom uses</h2>
         <div class="services">
           <div>
-            <h3>Convex</h3>
+            ${provider("Convex")}
             <dl>
               <div><dt>Job</dt><dd>Runs Cutroom and stores your workspace.</dd></div>
               <div><dt>Receives</dt><dd>Your voice, video notes, drafts, connected app names and network address.</dd></div>
@@ -1573,12 +1599,30 @@ export function renderSubprocessorsPage(): string {
             </dl>
           </div>
           <div>
-            <h3>Anchor Browser</h3>
+            ${provider("Anchor Browser")}
             <dl>
               <div><dt>Job</dt><dd>Reads public web pages. Researches questions for the site owner.</dd></div>
               <div><dt>Receives</dt><dd>Page addresses, such as your website or a published post. From the owner, also the question. Never your saved voice, notes or drafts.</dd></div>
               <div><dt>When</dt><dd>When your assistant reads a page or checks a published post.</dd></div>
               <div><dt>Their pages</dt><dd><a href="https://docs.anchorbrowser.io/security">Security</a> and <a href="https://trust.anchorbrowser.io/">trust portal</a></dd></div>
+            </dl>
+          </div>
+          <div>
+            ${provider("Firecrawl")}
+            <dl>
+              <div><dt>Job</dt><dd>Optional topic search and one page read.</dd></div>
+              <div><dt>Receives</dt><dd>The search words, time window and selected public address. Keep private details out.</dd></div>
+              <div><dt>When</dt><dd>When you ask for topic research. Cutroom caches the latest results for 30 minutes.</dd></div>
+              <div><dt>Their pages</dt><dd><a href="https://www.firecrawl.dev/privacy-policy">Privacy</a></dd></div>
+            </dl>
+          </div>
+          <div>
+            ${provider("Sentry")}
+            <dl>
+              <div><dt>Job</dt><dd>Optional error reporting.</dd></div>
+              <div><dt>Receives</dt><dd>Error category, time, environment and technical identifiers. No drafts, user IDs or request content.</dd></div>
+              <div><dt>When</dt><dd>Selected server or research failures, if enabled.</dd></div>
+              <div><dt>Their pages</dt><dd><a href="https://sentry.io/privacy/">Privacy</a></dd></div>
             </dl>
           </div>
         </div>

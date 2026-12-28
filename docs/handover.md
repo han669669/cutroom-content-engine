@@ -1,6 +1,6 @@
 # Cutroom Handover Snapshot
 
-Last updated: **2026-12-27** (SGT / UTC+8).
+Last updated: **2026-12-28** (SGT / UTC+8).
 Repo: `https://github.com/han669669/cutroom-content-engine` (public, SHA-256, default branch `main`).
 Every merge to `main` deploys to production. For the live commit, read the latest `CI` run on `main`.
 
@@ -21,6 +21,10 @@ Read AGENTS.md, README.md, and docs/handover.md. Check git status, run npm run c
 - **Declined:** AWS, Render, external LLM or video API keys, third-party sign-in services, and Grok Build `publish-app`.
 
 ## Open checklist
+
+**Week 2 candidate, not deployed:** Firecrawl and Sentry are hosted additions, not Studio features. Local Convex tests cover research to cited drafts with mock sources and Sentry with an in-memory transport. Confirm the Firecrawl provider balance, reset date and no top-ups. Check the Sentry DSN and environment separately for each deployment. A configured project is not proof of event delivery. Get approval before any live credit use, synthetic event, merge, deployment or submission. Do not switch the live demo until verified. Main CI can deploy on merge.
+
+Partner marks in `convex/partnerMarks.ts` are embedded copies of the official [Convex](https://www.convex.dev/favicon.ico), [Anchor Browser](https://anchorbrowser.io/), [Firecrawl](https://www.firecrawl.dev/favicon.png) and [Sentry](https://sentry.io/favicon.ico) site icons, for identification only. No endorsement or third-party image requests.
 
 1. **Real app tests (Han).** Automated tests and a guest sign-in on the live site pass, but nobody has tested the real apps.
    - Claude and ChatGPT: connect from `/connect`, say "Set up Cutroom", add one real video, and confirm that the card leads each step, shows three drafts and updates after a change. In Claude, count the Send or Allow clicks: the plan is one for a voice from a website, one for the drafts and one for each change. Also confirm that one Claude Doc updates after a save.

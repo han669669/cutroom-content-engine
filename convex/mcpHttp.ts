@@ -17,13 +17,33 @@ export const OWNER_TOOLS = new Set([
 ]);
 const MODERN_VERSION = "2026-07-28";
 // Hosts that list server prompts show this one in a menu, so the user can start without typing.
-const START_PROMPT = { name: "set_up_cutroom", title: "Set up Cutroom", description: "Open the Cutroom card and turn a video into posts." };
+const START_PROMPT = { name: "set_up_cutroom", title: "Set up Cutroom", description: "Open the Cutroom card and turn a video or a researched topic into posts." };
 const TTL_MS = 5 * 60_000;
 
 type Rpc = { id?: string | number; method?: string; params?: { uri?: unknown; name?: unknown } };
 type RpcReply = { result?: Record<string, unknown> };
 
 export async function handleMcpPost(ctx: ToolCtx, req: Request): Promise<Response> {
+  const report = async (category: "mcp_exception" | "mcp_5xx") => {
+    if (process.env.SENTRY_DSN) {
+      try {
+        await ctx.runAction(internal.monitoring.capture, { category });
+      } catch {
+        return;
+      }
+    }
+  };
+  try {
+    const response = await dispatch(ctx, req);
+    if (response.status >= 500) await report("mcp_5xx");
+    return response;
+  } catch (error) {
+    await report("mcp_exception");
+    throw error;
+  }
+}
+
+async function dispatch(ctx: ToolCtx, req: Request): Promise<Response> {
   const text = await req.text();
   const caller = await mcp.authenticate(ctx, req);
   if (caller && !(await ctx.runQuery(internal.workspace.hasAccess, { userId: caller.userId }))) {
