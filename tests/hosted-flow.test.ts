@@ -843,7 +843,7 @@ it("serves every photo from this deployment", async () => {
     expect(html).not.toMatch(/pexels/i);
     for (const [photo] of html.matchAll(/\/images\/[\w.-]+/g)) photos.add(photo);
   }
-  expect(photos.size).toBe(13);
+  expect(photos.size).toBe(17);
   // The check after a deploy requests a photo by name. A renamed photo must not break it.
   const deployCheck = readFileSync(".github/workflows/ci.yml", "utf8").match(/\/images\/[\w.-]+/g) ?? [];
   expect(deployCheck.length).toBeGreaterThan(0);

@@ -1,4 +1,4 @@
-import { appData, COST_QUESTIONS, DRAFT_QUESTIONS, faqData, GITHUB_URL, siteUrl, type PricingLimits, type Question } from "./site";
+import { appData, COST_QUESTIONS, DRAFT_QUESTIONS, faqData, GITHUB_URL, siteUrl, STUDIO_URL, type PricingLimits, type Question } from "./site";
 import { BRAND_FILES, BRAND_MARK, CUT, FAVICON_LINK, INK, NAME, PAPER, RIVER, SLOGAN } from "./brand";
 import { LOGOS } from "./logos";
 import { partnerMarks } from "./partnerMarks";
@@ -843,6 +843,23 @@ a:hover > .out, a:focus-visible > .out { transform: translate(2px, -2px); }
 }
 .faq details[open] summary::before { content: "\\2212"; background: var(--ink); color: var(--surface); }
 .faq p { margin: 0; padding: 0 0 16px 40px; color: var(--ink-2); max-width: 65ch; }
+.studio { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); align-items: center; gap: 24px 48px; padding: 20px 20px 20px 40px; border-radius: 24px; background: var(--sunken); }
+.studio-text p { margin: 14px 0 24px; font-size: 20px; line-height: 1.4; color: var(--ink-2); text-wrap: balance; }
+.studio h2 { font-size: clamp(38px, 4.6vw, 56px); line-height: 1.04; letter-spacing: -0.04em; }
+.studio-text .studio-by { margin: 0 0 10px; font-size: 15px; font-weight: 500; }
+.studio-text .studio-out { margin: 12px 0 0; font-size: 14px; color: var(--ink-3); overflow-wrap: anywhere; }
+.studio .btn { gap: 8px; }
+.studio .out { width: 12px; height: 12px; }
+.studio figure { margin: 0; min-width: 0; }
+.studio-films { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.studio-films img { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 8px; }
+.studio-films img:first-child { grid-column: 1 / -1; border-radius: 14px; }
+.studio figcaption { margin: 10px 2px 0; font-size: 13px; color: var(--ink-3); }
+@media (max-width: 860px) {
+  .studio { grid-template-columns: minmax(0, 1fr); padding: 12px 12px 24px; }
+  .studio figure { order: -1; }
+  .studio-text { padding: 0 10px; }
+}
 @media (max-width: 780px) {
   .setup, .bill, .split { grid-template-columns: minmax(0, 1fr); }
   .setup { min-height: 0; }
@@ -1538,6 +1555,25 @@ export function renderPricingPage(limits: PricingLimits): string {
             <li>Storage full? You can still read and copy your drafts.</li>
           </ul>
         </details>
+      </section>
+
+      <section class="section studio">
+        <div class="studio-text">
+          <p class="studio-by">Paid service by a11 Studio</p>
+          <h2>No video yet?</h2>
+          <p>We write and make the commercial for you.</p>
+          <a class="btn btn-primary" href="${STUDIO_URL}" target="_blank" rel="noopener" aria-describedby="studio-out">Get a commercial made${OUT_ARROW}</a>
+          <p class="studio-out" id="studio-out">Opens ${STUDIO_URL.replace("https://", "")} in a new tab</p>
+        </div>
+        <figure>
+          <div class="studio-films">
+            <img src="/images/film-portrait-day.webp" width="960" height="540" alt="Two firefighters in dress uniform smile at a table" loading="lazy" />
+            <img src="/images/film-just-a-photo.webp" width="480" height="270" alt="A man holds four cans in a corner shop" loading="lazy" />
+            <img src="/images/film-make-that-two.webp" width="480" height="270" alt="Two men drink coffee at a diner counter" loading="lazy" />
+            <img src="/images/film-this-just-in.webp" width="480" height="270" alt="Two radio hosts look at each other" loading="lazy" />
+          </div>
+          <figcaption>From commercials we made for our own app, Papa.</figcaption>
+        </figure>
       </section>
 
       <section class="section" id="questions">

@@ -6,7 +6,7 @@ import { MONTHLY_CREDITS, DAY_CREDITS, WORKSPACE_CREDITS, NETWORK_CREDITS, NETWO
 
 const PRODUCTION_URL = "https://colorless-dodo-671.convex.site";
 export const GITHUB_URL = "https://github.com/han669669/cutroom-content-engine";
-const STUDIO_URL = "https://commercial.a11studio.pro";
+export const STUDIO_URL = "https://commercial.a11studio.pro";
 
 export function siteUrl(path = "/"): string {
   return (process.env.CONVEX_SITE_URL ?? PRODUCTION_URL) + path;
