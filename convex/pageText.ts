@@ -65,6 +65,19 @@ export function parsePage(html: string): { title: string; description: string; t
   };
 }
 
+const BLOCK = /just a moment|attention required|access (?:to this page has been )?denied|\bforbidden\b|verify (?:that )?you are (?:a )?human|robot check|captcha|unusual traffic/i;
+const SIGN_IN_TITLE = /^(?:sign|log) ?(?:in|up)(?: (?:to|or)\b|\s*(?:[|,:\u2013\u2014\u2022\u00b7-]|$))|\b(?:login|sign in)\s*(?:[|\u2013\u2014\u2022\u00b7-]|$)/i;
+const SIGN_IN_TEXT = /\b(?:sign|log) ?(?:in|up) (?:to|or) (?:continue|view|see|read)\b|\bplease (?:sign|log) ?in\b/i;
+const MISSING = /\b404\b|\bnot found\b|\bpage (?:does not|doesn['\u2019]t) exist\b/i;
+
+// Many normal pages have a sign-in link, so the text counts only when there is little else on the page.
+export function pageProblem(page: { title: string; text: string }): "blocked" | "missing" | null {
+  const title = page.title.trim();
+  const text = page.text.length < 600 ? page.text : "";
+  if (BLOCK.test(title) || SIGN_IN_TITLE.test(title) || BLOCK.test(text) || SIGN_IN_TEXT.test(text)) return "blocked";
+  return MISSING.test(title) || MISSING.test(text) ? "missing" : null;
+}
+
 function comparable(text: string): string {
   return text.toLowerCase().replace(/https?:\/\/\S+/g, " ").replace(/[^\p{L}\p{N}]+/gu, " ").trim();
 }
@@ -82,6 +95,11 @@ export function comparePost(draftBody: string, html: string): Comparison {
   const decoded = decode(html);
   const linksNotSeen = links.filter((link) => !decoded.includes(link.replace(/^https?:\/\//, "")));
   const missing = lines.length ? missingLines.length : linksNotSeen.length;
-  const match = missing === 0 ? "same" : missing === (lines.length || links.length) ? "not_found" : "different";
+  // A sign-in page can repeat the start of a post in its title or description, so a difference needs proof in the
+  // text of a normal page: more than half of the lines, or one longer line.
+  const text = ` ${comparable(page.text)} `;
+  const seen = lines.map(comparable).filter((line) => text.includes(` ${line} `));
+  const proven = !pageProblem(page) && (seen.length > lines.length / 2 || seen.some((line) => line.length >= 20));
+  const match = missing === 0 ? "same" : proven ? "different" : "not_found";
   return { match, missingLines: match === "different" ? missingLines : [], linksNotSeen };
 }
