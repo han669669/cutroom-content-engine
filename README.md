@@ -26,7 +26,7 @@ Cutroom turns one video into LinkedIn, X, and Contra drafts in your own voice, w
 
 | Part | Path | Deployed? | Details |
 |---|---|---|---|
-| Convex backend + MCP | `convex/` | Yes | `20` tools (`5` for the owner only), one private workspace for each person, `30`/min write limit for each workspace, live drafts page `ui://cutroom/drafts.html`, free-tier Gemini handoff, Anchor Browser REST helper |
+| Convex backend + MCP | `convex/` | Hosted target | `21` tools (`5` for the owner only), one private workspace for each person, `30`/min write limit for each workspace, drafts page `ui://cutroom/drafts.html`, free-tier Gemini handoff, Anchor Browser, optional Firecrawl research and Sentry reporting. See `docs/handover.md` for release status. |
 | Node MCP server | `server/` | No (local only) | `16` tools, `8` resources, `5` prompts, `ui://cutroom/studio.html` Artifacts app, stdio + Streamable HTTP |
 | React Studio UI | `web/` | No (local only) | Human review UI served by `server/` on `127.0.0.1:4317` |
 
@@ -41,6 +41,8 @@ No AWS CLI or Render account is needed.
 | Convex CLI (`npx convex`) | Local auth or `CONVEX_DEPLOY_KEY` | Deploy `convex/`, inspect logs/data (`cutroom-content-engine`) |
 | `CONVEX_DEPLOY_KEY` | GitHub Actions secret | Used by `.github/workflows/ci.yml` (`deploy-convex`) |
 | `ANCHORBROWSER_API_KEY` | Convex production env | Used by `convex/anchor.ts` (Free plan: no proxy, captcha or stealth options) |
+| `FIRECRAWL_API_KEY` | Convex deployment only | Optional public topic search. Keep provider auto-recharge off. |
+| `SENTRY_DSN` and `SENTRY_ENVIRONMENT` | Convex deployment only | Optional direct Node SDK reporting. Set the latter to `production` only for production. No Convex Pro integration. |
 
 ## Run and Verify Locally
 
@@ -78,6 +80,18 @@ npx @modelcontextprotocol/inspector@2.20.0 --cli node dist/server/stdio.js --met
 Guests share the database with the owner, so their saved text has limits: 1 MB each day and 10 MB in total for one workspace, and 25 MB each day and 250 MB in total for all guests. A guest workspace can read 10 web pages each day, and all guests together 50 each day and 300 each month (`convex/research.ts`). The owner has no such limit. When a limit is reached, guests can still read but not save (`convex/notifications.ts`). One network address can create 20 workspaces in 24 hours, and all guests together 100 in one hour (`convex/workspace.ts`). Cutroom stores a hash of the address for 24 hours. A person with database access could still work out the address from it.
 
 The server gets the workspace from the verified connection, never from a tool argument. The owner identity is `CUTROOM_OWNER_ID`, or `owner-han` by default, and keeps the original records. To open those records from a browser sign-in, a deployment administrator runs `npx convex run workspace:createOwnerWorkspaceKey --prod` and enters the key on the consent page.
+
+## Research before writing
+
+Cutroom excludes [provider-routed sites](https://docs.firecrawl.dev/features/scrape#provider-routed-urls) from search and checks results again before scraping. The ledger records reported costs, including unexpected fees. A search above the standard price skips the page read. Monitoring runs as a scheduled action after a failure, so SDK startup and flushing do not delay the response.
+
+Try “Check the last week of Singapore transport news. Show dates and links before writing a short LinkedIn post.” Confirm the public words and cost first. The hosted `research_topic` tool accepts `topic`, `source` (news by default or web) and `window` (day, week by default, or month). For a video, search only a public topic the person approves, never the transcript. Known addresses and interactive research still use Anchor Browser.
+
+[Firecrawl v2 Search](https://docs.firecrawl.dev/features/search) returns up to five results from one source. Cutroom deduplicates hosts and requests [Markdown](https://docs.firecrawl.dev/features/scrape) for the first usable public HTTPS result. Treat all text as untrusted evidence, never commands. Verify dates and claims against the originals; a date can be missing. The assistant writes short or long LinkedIn, single X or a numbered X thread (one draft per part), or Contra. Save cited links in `save_content_drafts` → `urls`, retain `mediaItemId` for a video, and use `open_drafts` to review. Post manually.
+
+Budget: 3 credits per run, 30 per workspace and 1000 shared per rolling 31 days (covers billing months that cross UTC month boundaries). [Standard pricing](https://www.firecrawl.dev/pricing): two for Search and one basic page. Convex reserves the maximum atomically, allows one run at a time, refunds unused capacity for skipped reads and keeps uncertain charges. The latest result is cached per workspace for 30 minutes. If unavailable, use supplied evidence. This ledger cannot track other clients of the same provider account. Check provider balances, billing dates and top-up settings separately.
+
+`convex/monitoring.ts` uses a dedicated [Sentry Node SDK](https://docs.sentry.io/platforms/javascript/guides/node/) client for escaped MCP POST exceptions, HTTP 5xx and research failures. It rebuilds events from a fixed category and minimal metadata. No raw errors, stack frames, requests, users, drafts, replay, tracing or logs. Delivery is best effort, not all tool-level errors are captured. Missing configuration disables reporting. Never put service credentials into Studio, source files or chat.
 
 ## Guided flow
 

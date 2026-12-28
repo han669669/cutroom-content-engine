@@ -105,6 +105,36 @@ async function call(client: Client, name: string, args: Record<string, unknown> 
 
 const draft = (channel: string, body: string, extra = {}) => ({ channel, title: "Launch", topHook: body, body, ...extra });
 
+it("takes public research through MCP to linked topic drafts without sending saved notes", async () => {
+  const client = await signIn({}, { workspace: "new" });
+  const link = "https://city.example.org/news";
+  const mock = vi.fn().mockResolvedValueOnce(Response.json({
+    success: true, data: { news: [{ title: "Riverside", url: link, date: "2026-12-21", snippet: "The ferry returns." }] },
+  })).mockResolvedValueOnce(Response.json({
+    success: true, data: { markdown: "The ferry returns on Monday.", metadata: { url: link, statusCode: 200 } },
+  }));
+  vi.stubEnv("FIRECRAWL_API_KEY", "mock-only");
+  vi.stubGlobal("fetch", mock);
+  try {
+    await call(client, "save_brand_voice", { name: "Secret Studio", toneTraits: ["plain"], writingRules: ["Short lines"] });
+    const result = await call(client, "research_topic", { topic: "Riverside ferry" });
+    expect(result.sources[0]).toMatchObject({ date: "2026-12-21", evidence: "The ferry returns on Monday.", url: link });
+    expect(JSON.stringify(mock.mock.calls)).not.toContain("Secret Studio");
+    await call(client, "save_content_drafts", { drafts: [
+      draft("linkedin_company", "The ferry returns on Monday.", { urls: [result.sources[0].url] }),
+      draft("x_company", "1/ The ferry returns.", { urls: [link] }),
+      draft("x_company", "2/ See you on Monday.", { urls: [link] }),
+    ] });
+    const card = await call(client, "open_drafts");
+    expect(card.nextStep).toBe("review_drafts");
+    expect(card.drafts).toHaveLength(3);
+    for (const post of card.drafts) expect(post.urls).toEqual([link]);
+  } finally {
+    vi.unstubAllGlobals();
+    vi.unstubAllEnvs();
+  }
+});
+
 it("guides a new person from sign-in to three drafts that update in place", async () => {
   const client = await signIn({}, { workspace: "new" });
   expect((await call(client, "get_onboarding_status")).nextStep).toBe("capture_brand_voice");

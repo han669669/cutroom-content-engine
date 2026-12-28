@@ -5,6 +5,7 @@ import { MUSE_REDIRECTS } from "./consent";
 import { DRAFTS_APP_URI, draftsAppResource } from "./draftsApp";
 import { mcp } from "./mcp";
 import { isOwner } from "./owner";
+import { reportFailure } from "./reportFailure";
 
 // @convex-dev/mcp 0.1.0 serves tools only. This layer adds the one read-only
 // UI resource that MCP Apps hosts need and one start prompt, and hides owner-only tools from guests.
@@ -17,13 +18,24 @@ export const OWNER_TOOLS = new Set([
 ]);
 const MODERN_VERSION = "2026-07-28";
 // Hosts that list server prompts show this one in a menu, so the user can start without typing.
-const START_PROMPT = { name: "set_up_cutroom", title: "Set up Cutroom", description: "Open the Cutroom card and turn a video into posts." };
+const START_PROMPT = { name: "set_up_cutroom", title: "Set up Cutroom", description: "Open the Cutroom card and turn a video or a researched topic into posts." };
 const TTL_MS = 5 * 60_000;
 
 type Rpc = { id?: string | number; method?: string; params?: { uri?: unknown; name?: unknown } };
 type RpcReply = { result?: Record<string, unknown> };
 
 export async function handleMcpPost(ctx: ToolCtx, req: Request): Promise<Response> {
+  try {
+    const response = await dispatch(ctx, req);
+    if (response.status >= 500) await reportFailure(ctx, "mcp_5xx");
+    return response;
+  } catch (error) {
+    await reportFailure(ctx, "mcp_exception");
+    throw error;
+  }
+}
+
+async function dispatch(ctx: ToolCtx, req: Request): Promise<Response> {
   const text = await req.text();
   const caller = await mcp.authenticate(ctx, req);
   if (caller && !(await ctx.runQuery(internal.workspace.hasAccess, { userId: caller.userId }))) {

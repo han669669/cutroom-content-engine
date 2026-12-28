@@ -24,6 +24,16 @@ const skillIdValidator = v.union(
 );
 
 export default defineSchema({
+  researchBudgets: defineTable({
+    businessId: v.string(),
+    charges: v.array(v.object({ at: v.number(), credits: v.number() })),
+    lease: v.optional(v.string()),
+    until: v.optional(v.number()),
+    cacheKey: v.optional(v.string()),
+    result: v.optional(v.string()),
+    expires: v.optional(v.number()),
+  }).index("by_business", ["businessId"]),
+
   workspaces: defineTable({
     workspaceId: v.string(),
     keyHash: v.string(),
