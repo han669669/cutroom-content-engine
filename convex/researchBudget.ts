@@ -1,9 +1,12 @@
 import { v } from "convex/values";
 import { internalMutation, type MutationCtx } from "./_generated/server";
 import { internal } from "./_generated/api";
+import { DEFAULT_BUSINESS_ID } from "./owner";
 
 export const MONTHLY_CREDITS = 1000;
 export const WORKSPACE_CREDITS = 30;
+// Five full workspaces. A home or an office can share it, but one network cannot use most of MONTHLY_CREDITS.
+export const NETWORK_CREDITS = 150;
 export const RUN_CREDITS = 3;
 const SHARED = "all";
 const CACHE_MS = 30 * 60_000;
@@ -11,6 +14,14 @@ const WINDOW_MS = 31 * 24 * 60 * 60_000;
 
 function budget(ctx: MutationCtx, id: string) {
   return ctx.db.query("researchBudgets").withIndex("by_business", q => q.eq("businessId", id)).unique();
+}
+
+// Uses the network that created the workspace. Tool calls come from the assistant's servers, which many people share.
+// Workspaces without a known network share one group, so they cannot avoid the limit. The owner has no network limit.
+async function networkScope(ctx: MutationCtx, businessId: string) {
+  if (businessId === DEFAULT_BUSINESS_ID) return null;
+  const workspace = await ctx.db.query("workspaces").withIndex("by_workspaceId", q => q.eq("workspaceId", businessId)).first();
+  return `network:${workspace?.networkGroup ?? "unknown"}`;
 }
 
 const identity = { businessId: v.string(), lease: v.string(), cacheKey: v.string() };
@@ -27,11 +38,17 @@ export const reserve = internalMutation({
     if ((shared?.until ?? 0) > now) {
       return { error: "Research is busy. Try again in a minute." };
     }
+    const limits = [
+      { row: own, scope: businessId, cap: WORKSPACE_CREDITS, whose: "This workspace has" },
+      { row: shared, scope: SHARED, cap: MONTHLY_CREDITS, whose: "All Cutroom users together have" },
+    ];
+    const network = await networkScope(ctx, businessId);
+    if (network) limits.push({ row: await budget(ctx, network), scope: network, cap: NETWORK_CREDITS, whose: "Workspaces from your network together have" });
     const changes = [];
-    for (const [row, scope, cap] of [[shared, SHARED, MONTHLY_CREDITS], [own, businessId, WORKSPACE_CREDITS]] as const) {
+    for (const { row, scope, cap, whose } of limits) {
       const charges = row?.charges.filter(charge => charge.at > now - WINDOW_MS) ?? [];
       if (charges.reduce((sum, charge) => sum + charge.credits, RUN_CREDITS) > cap) {
-        return { error: "Not enough research credits. Use a source you already have." };
+        return { error: `${whose} no research credits left for now. Use a source you already have. The rest of Cutroom still works.` };
       }
       const until = now + 60_000;
       charges.push({ at: until, credits: RUN_CREDITS });
@@ -50,12 +67,16 @@ export const settle = internalMutation({
   handler: async (ctx, { businessId, lease, credits, cacheKey, result }) => {
     const shared = await budget(ctx, SHARED);
     const own = await budget(ctx, businessId);
-    if (shared?.lease !== lease || own?.lease !== lease || !Number.isSafeInteger(credits) || credits < 1) return;
-    for (const row of [shared, own]) {
+    const network = await networkScope(ctx, businessId);
+    const rows = [shared, own, ...(network ? [await budget(ctx, network)] : [])];
+    if (!Number.isSafeInteger(credits) || credits < 1) return;
+    const leased = rows.filter(row => row !== null && row.lease === lease) as NonNullable<typeof own>[];
+    if (leased.length < rows.length) return;
+    for (const row of leased) {
       await ctx.db.patch(row._id, {
         lease: undefined, until: undefined,
         charges: [...row.charges.slice(0, -1), { at: Date.now(), credits }],
-        ...(row === own && result ? { cacheKey, result, expires: Date.now() + CACHE_MS } : {}),
+        ...(row.businessId === businessId && result ? { cacheKey, result, expires: Date.now() + CACHE_MS } : {}),
       });
     }
     if (result) await ctx.scheduler.runAfter(CACHE_MS, internal.researchBudget.expire, { businessId });

@@ -5,7 +5,7 @@ import { beforeEach, expect, it, vi } from "vitest";
 import http from "../convex/http";
 import { MUSE_CLIENT_ID, OWNER_TOOLS } from "../convex/mcpHttp";
 import { GUEST_LIMITS } from "../convex/notifications";
-import { MONTHLY_CREDITS, WORKSPACE_CREDITS, RUN_CREDITS } from "../convex/researchBudget";
+import { MONTHLY_CREDITS, WORKSPACE_CREDITS, NETWORK_CREDITS, RUN_CREDITS } from "../convex/researchBudget";
 import { GUEST_DAY_PAGES, GUEST_MONTH_PAGES, GUEST_WORKSPACE_DAY_PAGES } from "../convex/research";
 import schema from "../convex/schema";
 import { siteUrl } from "../convex/site";
@@ -91,7 +91,7 @@ it("gives the limits and tool counts that the code applies", () => {
   for (const fact of [
     `\`${tools.length}\` tools (\`${OWNER_TOOLS.size}\` for the owner only)`,
     `\`${writesPerMinute}\`/min write limit`,
-    `${RUN_CREDITS} credits per run, ${WORKSPACE_CREDITS} per workspace and ${MONTHLY_CREDITS} shared per rolling 31 days`,
+    `${RUN_CREDITS} credits per run, ${WORKSPACE_CREDITS} per workspace, ${NETWORK_CREDITS} per network and ${MONTHLY_CREDITS} shared per rolling 31 days`,
     `${dayMb} MB each day and ${totalMb} MB in total for one workspace`,
     `${allDayMb} MB each day and ${allTotalMb} MB in total for all guests`,
     `can read ${GUEST_WORKSPACE_DAY_PAGES} web pages each day, and all guests together ${GUEST_DAY_PAGES} each day and ${GUEST_MONTH_PAGES} each month`,
