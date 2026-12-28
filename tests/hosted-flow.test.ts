@@ -260,6 +260,88 @@ it("keeps a posted draft posted after an edit and sends other edits back to revi
   expect(edited.results.map((r: any) => r.status)).toEqual(["published", "in_review"]);
 });
 
+it("never replaces the person's own edit with a rewrite that did not read it", async () => {
+  const client = await signIn({}, { workspace: "new" });
+  const { results } = await call(client, "save_content_drafts", { drafts: [draft("x_company", "One")] });
+  const { externalId, updatedAt } = results[0];
+  const save = (body: string, extra = {}) => call(client, "save_content_drafts", { drafts: [draft("x_company", body, { externalId, ...extra })] });
+  const current = async () => (await call(client, "list_drafts"))[0];
+
+  const mine = (await save("My edit", { basedOn: updatedAt, byHand: true })).results[0];
+  expect(mine.updatedAt > updatedAt).toBe(true);
+  for (const late of [{ basedOn: updatedAt }, {}, { byHand: true }]) {
+    const refused = await save("Late rewrite", late);
+    expect(refused).toMatchObject({ saved: 0, conflicts: [{ externalId, conflict: true, updatedAt: mine.updatedAt }] });
+    expect(refused.nextAction).toContain("list_drafts");
+    expect((await current()).body).toBe("My edit");
+  }
+  // An old card cannot replace newer text either.
+  expect((await save("Old card", { basedOn: updatedAt, byHand: true })).saved).toBe(0);
+
+  expect((await save("Rewrite of my edit", { basedOn: (await current()).updatedAt })).saved).toBe(1);
+  expect(await current()).toMatchObject({ body: "Rewrite of my edit", canUndo: true });
+  expect(await current()).not.toHaveProperty("previous");
+
+  // The save step can ask for a second save. Undo still leads back to the person's words, and they stay protected.
+  await save("Corrected rewrite", { basedOn: (await current()).updatedAt });
+  const undo = () => call(client, "undo_draft_change", { externalId });
+  expect((await undo()).body).toBe("My edit");
+  expect((await save("Late rewrite")).saved).toBe(0);
+  expect((await undo()).body).toBe("Corrected rewrite");
+  await save("Third rewrite", { basedOn: (await current()).updatedAt });
+  expect((await undo()).body).toBe("My edit");
+});
+
+it("brings the earlier text back with Undo, and reverses the Undo", async () => {
+  const [client, other] = [await signIn({}, { workspace: "new" }), await signIn({}, { workspace: "new" })];
+  const { externalId } = (await call(client, "save_content_drafts", { drafts: [draft("x_company", "One", { tags: ["a"] })] })).results[0];
+  const undo = (extra = {}, who = client) => call(who, "undo_draft_change", { externalId, ...extra });
+  await expect(undo()).rejects.toThrow("no earlier version");
+  await call(client, "save_content_drafts", { drafts: [draft("x_company", "Two \u2014 weak", { externalId })] });
+  // A new status is not a new text, so it keeps the earlier version.
+  await call(client, "update_draft_status", { externalId, status: "published" });
+  await expect(undo({ basedOn: "2026-01-01T00:00:00.000Z" })).rejects.toThrow("just changed");
+  await expect(undo({}, other)).rejects.toThrow("not found");
+  // New links with the same text are not a text change, so Undo keeps them.
+  const urls = ["https://example.com/source"];
+  await call(client, "save_content_drafts", { drafts: [draft("x_company", "Two \u2014 weak", { externalId, urls })] });
+  expect(await undo()).toMatchObject({ body: "One", status: "published" });
+  expect((await call(client, "list_drafts"))[0].urls).toEqual(urls);
+  expect((await call(client, "open_drafts")).drafts[0]).toMatchObject({ body: "One", issues: [], canUndo: true });
+  expect((await undo()).body).toContain("weak");
+  expect((await call(client, "open_drafts")).drafts[0].issues).not.toEqual([]);
+});
+
+it("shows when the document is behind the drafts", async () => {
+  const client = await signIn({}, { workspace: "new" });
+  const url = "https://claude.ai/artifact/example";
+  const behind = async () => (await call(client, "open_drafts")).documentBehind;
+  const { externalId, updatedAt } = (await call(client, "save_content_drafts", { drafts: [draft("x_company", "One")] })).results[0];
+  expect(await behind()).toBe(false);
+  await call(client, "save_drafts_document", { url, draftsUpdatedAt: updatedAt });
+  expect(await behind()).toBe(false);
+  await call(client, "update_draft_status", { externalId, status: "approved" });
+  expect(await behind()).toBe(false);
+  const edit = (await call(client, "save_content_drafts", { drafts: [draft("x_company", "Mine", { externalId, byHand: true })] })).results[0];
+  expect(await behind()).toBe(true);
+  await call(client, "save_drafts_document", { url, draftsUpdatedAt: updatedAt });
+  expect(await behind()).toBe(true);
+  await call(client, "save_drafts_document", { url, draftsUpdatedAt: edit.updatedAt });
+  expect(await behind()).toBe(false);
+  // A link from before this marker existed counts as behind after the next change.
+  await t.run(async (ctx) => { for (const row of await ctx.db.query("draftDocuments").collect()) await ctx.db.patch(row._id, { syncedAt: undefined }); });
+  expect(await behind()).toBe(true);
+  await expect(call(client, "save_drafts_document", { url, draftsUpdatedAt: "soon" })).rejects.toThrow("updatedAt");
+});
+
+it("gives the chat one line that matches the step on the card", async () => {
+  const client = await signIn({}, { workspace: "new" });
+  expect((await call(client, "open_drafts")).chatReply).toContain("select Learn my voice");
+  expect((await call(client, "get_onboarding_status")).replyWhenCardIsVisible).toContain("select Learn my voice");
+  await call(client, "save_brand_voice", { name: "Tide", toneTraits: ["plain"], writingRules: ["Short lines"] });
+  expect((await call(client, "open_drafts")).chatReply).toContain("Add your video on the card");
+});
+
 it("reaches records older than the newest 100", async () => {
   const [ana, ben] = [await signIn({}, { workspace: "new" }), await signIn({}, { workspace: "new" })];
   const { mediaItemId } = await call(ana, "ingest_video_source", { title: "Oldest", rawText: "first video" });

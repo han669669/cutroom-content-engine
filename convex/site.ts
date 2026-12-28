@@ -130,7 +130,7 @@ ${WHO_IT_IS_FOR} Made by a11 Studio, Singapore.
 
 1. Voice: give a website address, a post you wrote or both, or answer 3 questions. Cutroom saves your writing rules.
 2. Video: run Cutroom's prompt with the video in your own Gemini tab, then paste the reply.
-3. Drafts: three drafts appear on one card in the chat. Buttons ask the assistant to change a draft (Claude asks the person to select Send). Then copy and post.
+3. Drafts: three drafts appear on one card in the chat. Buttons ask the assistant to change a draft (Claude asks the person to select Send or Allow). Then copy and post.
 
 ### Questions and answers
 
