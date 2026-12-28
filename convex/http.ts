@@ -5,7 +5,7 @@ import { BRAND_FILES, NAME, SLOGAN } from "./brand";
 import { serveImage } from "./images";
 import { registerMcpRoutes } from "./mcpHttp";
 import { GUEST_LIMITS } from "./notifications";
-import { renderBrandPage, renderLandingPage, renderPricingPage, renderSubprocessorsPage } from "./pages";
+import { renderAboutPage, renderBrandPage, renderLandingPage, renderPricingPage, renderSubprocessorsPage } from "./pages";
 import { GUEST_DAY_PAGES, GUEST_MONTH_PAGES, GUEST_WORKSPACE_DAY_PAGES } from "./research";
 import { renderLlmsTxt, renderRobots, renderSitemap } from "./site";
 
@@ -42,6 +42,12 @@ http.route({
   path: "/subprocessors",
   method: "GET",
   handler: httpAction(async () => new Response(renderSubprocessorsPage(), { headers: { "Content-Type": "text/html; charset=utf-8" } })),
+});
+
+http.route({
+  path: "/about",
+  method: "GET",
+  handler: httpAction(async () => new Response(renderAboutPage(), { headers: { "Content-Type": "text/html; charset=utf-8" } })),
 });
 
 http.route({

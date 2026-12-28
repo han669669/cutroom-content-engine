@@ -1,4 +1,4 @@
-import { appData, COST_QUESTIONS, DRAFT_QUESTIONS, faqData, GITHUB_URL, siteUrl, type PricingLimits, type Question } from "./site";
+import { appData, COST_QUESTIONS, DRAFT_QUESTIONS, faqData, GITHUB_URL, siteUrl, type PricingLimits, type Question, STUDIO_URL } from "./site";
 import { BRAND_FILES, BRAND_MARK, CUT, FAVICON_LINK, INK, NAME, PAPER, RIVER, SLOGAN } from "./brand";
 import { LOGOS } from "./logos";
 import { partnerMarks } from "./partnerMarks";
@@ -73,6 +73,7 @@ const SITE_FOOTER = `<footer class="site-foot">
         <nav aria-label="Footer">
           <a href="/connect">Connect</a>
           <a href="/pricing">Pricing</a>
+          <a href="/about">About</a>
           <a href="/connect/settings">Workspace settings</a>
           <a href="/subprocessors">Sub-processors</a>
           <a class="foot-git" href="${GITHUB_URL}" target="_blank" rel="noreferrer" aria-label="GitHub, opens in a new tab">${LOGOS.github}GitHub${OUT_ARROW}</a>
@@ -748,6 +749,20 @@ a:hover > .out, a:focus-visible > .out { transform: translate(2px, -2px); }
 .services dt { font-size: 13px; color: var(--ink-3); }
 .services dd { margin: 2px 0 0; }
 .services a { display: inline-block; padding: 11px 0; margin: -9px 0; color: var(--ink); text-underline-offset: 3px; }
+.about { padding-top: clamp(48px, 9vw, 104px); }
+.about h1 { margin: 0; font-size: clamp(44px, 9vw, 96px); line-height: 1; letter-spacing: -0.045em; font-weight: 600; text-wrap: balance; }
+.about-story { display: grid; gap: 22px; max-width: 660px; margin: clamp(28px, 4vw, 44px) 0 clamp(44px, 6vw, 72px); }
+.about-story p { margin: 0; font-size: clamp(20px, 2.4vw, 26px); line-height: 1.4; letter-spacing: -0.015em; color: var(--ink-2); text-wrap: pretty; }
+.about-story b { font-weight: 600; color: var(--ink); }
+.about-find { padding: clamp(28px, 6vw, 72px) clamp(20px, 5vw, 64px); border-radius: 24px; background: #141414; color: #e5e5e5; font-size: clamp(18px, 2vw, 22px); line-height: 1.45; }
+.about-find p { margin: 0; }
+.about-address { margin: 14px 0 20px; font-size: clamp(32px, 9.6vw, 108px); line-height: 1; letter-spacing: -0.05em; font-weight: 600; color: #8f8f8f; }
+.about-address span { white-space: nowrap; }
+.about-address b { font-weight: 600; color: ${CUT.onDark}; }
+.about-end { display: flex; flex-wrap: wrap; align-items: center; gap: 16px 24px; padding-top: 32px; }
+.about-end p { margin: 0 auto 0 0; font-size: clamp(20px, 2.4vw, 26px); font-weight: 600; letter-spacing: -0.02em; }
+.about-end .out { width: 12px; height: 12px; }
+
 .lead { margin: 0; max-width: 62ch; font-size: 18px; line-height: 1.6; color: var(--ink-2); text-wrap: pretty; }
 .page-links { margin: 0 0 48px; color: var(--ink-2); }
 .page-links a, .faq a, .trio a { color: var(--ink); text-underline-offset: 3px; }
@@ -1556,6 +1571,46 @@ export function renderPricingPage(limits: PricingLimits): string {
 }
 
 /** Checked against every outside request in convex/ on 27 December 2026. Change it when a service is added or removed. */
+/** Han's own story, in Han's words. Every line is a fact that Han told us or that the project log shows. */
+export function renderAboutPage(): string {
+  return `<!doctype html>
+<html lang="en">
+<head>
+  ${siteHead("/about", `About ${NAME}: made by Han at a11 Studio`, "Why I made this, and the dodo that was hiding in the address the whole time.")}
+</head>
+<body>
+  ${siteNav()}
+
+  <main>
+    <div class="wrap about">
+      <h1>I made this for&nbsp;me.</h1>
+
+      <div class="about-story">
+        <p><b>I’m Han.</b> I make commercials at a11 Studio in Singapore.</p>
+        <p>I wanted one thing: <b>video in, posts out.</b> For LinkedIn, X and Contra.</p>
+        <p>So I built it, with AI agents. It went live on 25 December 2026, for a hackathon called Build Break.</p>
+        <p>I called it Cutroom. Too generic. Then I thought of <b>Dodo.</b> Four letters, and it sounds funny.</p>
+      </div>
+
+      <section class="about-find">
+        <p>Then I looked at the address Convex gave me.</p>
+        <h2 class="about-address"><span>colorless-</span><wbr /><span><b>dodo</b>-671</span></h2>
+        <p>The dodo was there the whole time. I never noticed.</p>
+      </section>
+
+      <div class="about-end">
+        <p>Got a video?</p>
+        <a class="btn btn-secondary" href="${STUDIO_URL}" target="_blank" rel="noreferrer" aria-label="See my commercials, opens in a new tab">See my commercials ${OUT_ARROW}</a>
+        <a class="btn btn-primary" href="/connect">Connect MCP</a>
+      </div>
+
+      ${SITE_FOOTER}
+    </div>
+  </main>
+</body>
+</html>`;
+}
+
 export function renderSubprocessorsPage(): string {
   return `<!doctype html>
 <html lang="en">
