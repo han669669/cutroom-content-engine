@@ -70,6 +70,56 @@ function wordNumbers(text: string): string[] {
   );
 }
 
+// Capitals, punctuation, curly quotes and "forty-one" or "41" do not make a quote different.
+function plainWords(text: string): string {
+  return text
+    .toLowerCase()
+    .replace(NUMBER_WORDS, (n) => wordNumbers(n)[0]!)
+    .replace(/['’]/g, "")
+    .replace(/[^\p{L}\p{N}]+/gu, " ")
+    .trim();
+}
+
+/** Quotes of 3 words or more that the source does not contain. Shorter ones are mostly names and labels. */
+function unknownQuotes(body: string, facts: string): string[] {
+  // The number and time lines of a caption file can stand in the middle of a quote.
+  const known = ` ${plainWords(facts.replace(/^[\d \t\r>-]+$/gm, " "))} `;
+  return [...body.matchAll(/"([^"\n]+)"|“([^”\n]+)”/g)]
+    .map((m) => (m[1] ?? m[2])!.trim())
+    .filter((quote) => plainWords(quote).split(" ").length >= 3)
+    .filter((quote) => quote.split(/…|\.{3}/).map(plainWords).some((part) => part && !known.includes(` ${part} `)));
+}
+
+const CHANNEL_NAMES: Record<ChannelId, string> = { linkedin_company: "LinkedIn", x_company: "X", contra_community: "Contra" };
+
+function threeWordRuns(text: string): Set<string> {
+  const words = plainWords(text).split(" ");
+  return new Set(words.slice(2).map((_, i) => words.slice(i, i + 3).join(" ")));
+}
+
+type DraftText = { externalId: string; channel: ChannelId; body: string; status: string; mediaItemId?: string };
+
+/**
+ * Warnings for drafts of one video that say almost the same on two channels, by externalId.
+ * Work this out from the current drafts and do not store it: a change to one draft can end the warning on the other.
+ */
+export function sameTextWarnings(drafts: DraftText[]): Map<string, string> {
+  const open = drafts.filter((d) => d.status !== "rejected").map((d) => ({ ...d, runs: threeWordRuns(d.body) }));
+  const warnings = new Map<string, string>();
+  for (const draft of open) {
+    const twin = open.find((other) => {
+      if (other.channel === draft.channel || other.mediaItemId !== draft.mediaItemId) return false;
+      const [short, long] = draft.runs.size < other.runs.size ? [draft.runs, other.runs] : [other.runs, draft.runs];
+      // Drafts of one video share quotes and facts, and very short posts share them by chance.
+      return short.size >= 8 && [...short].filter((run) => long.has(run)).length / short.size > 0.6;
+    });
+    if (twin && draft.status !== "published") {
+      warnings.set(draft.externalId, `Almost the same text as the ${CHANNEL_NAMES[twin.channel]} draft. Give each channel its own opening and point.`);
+    }
+  }
+  return warnings;
+}
+
 /** The parts of a brand voice that can support a fact in a draft. */
 export function voiceFacts(
   voice: Pick<VoiceProfile, "tagline" | "coreThesis" | "location" | "writingRules" | "proofPoints" | "examplePosts" | "offers"> | null,
@@ -92,7 +142,7 @@ export function openingLine(body: string): string {
 
 /**
  * Warnings only: these are reasons to look again, and a brand can have a good reason to keep one.
- * Pass sourceText (video notes and brand facts) to find numbers that no source supports.
+ * Pass sourceText (video notes and brand facts) to find numbers and quotes that no source supports.
  */
 export function checkCopy(body: string, sourceText?: string, channel?: ChannelId): string[] {
   const warnings: string[] = [];
@@ -128,6 +178,9 @@ export function checkCopy(body: string, sourceText?: string, channel?: ChannelId
     const unknown = [...new Set(used)].filter((n) => !known.has(n));
     if (unknown.length) {
       warnings.push(`Check ${unknown.join(", ")}: not found in the video notes or the brand voice. Keep it only if you know where it comes from.`);
+    }
+    for (const quote of unknownQuotes(body, facts)) {
+      warnings.push(`Check the quote "${quote}": these words are not in the video notes or the brand voice. Use the exact words, or take out the quotation marks.`);
     }
   }
   return warnings;

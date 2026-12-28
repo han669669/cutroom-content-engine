@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { COPY_GUIDE, checkCopy } from "../server/src/domain/copy-craft.js";
+import { COPY_GUIDE, checkCopy, sameTextWarnings } from "../server/src/domain/copy-craft.js";
 import { buildSeedDatabase } from "../server/src/domain/seed-data.js";
 
 describe("copy checks", () => {
@@ -25,6 +25,33 @@ describe("copy checks", () => {
     expect(checkCopy("Read it: https://example.com/2026/99", source)).toEqual([]);
   });
 
+  it("finds quotes that the source does not contain", () => {
+    const source = "SPOKEN_TRANSCRIPT:\n12\n00:01.000 --> 00:03.000\nI saw the\n13\n00:03.000 --> 00:05.000\nphotograph. Don't you want it, after forty-one years?";
+    const quotes = (body: string) => checkCopy(body, source).filter((w) => w.startsWith("Check the quote"));
+    expect(quotes('He said, "This jam changed my life."')).toEqual([expect.stringContaining("This jam changed my life.")]);
+    expect(quotes("He said, “Best jam in town.” She said, “I saw the photograph.”")).toEqual([expect.stringContaining("Best jam in town.")]);
+    expect(quotes('"I saw the photo," he said.')).toHaveLength(1);
+    for (const real of ['"I saw the photograph," he said.', "“Don’t you want it … after 41 years?”", 'We call it "the jam".']) expect(quotes(real)).toEqual([]);
+    expect(checkCopy('He said, "This jam changed my life."')).toEqual([]);
+  });
+
+  it("warns when two channels get almost the same post for one video", () => {
+    const post = "Mina burned her first batch, then sold out by noon. She bakes 12 loaves a day. She put one loaf beside the window and let the light do the work.";
+    const d = (externalId: string, channel: "linkedin_company" | "x_company" | "contra_community", body: string, extra = {}) => ({ externalId, channel, body, status: "in_review", mediaItemId: "m1", ...extra });
+    const li = d("li", "linkedin_company", `${post}\n\nThe burned batch stayed in the video, because it is true.`);
+    expect([...sameTextWarnings([li, d("x", "x_company", post.toUpperCase())]).keys()]).toEqual(["li", "x"]);
+    expect(sameTextWarnings([li, d("x", "x_company", post)]).get("x")).toContain("LinkedIn draft");
+    for (const other of [
+      d("x", "x_company", "The first batch burned. By noon the shelf was empty. Mina bakes 12 loaves a day, and she filmed one of them."),
+      d("x", "x_company", "Mina bakes 12 loaves a day."),
+      d("x", "x_company", post, { mediaItemId: "m2" }),
+      d("x", "x_company", post, { status: "rejected" }),
+      d("li2", "linkedin_company", post),
+    ]) expect(sameTextWarnings([li, other]).size).toBe(0);
+    expect([...sameTextWarnings([li, d("x", "x_company", post, { status: "published" })]).keys()]).toEqual(["li"]);
+    expect(sameTextWarnings(buildSeedDatabase().drafts.map((s) => ({ ...s, externalId: s.id }))).size).toBe(0);
+  });
+
   it.each([
     "The shop was not open. It was Sunday.",
     "The film isn't finished yet. We are still grading.",
@@ -32,7 +59,7 @@ describe("copy checks", () => {
     "He wrote a comment below the video.",
     "What we did:\n\n1. Wrote it.\n2. Shot it.\n3) Cut it.\n\nThe diner is open 24/7.",
   ])("does not warn about: %s", (body) => {
-    expect(checkCopy(body, "no numbers here")).toEqual([]);
+    expect(checkCopy(body, "No numbers here. Who ordered the jam?")).toEqual([]);
   });
 
   it("stays quiet on plain copy", () => {
