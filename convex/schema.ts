@@ -17,6 +17,16 @@ const draftStatusValidator = v.union(
   v.literal("needs_changes"),
 );
 
+export const draftTextValidator = v.object({
+  title: v.string(),
+  topHook: v.string(),
+  body: v.string(),
+  urls: v.array(v.string()),
+  tags: v.array(v.string()),
+  voiceLintJson: v.string(),
+  channelValidationJson: v.string(),
+});
+
 const skillIdValidator = v.union(
   v.literal("taste_clipping"),
   v.literal("edit"),
@@ -209,6 +219,12 @@ export default defineSchema({
     scheduledFor: v.optional(v.string()),
     publishedUrl: v.optional(v.string()),
     publishedAt: v.optional(v.string()),
+    // When the text last changed. A new status changes only updatedAt.
+    textAt: v.optional(v.string()),
+    // True while the person's own edit is the current text.
+    editedByHand: v.optional(v.boolean()),
+    // The text before the last change, for Undo.
+    previous: v.optional(draftTextValidator),
     createdAt: v.string(),
     updatedAt: v.string(),
   })
@@ -224,6 +240,8 @@ export default defineSchema({
   draftDocuments: defineTable({
     businessId: v.string(),
     url: v.string(),
+    // The document holds every draft text up to this time. Missing on links saved before 28 December 2026.
+    syncedAt: v.optional(v.string()),
   }).index("by_business", ["businessId"]),
 
   publishLogs: defineTable({

@@ -1,5 +1,6 @@
 import { internalQuery, internalMutation, type QueryCtx } from "./_generated/server";
 import { ConvexError, v } from "convex/values";
+import type { Doc } from "./_generated/dataModel";
 
 const MAX_LISTED = 100;
 
@@ -9,6 +10,17 @@ async function findInWorkspace(ctx: QueryCtx, businessId: string, externalId: st
     .withIndex("by_externalId", (q) => q.eq("externalId", externalId))
     .first();
   return found?.businessId === businessId ? found : null;
+}
+
+// The version of a draft is its updatedAt, so two changes must never share one.
+function nextVersion(existing: Doc<"drafts"> | null): string {
+  const last = existing ? Date.parse(existing.updatedAt) : 0;
+  return new Date(Math.max(Date.now(), last + 1)).toISOString();
+}
+
+function textOf(d: Doc<"drafts">) {
+  const { title, topHook, body, urls, tags, voiceLintJson, channelValidationJson } = d;
+  return { title, topHook, body, urls, tags, voiceLintJson, channelValidationJson };
 }
 
 export const listByBusiness = internalQuery({
@@ -80,26 +92,47 @@ export const upsert = internalMutation({
     scheduledFor: v.optional(v.string()),
     publishedUrl: v.optional(v.string()),
     publishedAt: v.optional(v.string()),
+    // The updatedAt that the writer read. A newer draft refuses the write.
+    basedOn: v.optional(v.string()),
+    byHand: v.optional(v.boolean()),
   },
-  handler: async (ctx, args) => {
+  handler: async (ctx, { basedOn, byHand, ...args }) => {
     const existing = await ctx.db
       .query("drafts")
       .withIndex("by_externalId", (q) => q.eq("externalId", args.externalId))
       .first();
-    const now = new Date().toISOString();
+    const now = nextVersion(existing);
     // An ID from another workspace must look the same as an unknown ID.
     if (existing && existing.businessId !== args.businessId) {
       throw new ConvexError("Draft not found.");
     }
     if (existing) {
-      await ctx.db.patch(existing._id, { ...args, updatedAt: now });
-      return existing._id;
+      const newText = existing.body !== args.body;
+      // Without a version, only a change to the person's own text is refused.
+      if (basedOn ? basedOn !== existing.updatedAt : newText && existing.editedByHand && !byHand) {
+        return { saved: false, updatedAt: existing.updatedAt };
+      }
+      const change = newText ? { textAt: now, editedByHand: byHand ?? false, previous: textOf(existing) } : {};
+      await ctx.db.patch(existing._id, { ...args, ...change, updatedAt: now });
+      return { saved: true, updatedAt: now };
     }
-    return await ctx.db.insert("drafts", {
-      ...args,
-      createdAt: now,
-      updatedAt: now,
-    });
+    await ctx.db.insert("drafts", { ...args, textAt: now, editedByHand: byHand ?? false, createdAt: now, updatedAt: now });
+    return { saved: true, updatedAt: now };
+  },
+});
+
+// Swaps the current text with the text before it, so a second Undo brings the change back.
+export const undo = internalMutation({
+  args: { businessId: v.string(), externalId: v.string(), basedOn: v.optional(v.string()) },
+  handler: async (ctx, args) => {
+    const draft = await findInWorkspace(ctx, args.businessId, args.externalId);
+    if (!draft) throw new ConvexError("Draft not found.");
+    if (!draft.previous) throw new ConvexError("This draft has no earlier version.");
+    if (args.basedOn && args.basedOn !== draft.updatedAt) throw new ConvexError("This draft just changed. Look at it, then try again.");
+    const now = nextVersion(draft);
+    const status = draft.status === "published" ? draft.status : ("in_review" as const);
+    await ctx.db.patch(draft._id, { ...draft.previous, previous: textOf(draft), status, editedByHand: true, textAt: now, updatedAt: now });
+    return { body: draft.previous.body, status, updatedAt: now };
   },
 });
 
@@ -110,12 +143,12 @@ export const getDocument = internalQuery({
       .query("draftDocuments")
       .withIndex("by_business", (q) => q.eq("businessId", args.businessId))
       .unique();
-    return row?.url ?? null;
+    return row ? { url: row.url, syncedAt: row.syncedAt } : null;
   },
 });
 
 export const saveDocument = internalMutation({
-  args: { businessId: v.string(), url: v.string() },
+  args: { businessId: v.string(), url: v.string(), syncedAt: v.string() },
   handler: async (ctx, args) => {
     const row = await ctx.db
       .query("draftDocuments")

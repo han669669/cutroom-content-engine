@@ -30,7 +30,7 @@ it("rejects absent, unrelated and superseded owner identities", () => {
 it("checks the component identity before every tool operation", () => {
   const source = readFileSync("convex/mcp.ts", "utf8");
   const tools = source.split(/\w+: tool\(\{/).slice(1);
-  expect(tools).toHaveLength(21);
+  expect(tools).toHaveLength(22);
   for (const tool of tools) {
     expect(tool).toMatch(/handler: async \(\w+, \w+, user\) => \{\s*(const businessId = workspaceFor|workspaceFor|requireOwner)\(user.userId\);/);
   }

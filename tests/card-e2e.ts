@@ -1,0 +1,198 @@
+// Opens the real card in a browser, inside a small stand-in for the chat app.
+// Run: npm run test:card-e2e. It needs a Chromium: npx playwright install chromium, or set CHROMIUM_PATH.
+import assert from "node:assert/strict";
+import { existsSync, mkdirSync } from "node:fs";
+import { chromium, type FrameLocator, type Page } from "playwright";
+import { draftsAppResource } from "../convex/draftsApp";
+
+const SHOTS = process.env.CARD_SHOTS;
+const html = (draftsAppResource() as { text: string }).text;
+const local = process.env.CHROMIUM_PATH ?? "/opt/pw-browsers/chromium";
+const browser = await chromium.launch(existsSync(local) ? { executablePath: local } : {});
+if (SHOTS) mkdirSync(SHOTS, { recursive: true });
+
+type Host = { state: any; messages: string[]; refuse: boolean; links: string[]; conflict: boolean };
+declare const window: any;
+
+async function open(state: object, name = "Claude", width = 720): Promise<{ page: Page; card: FrameLocator }> {
+  const page = await browser.newPage({ viewport: { width, height: 1100 } });
+  await page.clock.install();
+  page.on("pageerror", (error) => { throw error; });
+  // A real address, because Chromium can crash on a sandboxed frame inside a blank page.
+  await page.route("**/*", (route) => route.fulfill({ contentType: "text/html", body: "<body style='margin:0'><iframe sandbox='allow-scripts' style='border:0;width:100%;height:1090px'></iframe></body>" }));
+  await page.goto("http://chat.test/");
+  await page.evaluate("window.__name = (f) => f"); // tsx adds this helper to named functions.
+  await page.evaluate(({ html, state, name }) => {
+    const base = {
+      workspaceId: "ws", workspaceName: "Tide", isOwner: false, website: "", nextStep: "ready", videoPrompt: "PROMPT", documentUrl: null,
+      documentBehind: false, hasOlder: false, sources: [], drafts: [], voice: { toneTraits: ["plain"], writingRules: ["Short lines"] },
+    };
+    const host = (window.host = { state: { ...base, ...state }, messages: [], links: [], refuse: false, conflict: false }) as Host;
+    const frame = document.querySelector("iframe")!;
+    let clock = 0;
+    const stamp = () => new Date(Date.UTC(2026, 11, 28, 9, 0, 0, ++clock)).toISOString();
+    window.stamp = stamp;
+    const text = (value: unknown) => ({ content: [{ type: "text", text: JSON.stringify(value) }] });
+    const find = (id: string) => host.state.drafts.find((d: any) => d.externalId === id);
+    const tools: Record<string, (a: any) => unknown> = {
+      open_drafts: () => ({ content: [], structuredContent: structuredClone(host.state) }),
+      ingest_video_source: (a) => { host.state.sources.unshift({ id: "v1", title: a.title, createdAt: "" }); return text({ mediaItemId: "v1" }); },
+      save_brand_voice: (a) => { host.state.voice = { toneTraits: a.toneTraits, writingRules: a.writingRules }; return text({}); },
+      save_content_drafts: ({ drafts: [a] }) => {
+        const d = find(a.externalId);
+        if (host.conflict || d.updatedAt !== a.basedOn || !a.byHand) return text({ saved: 0, results: [], conflicts: [{}] });
+        Object.assign(d, { previous: d.body, body: a.body, updatedAt: stamp(), canUndo: true });
+        host.state.documentBehind = Boolean(host.state.documentUrl);
+        return text({ saved: 1, results: [{ updatedAt: d.updatedAt }] });
+      },
+      undo_draft_change: (a) => {
+        const d = find(a.externalId);
+        [d.body, d.previous, d.updatedAt] = [d.previous, d.body, stamp()];
+        return text({ body: d.body, status: d.status, updatedAt: d.updatedAt });
+      },
+      update_draft_status: (a) => { const d = find(a.externalId); Object.assign(d, { status: a.status, updatedAt: stamp() }); return text({ updatedAt: d.updatedAt }); },
+    };
+    window.addEventListener("message", (event: MessageEvent) => {
+      const m = event.data;
+      if (!m?.id || !m.method) return;
+      const answer = (result: unknown) => frame.contentWindow!.postMessage({ jsonrpc: "2.0", id: m.id, result }, "*");
+      if (m.method === "ui/initialize") answer({ hostInfo: { name }, hostContext: { theme: "light" } });
+      else if (m.method === "ui/message") { host.messages.push(m.params.content[0].text); answer(host.refuse ? { isError: true } : {}); }
+      else if (m.method === "ui/open-link") { host.links.push(m.params.url); answer(host.refuse ? { isError: true } : {}); }
+      else if (m.method === "tools/call") answer(tools[m.params.name](m.params.arguments));
+      else answer({});
+    });
+    frame.srcdoc = html;
+  }, { html, state, name });
+  const card = page.frameLocator("iframe");
+  await page.clock.runFor(4000);
+  await card.getByRole("tab", { name: "1. Voice" }).waitFor();
+  return { page, card };
+}
+
+const draft = (channel: string, body: string, extra = {}) => ({
+  externalId: channel, channel, title: "T", body, status: "draft", updatedAt: "2026-12-28T08:00:00.000Z", mediaItemId: "v1", charLimit: 3000, issues: [], urls: [], canUndo: false, ...extra,
+});
+const DRAFTS = { sources: [{ id: "v1", title: "Launch", createdAt: "" }], drafts: [draft("linkedin_company", "First text"), draft("x_company", "X text"), draft("contra_community", "Contra text")] };
+const host = (page: Page) => page.evaluate(() => window.host as Host);
+const poll = (page: Page) => page.clock.runFor(6000);
+const button = (card: FrameLocator, name: string) => card.getByRole("button", { name, exact: true });
+const shot = async (page: Page, name: string) => { if (SHOTS) await page.screenshot({ path: `${SHOTS}/${name}.png` }); };
+
+async function check(name: string, run: () => Promise<void>) { await run(); console.log(`ok  ${name}`); }
+
+await check("video step: one button, then paste, then progress until 3 drafts exist", async () => {
+  const { page, card } = await open({ nextStep: "add_video" });
+  assert.equal(await card.getByText("Research a topic").count(), 0);
+  assert.equal(await card.locator(".btn.primary").count(), 1);
+  await shot(page, "video");
+  await button(card, "Copy prompt and open Gemini").click();
+  await button(card, "Copy it again").waitFor();
+  assert.deepEqual((await host(page)).links, ["https://gemini.google.com"]);
+  await button(card, "Write my drafts").click();
+  await card.getByRole("alert").getByText("Paste the reply first.").waitFor();
+  await card.locator("#video").fill("TITLE: Launch day\nmore");
+  await button(card, "Write my drafts").click();
+  await card.getByText("Writing your drafts...").waitFor();
+  assert.equal(await button(card, "Write my drafts").count(), 0);
+  await shot(page, "writing");
+  await page.evaluate((d) => { window.host.state.nextStep = "ready"; window.host.state.drafts = [{ ...d, updatedAt: window.stamp() }]; }, DRAFTS.drafts[0]);
+  await poll(page);
+  await card.getByText("Writing your drafts, 1 of 3 ready...").waitFor();
+  assert.equal(await button(card, "Shorter").isDisabled(), true);
+  await page.evaluate((all) => { window.host.state.drafts = all.map((d: any) => ({ ...d, updatedAt: window.stamp() })); }, DRAFTS.drafts);
+  await poll(page);
+  await card.locator("#work").waitFor({ state: "hidden" });
+  await card.getByText("First text").waitFor();
+  assert.equal((await host(page)).messages.length, 1);
+  await page.close();
+});
+
+await check("a change locks its draft, keeps the channel, and offers Undo", async () => {
+  const { page, card } = await open(DRAFTS);
+  await button(card, "Shorter").click();
+  await card.getByText("Claude is changing this draft.").waitFor();
+  assert.equal(await button(card, "Edit").count(), 0);
+  await shot(page, "locked");
+  await card.getByRole("tab", { name: "X", exact: true }).click();
+  assert.equal(await button(card, "Edit").isEnabled(), true);
+  assert.equal(await button(card, "Shorter").isDisabled(), true);
+  await page.evaluate(() => Object.assign(window.host.state.drafts[0], { previous: "First text", body: "Short", canUndo: true, updatedAt: window.stamp() }));
+  await poll(page);
+  await card.getByText("LinkedIn draft updated.").waitFor();
+  await card.getByText("X text").waitFor();
+  await card.getByRole("tab", { name: "LinkedIn" }).click();
+  await shot(page, "undo");
+  await button(card, "Undo").click();
+  await card.getByText("First text").waitFor();
+  await page.close();
+});
+
+await check("an edit saves by hand, and a conflict keeps the person's text", async () => {
+  const { page, card } = await open({ ...DRAFTS, documentUrl: "https://claude.ai/artifact/x" });
+  assert.equal(await card.getByText("Your Doc is behind.").count(), 0);
+  await button(card, "Edit").click();
+  await card.getByLabel("Draft text").fill("My words");
+  await page.evaluate(() => { window.host.conflict = true; });
+  await button(card, "Save").click();
+  await card.getByText("Your text is still here.").waitFor();
+  assert.equal(await card.getByLabel("Draft text").inputValue(), "My words");
+  await page.evaluate(() => { window.host.conflict = false; });
+  await button(card, "Save").click();
+  await card.getByText("Your Doc is behind.").waitFor();
+  assert.equal((await host(page)).messages.length, 0);
+  await shot(page, "doc-behind");
+  await button(card, "Update Doc").click();
+  await card.getByText("Updating your Claude Doc...").waitFor();
+  await page.evaluate(() => { window.host.state.documentBehind = false; });
+  await poll(page);
+  await card.locator("#work").waitFor({ state: "hidden" });
+  assert.equal(await button(card, "Update Doc").count(), 0);
+  await page.close();
+});
+
+await check("a refused message gives the text to copy, and a silent chat gives a way out", async () => {
+  const { page, card } = await open(DRAFTS);
+  await page.evaluate(() => { window.host.refuse = true; });
+  await button(card, "Shorter").click();
+  await card.getByText("Not sent. Copy this into the chat.").waitFor();
+  assert.equal(await button(card, "Shorter").isEnabled(), true);
+  await page.evaluate(() => { window.host.refuse = false; });
+  await button(card, "Shorter").click();
+  await page.clock.runFor(50_000);
+  await card.getByText('type "go on" in the chat').waitFor();
+  await shot(page, "slow");
+  await button(card, "Stop waiting").click();
+  assert.equal(await button(card, "Shorter").isEnabled(), true);
+  await button(card, "Shorter").click();
+  await page.clock.runFor(185_000);
+  await card.getByText("No result yet.").waitFor();
+  assert.equal(await button(card, "Edit").isEnabled(), true);
+  await page.close();
+});
+
+await check("a learned voice opens the voice step, also after a tab click, and never moves a person who types", async () => {
+  const { page, card } = await open({ voice: null, nextStep: "capture_brand_voice" }, "Claude", 390);
+  await button(card, "Learn my voice").click();
+  await card.getByRole("alert").getByText("Add a website or a post.").waitFor();
+  await card.locator("#site").fill("tide.example");
+  await button(card, "Learn my voice").click();
+  await card.getByText("Reading your site and learning your voice...").waitFor();
+  await card.getByRole("tab", { name: "2. Video" }).click();
+  await page.evaluate(() => Object.assign(window.host.state, { nextStep: "add_video", voice: { toneTraits: ["calm"], writingRules: ["New rule"] } }));
+  await poll(page);
+  await card.getByText("New rule").waitFor();
+  await shot(page, "voice-phone");
+  await button(card, "Save rule").click();
+  await card.getByRole("alert").getByText("Write a rule.").waitFor();
+  await card.locator("#rule").fill("No jargon");
+  await page.evaluate((d) => { window.host.state.nextStep = "ready"; window.host.state.drafts = [{ ...d, updatedAt: window.stamp() }]; }, DRAFTS.drafts[0]);
+  await poll(page);
+  await card.getByText("Drafts ready.").waitFor();
+  assert.equal(await card.locator("#rule").inputValue(), "No jargon");
+  await button(card, "Save rule").click();
+  await card.getByText("Rule saved.").waitFor();
+  await page.close();
+});
+
+await browser.close();
