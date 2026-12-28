@@ -163,7 +163,7 @@ it("keeps the hackathon log in the organiser's format", () => {
 it("keeps the words of every button in the span that centres them", () => {
   for (const file of ["pages.ts", "consent.ts", "draftsApp.ts"]) {
     const source = readFileSync(`convex/${file}`, "utf8");
-    const buttons = source.match(/<(a|button) class="(?:btn|tab-btn)\b[^"]*".*?<\/\1>/g) ?? [];
+    const buttons = source.match(/<(a|button) (?:[^<]*? )?class="(?:[^"]* )?(?:btn|tab-btn|nav-text)(?: [^"]*)?".*?<\/\1>/g) ?? [];
     expect(buttons.length).toBeGreaterThan(0);
     // A button with only a logo has an aria-label and no words.
     expect(buttons.filter((html) => !html.includes('<span class="btn-text">') && !/aria-label="[^"]+"[^<]*>\$\{LOGOS\.\w+\}</.test(html))).toEqual([]);

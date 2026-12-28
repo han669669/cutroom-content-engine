@@ -296,7 +296,8 @@ a:hover > .out, a:focus-visible > .out { transform: translate(2px, -2px); }
 ${BUTTON_TEXT}
 /* The words stay in the middle: the arrow sits at the right edge. */
 .btn:has(> .out) { position: relative; padding-inline: 48px; }
-.btn > .out { position: absolute; right: 20px; }
+.btn > .out { margin-left: 8px; }
+.btn:has(> .out) > .out { position: absolute; right: 20px; }
 .btn:active { transform: scale(0.97); }
 .btn-primary { background: var(--cta-bg); color: var(--cta-ink); }
 .btn-primary:hover { opacity: 0.88; }
