@@ -50,8 +50,24 @@ async function anchorData(method: string, path: string, body?: unknown, timeoutM
   return ((await (await anchor(method, path, body, timeoutMs)).json()) as { data?: unknown }).data ?? {};
 }
 
+// X gives Anchor Browser an empty page, so a post comes from X's own free public embed address.
+const X_POST = /^https?:\/\/(?:www\.|mobile\.)?(?:x|twitter)\.com\/\w+\/status\/\d+/i;
+
+async function fetchXPost(url: string): Promise<{ html: string; type: string }> {
+  let post: { html?: unknown };
+  try {
+    const response = await fetch(`https://publish.x.com/oembed?omit_script=1&url=${encodeURIComponent(url)}`, { signal: AbortSignal.timeout(30_000) });
+    if (!response.ok) throw new Error(String(response.status));
+    post = (await response.json()) as typeof post;
+  } catch {
+    throw new ConvexError("X does not show this post to visitors, or X did not answer.");
+  }
+  return { html: String(post.html ?? ""), type: "text/html" };
+}
+
 // Web Unlocker: 0.00095 credits for each page, no session, billed only on success.
 async function fetchPage(url: string): Promise<{ html: string; type: string }> {
+  if (X_POST.test(url)) return await fetchXPost(url);
   const response = await anchor("POST", "/v1/tools/fetch/webpage", { url }, 120_000);
   const type = response.headers.get("Content-Type") ?? "";
   if (!/text\/|json|xml/.test(type)) throw new ConvexError("This address is a file, not a page.");

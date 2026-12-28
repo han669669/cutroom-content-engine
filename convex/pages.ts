@@ -1589,7 +1589,7 @@ export function renderPricingPage(limits: PricingLimits): string {
 </html>`;
 }
 
-/** Checked against every outside request in convex/ on 27 December 2026. Change it when a service is added or removed. */
+/** Checked against every outside request in convex/ on 28 December 2026. Change it when a service is added or removed. */
 export function renderSubprocessorsPage(): string {
   return `<!doctype html>
 <html lang="en">
@@ -1651,7 +1651,7 @@ export function renderSubprocessorsPage(): string {
         <div class="trio">
           <div><h3>Your assistant</h3><p>Claude, ChatGPT, Grok or Muse sees the chat, your voice and your notes. Your account, their terms.</p></div>
           <div><h3>Gemini</h3><p>Your video goes to your own Google account. We never get the file.</p></div>
-          <div><h3>LinkedIn, X and Contra</h3><p>You post there yourself. We never connect to them.</p></div>
+          <div><h3>LinkedIn, X and Contra</h3><p>You post there yourself. We never use your accounts. When you check or read an X post, X receives its public address.</p></div>
         </div>
       </section>
 
