@@ -514,11 +514,14 @@ ul { padding-left: 18px; color: var(--ink-2); }
 
   // Anchor Browser opens the pages. A check stays marked here, so that a redraw cannot start and count it twice.
   var checks = {}, PAGE_MS = 130000;
+  // A result belongs to the text that was checked. After an edit it is out of date.
+  function checked(d) { return JSON.stringify([d.body, d.urls]); }
   function check(d, title, run) {
     if (checks[d.externalId] && checks[d.externalId].on) throw new Error("A check is running.");
+    var of = checked(d);
     checks[d.externalId] = { on: true, text: title };
     render();
-    return run().then(function (text) { checks[d.externalId] = { text: text }; render(); }, function (e) { delete checks[d.externalId]; render(); throw e; });
+    return run().then(function (text) { checks[d.externalId] = { text: text, of: of }; render(); }, function (e) { delete checks[d.externalId]; render(); throw e; });
   }
   function checker(d, text, action) {
     var node = button(text, action);
@@ -526,7 +529,12 @@ ul { padding-left: 18px; color: var(--ink-2); }
     return node;
   }
   function linksOf(d) {
-    var found = (d.body.match(/https?:\/\/[^\s)]+/g) || []).map(function (u) { return u.replace(/[.,!?;:'"]+$/, ""); }).concat(d.urls || []);
+    var found = (d.body.match(/https?:\/\/[^\s<>"\u201c\u201d]+/g) || []).map(function (u) {
+      u = u.replace(/[.,!?;:'*\u2019\u2026]+$/, "");
+      // Keep a bracket that belongs to the address, such as /Jam_(food).
+      while (/\)$/.test(u) && u.split(")").length > u.split("(").length) u = u.replace(/\)[.,!?;:]*$/, "").replace(/[.,!?;:'\u2019\u2026]+$/, "");
+      return u;
+    }).concat(d.urls || []);
     return found.filter(function (u, i) { return found.indexOf(u) === i; });
   }
   function checkLinks(d) {
@@ -535,8 +543,8 @@ ul { padding-left: 18px; color: var(--ink-2); }
       return callTool("read_web_pages", { urls: links }, PAGE_MS).then(function (r) {
         return JSON.parse(r.content[0].text).pages.map(function (p) {
           if (!p.ok) return p.url + "\nCould not check. " + p.error;
-          if (/\b(sign|log) ?(in|up)\b|just a moment|access denied|captcha/i.test(p.title)) return p.url + "\nCould not check. The site shows a sign-in or a block page.";
-          return p.url + "\n" + (/\b404\b|not found/i.test(p.title) ? "Looks like a missing page: " : "Opens: ") + (p.title || "a page with no title");
+          if (p.problem === "blocked") return p.url + "\nCould not check. The site shows a sign-in or a block page.";
+          return p.url + "\n" + (p.problem === "missing" ? "Looks like a missing page: " : "Opens: ") + (p.title || "a page with no title");
         }).join("\n\n") + (all.length > links.length ? "\n\nOnly the first " + links.length + " links were checked." : "");
       });
     });
@@ -617,7 +625,7 @@ ul { padding-left: 18px; color: var(--ink-2); }
       card.append(el("div", { className: "row" }, [checker(d, "Check my post", function () { return checkPost(d); })]));
     }
     var result = checks[d.externalId];
-    if (result) { var out = el("div", { className: "out", textContent: result.text }); out.setAttribute("role", "status"); card.append(out); }
+    if (result && (result.on || result.of === checked(d))) { var out = el("div", { className: "out", textContent: result.text }); out.setAttribute("role", "status"); card.append(out); }
     card.append(el("label", { textContent: "Change it" }));
     card.append(el("div", { className: "row" }, CHANGES.map(function (c) {
       return ask(c[0], function () { return say("Change my " + channelName(d.channel) + " draft (Cutroom draft " + d.externalId + "). " + c[1] + " Update the same draft.", { kind: "change", title: "Changing your " + channelName(d.channel) + " draft", draftId: d.externalId }); });

@@ -51,7 +51,7 @@ async function open(state: object, name = "Claude", width = 720): Promise<{ page
         return text({ body: d.body, status: d.status, updatedAt: d.updatedAt });
       },
       update_draft_status: (a) => { const d = find(a.externalId); Object.assign(d, { status: a.status, updatedAt: stamp() }); if (a.publishedUrl) d.publishedUrl = a.publishedUrl; return text({ updatedAt: d.updatedAt }); },
-      read_web_pages: (a) => { window.reads = (window.reads ?? 0) + 1; return text({ pages: a.urls.map((url: string) => /gone/.test(url) ? { url, ok: true, title: "404 Not Found" } : /wall/.test(url) ? { url, ok: true, title: "Sign Up | LinkedIn" } : /dead/.test(url) ? { url, ok: false, error: "Anchor Browser could not open this address." } : { url, ok: true, title: "Tide" }) }); },
+      read_web_pages: (a) => { window.reads = (window.reads ?? 0) + 1; return text({ pages: a.urls.map((url: string) => /gone/.test(url) ? { url, ok: true, title: "404 Not Found", problem: "missing" } : /wall/.test(url) ? { url, ok: true, title: "Social", problem: "blocked" } : /dead/.test(url) ? { url, ok: false, error: "Anchor Browser could not open this address." } : { url, ok: true, title: "Tide", problem: null }) }); },
       check_published_post: (a) => text(/moved/.test(find(a.externalId).publishedUrl) ? { match: "different", missingLines: ["Second line."] } : { match: "same", missingLines: [] }),
     };
     window.addEventListener("message", (event: MessageEvent) => {
@@ -209,7 +209,7 @@ await check("a learned voice opens the voice step, also after a tab click, and n
 });
 
 await check("links are opened once before posting, and the live post is compared after posting", async () => {
-  const linked = draft("linkedin_company", "See https://tide.example/a, then https://gone.example.", { urls: ["https://dead.example", "https://wall.example", "https://tide.example/a"] });
+  const linked = draft("linkedin_company", "See (https://tide.example/Jam_(food)), \u201chttps://tide.example/a\u201d, then https://gone.example\u2026", { urls: ["https://dead.example", "https://wall.example", "https://tide.example/a"] });
   const { page, card } = await open({ ...DRAFTS, drafts: [linked, ...DRAFTS.drafts.slice(1)] }, "Claude", 390);
   await page.evaluate(() => { window.host.hold = true; });
   await button(card, "Check links").click();
@@ -219,12 +219,17 @@ await check("links are opened once before posting, and the live post is compared
   await poll(page);
   assert.equal(await button(card, "Check links").isDisabled(), true);
   await page.evaluate(() => window.host.release());
-  await card.getByText("Opens: Tide").waitFor();
+  await card.getByText("https://tide.example/Jam_(food)\nOpens: Tide\n\nhttps://tide.example/a\nOpens: Tide\n\nhttps://gone.example\nLooks").waitFor();
   await card.getByText("Looks like a missing page: 404 Not Found").waitFor();
   await card.getByText("Could not check. Anchor Browser could not open this address.").waitFor();
   await card.getByText("Could not check. The site shows a sign-in or a block page.").waitFor();
   assert.equal(await page.evaluate(() => window.reads), 1);
   await shot(page, "links");
+  await button(card, "Edit").click();
+  await card.getByLabel("Draft text").fill("See https://tide.example/b");
+  await button(card, "Save").click();
+  await card.getByText("Saved.").waitFor();
+  assert.equal(await card.getByText("Opens: Tide").count(), 0);
   await button(card, "I posted it").click();
   await button(card, "Check my post").click();
   await card.getByRole("alert").getByText("Paste the address of your post.").waitFor();
