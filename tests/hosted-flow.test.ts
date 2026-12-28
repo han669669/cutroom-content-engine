@@ -236,8 +236,10 @@ it("serves the drafts page to MCP Apps hosts and hides owner tools", async () =>
   const client = await signIn({}, { workspace: "new" });
   expect(client.getServerCapabilities()).toMatchObject({ resources: {}, tools: {}, prompts: {} });
   const { prompts } = await client.listPrompts();
-  expect(prompts.map((p) => p.title)).toEqual(["Set up Cutroom"]);
-  expect((await client.getPrompt({ name: prompts[0].name })).messages[0].content).toMatchObject({ text: "Set up Cutroom" });
+  expect(prompts.map((p) => p.title)).toEqual(["Set up Dodo"]);
+  expect((await client.getPrompt({ name: prompts[0].name })).messages[0].content).toMatchObject({ text: "Set up Dodo" });
+  // An app that connected before the rename still sends the old name.
+  expect((await client.getPrompt({ name: "set_up_cutroom" })).messages[0].content).toMatchObject({ text: "Set up Dodo" });
   await expect(client.getPrompt({ name: "other" })).rejects.toThrow("Unknown prompt");
   expect(await call(client, "open_drafts")).toMatchObject({ isOwner: false, website: "" });
   const { tools } = await client.listTools();
@@ -797,7 +799,7 @@ it("shows the pricing page with the limits that the code applies", async () => {
   const response = await t.fetch("/pricing");
   const html = await response.text();
   expect(response.status).toBe(200);
-  expect(html).toContain("Cutroom is free.");
+  expect(html).toContain("Dodo is free.");
   expect(html).toContain(`<dt>Storage each day</dt><dd>${GUEST_LIMITS.dayMb} MB</dd>`);
   expect(html).toContain(`<dt>Web pages read each day</dt><dd>${GUEST_WORKSPACE_DAY_PAGES}</dd>`);
 });
@@ -809,13 +811,13 @@ it("gives every app its own setup steps and links pricing from each public page"
     expect(connect).toContain(`id="${id}" role="tabpanel"`);
   }
   expect(connect).toContain(`connectorUrl=${encodeURIComponent("https://cutroom.test/mcp")}`);
-  expect(connect).toContain("grok mcp add --transport http cutroom https://cutroom.test/mcp");
+  expect(connect).toContain("grok mcp add --transport http dodo https://cutroom.test/mcp");
   for (const app of ["grok-bot", "grok-build", "grok-terminal"]) {
     expect(connect).toContain(`aria-controls="${app}"`);
     expect(connect).toContain(`id="${app}" role="tabpanel"`);
   }
-  expect(connect).toContain('href="https://claude.ai/new?q=Set%20up%20Cutroom"');
-  expect(connect).toContain('href="https://chatgpt.com/?prompt=Set%20up%20Cutroom"');
+  expect(connect).toContain('href="https://claude.ai/new?q=Set%20up%20Dodo"');
+  expect(connect).toContain('href="https://chatgpt.com/?prompt=Set%20up%20Dodo"');
   for (const path of ["/", "/connect", "/pricing", "/about", "/subprocessors", "/brand"]) {
     const html = await (await t.fetch(path)).text();
     expect(html).toContain('href="/pricing"');
@@ -829,10 +831,10 @@ it("gives search engines and assistants the same facts as the pages", async () =
   const faq = JSON.parse(pricing.match(/<script type="application\/ld\+json">(.*?)<\/script>/)![1]);
   expect(faq.mainEntity.length).toBeGreaterThan(8);
   const llms = await get("/llms.txt");
-  expect(llms).toMatch(/^# Cutroom\n\n> /);
+  expect(llms).toMatch(/^# Dodo by a11 Studio\n\n> /);
   const connect = await get("/connect");
   // Grok Bot and Muse connect from these lines, and the page gives the same messages.
-  for (const message of ["Add MCP for https://cutroom.test/mcp", "Set up Cutroom MCP using https://cutroom.test/llms.txt"]) {
+  for (const message of ["Add MCP for https://cutroom.test/mcp", "Set up Dodo MCP using https://cutroom.test/llms.txt"]) {
     expect(llms).toContain(`"${message}"`);
     expect(connect).toContain(message);
   }

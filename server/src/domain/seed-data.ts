@@ -8,7 +8,7 @@ import { validateChannelDraft } from "./channels.js";
 import { lintBrandVoice } from "./voice-linter.js";
 
 export const DEFAULT_BUSINESS_ID = "commercial-a11studio-pro";
-export const PRODUCT_TAGLINE = "Cutroom, your written content that made the cut.";
+export const PRODUCT_TAGLINE = "Dodo, your written content that made the cut.";
 
 export function buildSeedVoiceProfile(now = new Date().toISOString()): VoiceProfile {
   return {
@@ -145,13 +145,13 @@ export function buildSeedSkills(now = new Date().toISOString()): SkillPlaybook[]
       businessId: DEFAULT_BUSINESS_ID,
       title: "Morning Routine (Content Engine Skill)",
       version: 1,
-      summary: "Daily check of Cutroom ingest queue, QA readiness, and manual posting kits ready for today.",
+      summary: "Daily check of Dodo ingest queue, QA readiness, and manual posting kits ready for today.",
       checklist: [
-        "Check Cutroom ingest queue for newly added recordings, notes, or links.",
+        "Check Dodo ingest queue for newly added recordings, notes, or links.",
         "Run Taste & Clipping checklist on each new recording.",
         "Run Edit & Self-Check QA on each candidate clip.",
         "Confirm human approval, then generate manual copy-ready posting kits for LinkedIn Company, X Company, and Contra Community.",
-        "Record a concise daily report in Cutroom's outbox.",
+        "Record a concise daily report in Dodo's outbox.",
       ],
       instructions:
         "Every morning, check pending media, prepare clips and channel drafts in Han's voice, ready manual posting kits for approved items, and save a daily summary.",

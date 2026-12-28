@@ -23,7 +23,7 @@ export const seedCommercialA11 = internalMutation({
         domain: "https://commercial.a11studio.pro",
         founderName: "Han",
         location: "Singapore",
-        tagline: "Cutroom, your written content that made the cut.",
+        tagline: "Dodo, your written content that made the cut.",
         coreThesis: "Your product is not the story. Your customer is.",
         toneTraits: [
           "Idea-led storytelling over shot lists or specs",
@@ -148,13 +148,13 @@ export const seedCommercialA11 = internalMutation({
       {
         skillId: "morning_routine",
         title: "Morning Routine (Content Engine Skill)",
-        summary: "Daily check of Cutroom ingest queue, QA readiness, and manual posting kits ready for today.",
+        summary: "Daily check of Dodo ingest queue, QA readiness, and manual posting kits ready for today.",
         checklist: [
-          "Check Cutroom ingest queue for newly added recordings, notes, or links.",
+          "Check Dodo ingest queue for newly added recordings, notes, or links.",
           "Run Taste & Clipping checklist on each new recording.",
           "Run Edit & Self-Check QA on each candidate clip.",
           "Confirm human approval, then generate manual copy-ready posting kits for LinkedIn Company, X Company, and Contra Community.",
-          "Record a concise daily report in Cutroom's outbox.",
+          "Record a concise daily report in Dodo's outbox.",
         ],
         instructions:
           "Every morning, check pending media, prepare clips and channel drafts in Han's voice, ready manual posting kits for approved items, and save a daily summary.",

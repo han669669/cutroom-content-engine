@@ -1,6 +1,6 @@
 # Hackathon log
 
-- **Project:** Cutroom
+- **Project:** Dodo by a11 Studio (Cutroom until Week 3)
 - **Event:** Build Break
 - **What it does:** A free MCP server that turns one video into LinkedIn, X and Contra drafts in the person's own voice, inside Claude, ChatGPT, Grok or Muse.
 - **Live app:** https://colorless-dodo-671.convex.site
@@ -13,7 +13,7 @@
 - **Auth:** Other (@convex-dev/mcp)
 - **AI models:** none
 - **Started:** 2026-12-25T11:28:50Z
-- **Last updated:** 2026-12-28T11:08:49Z
+- **Last updated:** 2026-12-28T15:22:41Z
 
 ## Partner evidence
 
@@ -74,3 +74,5 @@ Centred the words in every button on the pages and on the card. The font kept mo
 Made the text beside the a11 Studio stills shorter: a heading, one sentence and the button (`convex/pages.ts`).
 
 Added an About page that explains the tool in plain words, then says who made it and how it got its name (`convex/pages.ts`, `convex/http.ts`, `convex/site.ts`).
+
+Renamed the product from Cutroom to Dodo by a11 Studio, with a mascot, a dodo that holds a pencil, on the home and About pages. The logo, the icon and the address did not change. The server id, the permissions, the workspace keys and the old start prompt name still work, so existing connections do not need a new setup; tests cover the old prompt name. A reconnect in each real app is not verified (`convex/brand.ts`, `convex/pages.ts`, `convex/mcp.ts`, `convex/mcpHttp.ts`, `tests/hosted-flow.test.ts`).

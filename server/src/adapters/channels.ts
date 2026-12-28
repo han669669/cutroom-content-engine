@@ -10,7 +10,7 @@ export async function buildManualDeliveryKit(input: {
   const playbook = CHANNEL_PLAYBOOKS[draft.channel];
 
   let screenshotUrl: string | undefined;
-  let note = "Manual posting kit ready. Copy, open the channel, post, then mark posted manually in Cutroom.";
+  let note = "Manual posting kit ready. Copy, open the channel, post, then mark posted manually in Dodo.";
 
   if (draft.channel === "contra_community" && input.useAnchorPreview) {
     const preview = await captureContraPreviewWithAnchor({

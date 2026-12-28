@@ -30,14 +30,14 @@ export function McpStudioApp() {
   const [safeInsets, setSafeInsets] = useState({ top: 0, right: 0, bottom: 0, left: 0 });
 
   const { app } = useApp({
-    appInfo: { name: "Cutroom", version: "0.1.0" },
+    appInfo: { name: "Dodo", version: "0.1.0" },
     capabilities: { tools: {} },
     onAppCreated: (createdApp) => {
       createdApp.registerTool(
         "select_draft",
         {
           title: "Select Draft in Studio",
-          description: "Focus a specific content draft inside Cutroom.",
+          description: "Focus a specific content draft inside Dodo.",
           inputSchema: z.object({ draftId: z.string() }),
         },
         async ({ draftId }) => {

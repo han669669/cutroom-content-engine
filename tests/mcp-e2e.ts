@@ -136,7 +136,7 @@ async function verifyHttp(dataDir: string): Promise<void> {
     const llmsRes = await fetch(`${base}/llms.txt`);
     assert(llmsRes.ok, "/llms.txt failed");
     const llmsText = await llmsRes.text();
-    assert(llmsText.includes("Cutroom, your written content that made the cut."), "/llms.txt missing tagline");
+    assert(llmsText.includes("Dodo, your written content that made the cut."), "/llms.txt missing tagline");
 
     const csrfRes = await fetch(`${base}/api/routines/morning`, {
       method: "POST",
