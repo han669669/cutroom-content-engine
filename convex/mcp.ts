@@ -421,6 +421,7 @@ export const mcp: McpServer = new McpServer(components.mcp, {
             charLimit: v.number(),
             issues: v.array(v.string()),
             canUndo: v.boolean(),
+            publishedUrl: v.union(v.string(), v.null()),
             updatedAt: v.string(),
           }),
         ),
@@ -479,6 +480,7 @@ export const mcp: McpServer = new McpServer(components.mcp, {
             charLimit: CHANNEL_LIMITS[d.channel],
             issues: [...savedIssues(d.voiceLintJson, d.channelValidationJson), ...(sameText.has(d.externalId) ? [sameText.get(d.externalId)!] : [])],
             canUndo: Boolean(d.previous),
+            publishedUrl: d.publishedUrl ?? null,
             updatedAt: d.updatedAt,
           })),
           hasOlder: drafts.length > shown.length,
@@ -1061,10 +1063,11 @@ export const mcp: McpServer = new McpServer(components.mcp, {
     check_published_post: tool({
       title: "Check Published Post",
       description:
-        "Open the public address of a published draft with Anchor Browser and compare it with the saved text. Call it after update_draft_status saves a publishedUrl. not_found can also mean that the site shows the post only to signed-in people, so do not say that the post is missing. Sites often shorten links, so linksNotSeen is only a reminder to check them.",
+        "Open the public address of a published draft with Anchor Browser and compare it with the saved text. Call it after update_draft_status saves a publishedUrl. not_found means that the check was not possible, often because the site asks visitors to sign in, so do not say that the post is missing or wrong. Sites often shorten links, so linksNotSeen is only a reminder to check them.",
       args: { externalId: v.string() },
       annotations: { readOnlyHint: true, openWorldHint: true },
       scope: "cutroom:read",
+      meta: CARD_TOOL,
       handler: async (ctx, args, user) => {
         const businessId = workspaceFor(user.userId);
         const draft = await ctx.runQuery(internal.drafts.getByExternalId, { businessId, externalId: args.externalId });

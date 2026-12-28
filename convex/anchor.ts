@@ -3,7 +3,7 @@
 import { ConvexError, v } from "convex/values";
 import { internal } from "./_generated/api";
 import { internalAction } from "./_generated/server";
-import { comparePost, parsePage } from "./pageText";
+import { comparePost, pageProblem, parsePage } from "./pageText";
 
 // Calls Anchor Browser's documented REST API directly inside Convex Node actions
 // to avoid bundling playwright-core (a transitive dep of the SDK's local browser helper).
@@ -74,7 +74,7 @@ async function endSession(sessionId: string): Promise<void> {
 }
 
 type PageResult =
-  | { url: string; ok: true; title: string; description: string; text: string; truncated: boolean }
+  | { url: string; ok: true; title: string; description: string; text: string; truncated: boolean; problem: ReturnType<typeof pageProblem> }
   | { url: string; ok: false; error: string };
 
 export const readPages = internalAction({
@@ -92,6 +92,7 @@ export const readPages = internalAction({
             description: page.description.slice(0, 1_000),
             text: page.text.slice(0, PAGE_TEXT_CHARS),
             truncated: page.text.length > PAGE_TEXT_CHARS,
+            problem: pageProblem(page),
           };
         } catch (error) {
           return { url, ok: false, error: error instanceof ConvexError ? String(error.data) : "The page could not be read." };
