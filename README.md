@@ -96,13 +96,13 @@ Budget: 3 credits per run, 30 per workspace, 150 per network and 1000 shared per
 ## Guided flow
 
 1. Say "Set up Cutroom". On the card, give a website, a post you wrote or both, or answer 3 questions. The assistant then saves the voice rules. In an app without the card, it asks in the chat.
-2. Add a video. Cutroom gives a prompt for your own Gemini tab, in every assistant and on every plan. Paste the reply in the chat. A transcript or captions also work.
+2. Add a video. One button on the card copies the prompt and opens your own Gemini tab, in every assistant and on every plan. Paste the reply on the card, or in the chat when the card cannot show. A transcript or captions also work.
 3. The assistant saves LinkedIn, X and Contra drafts.
-4. `open_drafts` shows one Cutroom card in the chat. It leads each step with buttons and paste boxes, and it holds all current drafts. The card checks for changes every 5 seconds while you work, and every 20 seconds when nothing changes. You can copy, edit, or change a draft with one click there. The assistant writes the voice and the drafts, so those buttons pass a message to the chat. ChatGPT sends it. Claude can ask you to select Send or Allow. All other buttons save directly. Muse and terminal apps cannot show the card, so there each step and the full drafts come as chat text.
+4. `open_drafts` shows one Cutroom card in the chat. It leads each step with buttons and paste boxes, and it holds all current drafts. The card checks for changes every 5 seconds while you work, and every 20 seconds when nothing changes. You can copy, edit, or change a draft with one click there. While the assistant works, the card shows its progress and takes one request at a time. `Undo` brings the previous text back. A rewrite that did not read your latest edit is refused, so it cannot replace your words. The assistant writes the voice and the drafts, so those buttons pass a message to the chat. ChatGPT sends it. Claude can ask you to select Send or Allow. If Claude takes no more messages from the card, type "go on" in the chat. All other buttons save directly. Muse and terminal apps cannot show the card, so there each step and the full drafts come as chat text.
 
-An outside MCP server cannot write to Claude Docs. On request, Claude can copy the drafts to a document with its own document tool. ChatGPT has no documented link that fills in a custom server, so `Add to ChatGPT` copies the address and opens the Plugins page.
+An outside MCP server cannot write to Claude Docs. On request, Claude can copy the drafts to a document with its own document tool. The card stays the main copy, and says when the document is behind. ChatGPT has no documented link that fills in a custom server, so `Add to ChatGPT` copies the address and opens the Plugins page.
 
-`tests/hosted-flow.test.ts` runs sign-in, the guided flow and the privacy checks with the official MCP client.
+`tests/hosted-flow.test.ts` runs sign-in, the guided flow and the privacy checks with the official MCP client. `npm run test:card-e2e` opens the card in Chromium with a stand-in chat app and checks progress, `Undo`, edit conflicts and refused messages. It is not part of CI, because CI has no browser.
 
 ## CI and deployment
 

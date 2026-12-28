@@ -26,11 +26,12 @@ Read AGENTS.md, README.md, and docs/handover.md. Check git status, run npm run c
 
 Partner marks in `convex/partnerMarks.ts` are embedded copies of the official [Convex](https://www.convex.dev/favicon.ico), [Anchor Browser](https://anchorbrowser.io/), [Firecrawl](https://www.firecrawl.dev/favicon.png) and [Sentry](https://sentry.io/favicon.ico) site icons, for identification only. No endorsement or third-party image requests.
 
-1. **Real app tests (Han).** Automated tests and a guest sign-in on the live site pass, but nobody has tested the real apps.
-   - Claude and ChatGPT: connect from `/connect`, say "Set up Cutroom", add one real video, and confirm that the card leads each step, shows three drafts and updates after a change. In Claude, count the Send or Allow clicks: the plan is one for a voice from a website, one for the drafts and one for each change. Also confirm that one Claude Doc updates after a save.
+1. **Real app tests (Han).** Han ran the full flow in the real Claude app on 28 December 2026, from connection to three saved drafts. It showed that a late rewrite could replace a hand edit, and that Claude stops taking card messages after about 10 in a row. LAB-7 changes the card for both. The other apps are not tested.
+   - Claude again, after LAB-7 is live: change a draft, then select `Undo`. Edit a draft and confirm that the card says the Claude Doc is behind.
+   - ChatGPT: connect from `/connect`, say "Set up Cutroom", add one real video, and confirm that the card leads each step, shows three drafts and updates after a change.
    - Grok Bot and Muse: send the one-message setup from `/connect` and confirm that the connection opens. See `docs/assistants.md`.
 2. **Live Anchor Browser check (Han, as owner).** Tests use a stand-in for the Anchor API. Open the Voice step on the card and use the three buttons under "Anchor check". Or ask: "Show my Anchor usage, read commercial.a11studio.pro, then research one question." Confirm that the research ends with sources, `creditsUsed` and a replay link.
-3. **Build Break Week 2 entry (Han).** Closes **Monday, 28 Dec 2026, 15:59 SGT**. Review `hackathon.md` before submitting.
+3. **Build Break Week 2 entry.** Han submitted it on 28 December 2026. It waits for the organiser.
 4. **Not verified:** layout on real phones, and video autoplay on a slow connection.
 
 ## Key Decisions and Caveats

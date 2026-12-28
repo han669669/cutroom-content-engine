@@ -13,7 +13,7 @@
 - **Auth:** Other (@convex-dev/mcp)
 - **AI models:** none
 - **Started:** 2026-12-25T11:28:50Z
-- **Last updated:** 2026-12-28T07:30:19Z
+- **Last updated:** 2026-12-28T08:02:11Z
 
 ## Partner evidence
 
@@ -57,5 +57,8 @@ Added topic research alongside video intake, with dates when available and links
 ### 2026-12-28 - 1f879ef
 Removed the topic examples from the home and Connect pages, because they distracted from the video flow. Topic research itself still works (`convex/pages.ts`).
 
-### 2026-12-28 - working tree
+### 2026-12-28 - 55c3a06
 Made topic research fair. A test showed that one network could take 600 of the 1,000 shared credits in a day by creating new workspaces. One network now shares 150 credits over any 31 days, including after a key change or a deletion. In any 24 hours, one network shares at most 30 and all users together 100. Each workspace keeps only a coarse network group, not an address. Tests use mocks and no live credits (`convex/researchBudget.ts`, `convex/workspace.ts`, `tests/research.test.ts`, `tests/hosted-flow.test.ts`).
+
+### 2026-12-28 - working tree
+Refined the card after a recorded run in the real Claude app, which went from connection to three saved drafts. In that run, a late rewrite replaced an edit made by hand. The server now refuses a write that did not read the newest text, and `Undo` brings the previous text back. The card shows progress, takes one request at a time, gives a way out when the chat takes no more messages, and says when the Claude Doc is behind. One button copies the video prompt and opens Gemini. Checked with the MCP client and with the card in Chromium inside a stand-in chat app; the new card is not verified in the real apps (`convex/drafts.ts`, `convex/draftsApp.ts`, `convex/mcp.ts`, `tests/hosted-flow.test.ts`, `tests/card-e2e.ts`).
