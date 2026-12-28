@@ -34,6 +34,7 @@ describe("copy checks", () => {
     for (const real of ['"I saw the photograph," he said.', "“Don’t you want it … after 41 years?”", 'We call it "the jam".']) expect(quotes(real)).toEqual([]);
     expect(checkCopy('He said, "This jam changed my life."')).toEqual([]);
     expect(checkCopy('"We sold 1200 jars at the café."', "<v Tom>We sold 1,200\n<v Tom>jars at the cafe\u0301.")).toEqual([]);
+    expect(checkCopy('"Um, I saw the photograph."', "00:01.000 --> 00:03.000 align:start position:0%\nI saw\n\n00:03.000 --> 00:05.000 align:start position:0%\nthe photograph.")).toEqual([]);
   });
 
   it("warns when two channels get almost the same post for one video", () => {
@@ -51,6 +52,7 @@ describe("copy checks", () => {
       d("li2", "linkedin_company", post),
       d("x", "x_company", `Bread at noon. ${link}`),
     ]) expect(sameTextWarnings([li, other]).size).toBe(0);
+    expect(sameTextWarnings([{ ...li, mediaItemId: undefined }, d("x", "x_company", post, { mediaItemId: undefined })]).size).toBe(0);
     expect([...sameTextWarnings([li, d("x", "x_company", post, { status: "published" })]).keys()]).toEqual(["li"]);
     expect(sameTextWarnings(buildSeedDatabase().drafts.map((s) => ({ ...s, externalId: s.id }))).size).toBe(0);
   });

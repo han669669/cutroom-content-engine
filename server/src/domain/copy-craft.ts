@@ -70,7 +70,7 @@ function wordNumbers(text: string): string[] {
   );
 }
 
-// Capitals, punctuation, curly quotes and "forty-one" or "41" do not make a quote different.
+// Capitals, punctuation, curly quotes, "um" (a saved transcript loses it) and "forty-one" or "41" do not make a quote different.
 function plainWords(text: string): string {
   return text
     .normalize("NFC")
@@ -78,6 +78,7 @@ function plainWords(text: string): string {
     .replace(/(\d),(?=\d)/g, "$1")
     .replace(NUMBER_WORDS, (n) => wordNumbers(n)[0]!)
     .replace(/['’]/g, "")
+    .replace(/\b(?:um|uh|er|erm|ah)\b/g, " ")
     .replace(/[^\p{L}\p{N}]+/gu, " ")
     .trim();
 }
@@ -85,7 +86,7 @@ function plainWords(text: string): string {
 /** Quotes of 3 words or more that the source does not contain. Shorter ones are mostly names and labels. */
 function unknownQuotes(body: string, facts: string): string[] {
   // The number lines, time lines and speaker tags of a caption file can stand in the middle of a quote.
-  const known = ` ${plainWords(facts.replace(/^[\d \t\r>-]+$|<[^<>\n]*>/gm, " "))} `;
+  const known = ` ${plainWords(facts.replace(/^[\d \t]*-->.*$|^[\d \t\r>-]+$|<[^<>\n]*>/gm, " "))} `;
   return [...body.matchAll(/"([^"\n]+)"|“([^”\n]+)”/g)]
     .map((m) => (m[1] ?? m[2])!.trim())
     .filter((quote) => plainWords(quote).split(" ").length >= 3)
@@ -110,7 +111,7 @@ export function sameTextWarnings(drafts: DraftText[]): Map<string, string> {
   const warnings = new Map<string, string>();
   for (const draft of open) {
     const twin = open.find((other) => {
-      if (other.channel === draft.channel || other.mediaItemId !== draft.mediaItemId) return false;
+      if (!draft.mediaItemId || other.channel === draft.channel || other.mediaItemId !== draft.mediaItemId) return false;
       const [short, long] = draft.runs.size < other.runs.size ? [draft.runs, other.runs] : [other.runs, draft.runs];
       // Drafts of one video share quotes and facts, and very short posts share them by chance.
       return short.size >= 8 && [...short].filter((run) => long.has(run)).length / short.size > 0.6;
