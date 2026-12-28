@@ -28,5 +28,5 @@ Items intentionally deferred from the lean MVP (**Convex + `@convex-dev/mcp` + A
 - Sentry telemetry.
 
 ## Hosted Workspaces
-- Guest limits slow a script down but cannot stop one that uses many network addresses. Full protection needs accounts. Watch the `guestUsage` table.
+- Guest limits slow a script down but cannot stop one that uses many network addresses. Full protection needs accounts. This includes the research credits for each network. Watch the `guestUsage` and `researchBudgets` tables.
 - Inactive guest workspaces are kept. Automatic deletion needs Han's decision.

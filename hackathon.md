@@ -54,5 +54,8 @@ Review follow-up: excluded provider-routed domains before page reads, corrected 
 
 Added topic research alongside video intake, with dates when available and links on each draft. Anchor Browser still handles known pages. Added a direct Sentry Node action and updated the site, privacy disclosures and assistant guide. Verified Firecrawl and Sentry from a local harness, then made the budget span calendar boundaries because provider months can start mid-month. Released to production, where the public pages, sign-in discovery and `/mcp` sign-in check respond correctly. A guest sign-in on the live site ran one topic search, saved a draft with its source and deleted the workspace. One test event, started by hand, reached Sentry from production; a report from a real failure is not verified (`convex/mcp.ts`, `convex/draftsApp.ts`, `convex/pages.ts`, `convex/site.ts`, `tests/research.test.ts`).
 
-### 2026-12-28 - working tree
+### 2026-12-28 - 1f879ef
 Removed the topic examples from the home and Connect pages, because they distracted from the video flow. Topic research itself still works (`convex/pages.ts`).
+
+### 2026-12-28 - working tree
+Made topic research fair. A test showed that one network could take 600 of the 1,000 shared credits in a day by creating new workspaces. One network now shares 150 credits over any 31 days, including after a key change or a deletion. In any 24 hours, one network shares at most 30 and all users together 100. Each workspace keeps only a coarse network group, not an address. Tests use mocks and no live credits (`convex/researchBudget.ts`, `convex/workspace.ts`, `tests/research.test.ts`, `tests/hosted-flow.test.ts`).

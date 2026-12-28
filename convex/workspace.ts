@@ -63,6 +63,13 @@ function isPublicAddress(source: string): boolean {
   return !/^(10\.|127\.|169\.254\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.|100\.(6[4-9]|[7-9]\d|1[01]\d|12[0-7])\.|f[cd]|fe[89ab]|0:0:0:0$)/.test(source);
 }
 
+// Research credits count for each group of networks. The three characters give 4,096 groups, so about a million IPv4
+// addresses share one. That is too coarse to identify a person, so it can stay with the workspace.
+// One IPv6 site can hold a whole /48, so a new /64 inside it stays in the same group.
+async function networkGroup(source: string): Promise<string> {
+  return (await sha256Hex(source.split(":").slice(0, 3).join(":"))).slice(0, 3);
+}
+
 function rowForKey(ctx: QueryCtx, keyHash: string) {
   return ctx.db
     .query("workspaces")
@@ -120,7 +127,7 @@ export const create = internalMutation({
       .withIndex("by_creation_time", (q) => q.gt("_creationTime", Date.now() - HOUR_MS))
       .take(MAX_NEW_WORKSPACES_PER_HOUR);
     if (recent.length >= MAX_NEW_WORKSPACES_PER_HOUR) return false;
-    await ctx.db.insert("workspaces", args);
+    await ctx.db.insert("workspaces", known ? { ...args, networkGroup: await networkGroup(network) } : args);
     const signup = await ctx.db.insert("workspaceSignups", { source });
     await ctx.scheduler.runAfter(DAY_MS, internal.workspace.forgetSignup, { signup });
     return true;
@@ -167,6 +174,7 @@ export const replaceKey = internalMutation({
       workspaceId: current.workspaceId,
       keyHash,
       access: disconnect ? access : current.access,
+      networkGroup: current.networkGroup,
     });
     if (disconnect) {
       await ctx.scheduler.runAfter(0, internal.workspace.disconnectApps, { userIds: appIdentities(identity(current)) });
