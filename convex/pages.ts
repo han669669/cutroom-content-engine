@@ -1572,7 +1572,7 @@ export function renderPricingPage(limits: PricingLimits): string {
             <img src="/images/film-make-that-two.webp" width="480" height="270" alt="Two men drink coffee at a diner counter" loading="lazy" />
             <img src="/images/film-this-just-in.webp" width="480" height="270" alt="Two radio hosts look at each other" loading="lazy" />
           </div>
-          <figcaption>From commercials we made for our own app, Papa.</figcaption>
+          <figcaption>From commercials we made with AI tools for our own app, Papa.</figcaption>
         </figure>
       </section>
 
