@@ -13,7 +13,7 @@
 - **Auth:** Other (@convex-dev/mcp)
 - **AI models:** none
 - **Started:** 2026-12-25T11:28:50Z
-- **Last updated:** 2026-12-28T08:55:21Z
+- **Last updated:** 2026-12-28T10:37:39Z
 
 ## Partner evidence
 
@@ -64,3 +64,5 @@ Made topic research fair. A test showed that one network could take 600 of the 1
 Refined the card after a recorded run in the real Claude app, which went from connection to three saved drafts. In that run, a late rewrite replaced an edit made by hand. The server now refuses a write that did not read the newest text, and `Undo` brings the previous text back. The card shows progress, takes one request at a time, gives a way out when the chat takes no more messages, and says when the Claude Doc is behind. One button copies the video prompt and opens Gemini. Checked with the MCP client and with the card in Chromium inside a stand-in chat app; the new card is not verified in the real apps (`convex/drafts.ts`, `convex/draftsApp.ts`, `convex/mcp.ts`, `tests/hosted-flow.test.ts`, `tests/card-e2e.ts`).
 
 Added a section to the pricing page for people who have no video yet. It shows stills from the a11 Studio commercials and links to that paid service. It takes no input and makes no script (`convex/pages.ts`, `tests/hosted-flow.test.ts`).
+
+Centred the words in every button on the pages and on the card. The font kept more space below the letters than above them, and an arrow pushed the words sideways. One shared rule now fixes both, and a test checks each new button (`convex/brand.ts`, `tests/docs.test.ts`, `tests/card-e2e.ts`).
