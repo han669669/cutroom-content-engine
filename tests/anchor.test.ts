@@ -148,6 +148,7 @@ it("compares a published post with the saved draft of the same workspace only", 
   const externalId = results[0].externalId;
   await expect(call(ana, "check_published_post", { externalId })).rejects.toThrow("no publishedUrl");
   await call(ana, "update_draft_status", { externalId, status: "published", publishedUrl: "https://x.example/1" });
+  expect((await call(ana, "open_drafts")).drafts[0].publishedUrl).toBe("https://x.example/1");
   await expect(call(ben, "check_published_post", { externalId })).rejects.toThrow("Draft not found");
 
   replies[UNLOCK] = page("<div>Tide</div><p>Nobody asked for this video.</p><p>We made it anyway.</p>");
@@ -156,6 +157,8 @@ it("compares a published post with the saved draft of the same workspace only", 
   expect(await call(ana, "check_published_post", { externalId })).toMatchObject({ match: "different", missingLines: ["We made it anyway."] });
   replies[UNLOCK] = page("<p>Sign in to continue</p>");
   expect(await call(ana, "check_published_post", { externalId })).toMatchObject({ match: "not_found" });
+  // A wall that holds one short line of the post by chance is not a different post.
+  expect(comparePost("Join now.\nNobody asked for this video.\nWe made it anyway.", "<p>Join now</p>").match).toBe("not_found");
 });
 
 it("runs research to a sourced answer, ends the session and reports its cost", async () => {

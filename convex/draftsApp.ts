@@ -108,10 +108,10 @@ ul { padding-left: 18px; color: var(--ink-2); }
   // Host bridge
   var nextId = 1, waiting = {};
   function post(message) { message.jsonrpc = "2.0"; window.parent.postMessage(message, "*"); }
-  function request(method, params) {
+  function request(method, params, wait) {
     return new Promise(function (resolve, reject) {
       var id = nextId++;
-      var timer = setTimeout(function () { delete waiting[id]; reject(Object.assign(new Error("The chat did not answer."), { late: true })); }, 60000);
+      var timer = setTimeout(function () { delete waiting[id]; reject(Object.assign(new Error("The chat did not answer."), { late: true })); }, wait || 60000);
       waiting[id] = function (reply) {
         clearTimeout(timer);
         if (reply.error) reject(new Error(reply.error.message || "The chat refused the request.")); else resolve(reply.result || {});
@@ -132,8 +132,8 @@ ul { padding-left: 18px; color: var(--ink-2); }
       else post({ id: m.id, error: { code: -32601, message: "Method not found" } });
     }
   });
-  function callTool(name, args) {
-    return request("tools/call", { name: name, arguments: args }).then(function (result) {
+  function callTool(name, args, wait) {
+    return request("tools/call", { name: name, arguments: args }, wait).then(function (result) {
       if (result.isError) throw new Error(result.content && result.content[0] && result.content[0].text || "Cutroom refused the request.");
       return result;
     });
@@ -512,6 +512,52 @@ ul { padding-left: 18px; color: var(--ink-2); }
     return "Write my LinkedIn, X and Contra drafts for my new video. Read Cutroom source " + id + " and my brand voice first, then save the drafts.";
   }
 
+  // Anchor Browser opens the pages. A check stays marked here, so that a redraw cannot start and count it twice.
+  var checks = {}, PAGE_MS = 130000;
+  function check(d, title, run) {
+    if (checks[d.externalId] && checks[d.externalId].on) throw new Error("A check is running.");
+    checks[d.externalId] = { on: true, text: title };
+    render();
+    return run().then(function (text) { checks[d.externalId] = { text: text }; render(); }, function (e) { delete checks[d.externalId]; render(); throw e; });
+  }
+  function checker(d, text, action) {
+    var node = button(text, action);
+    node.disabled = !!(checks[d.externalId] && checks[d.externalId].on);
+    return node;
+  }
+  function linksOf(d) {
+    var found = (d.body.match(/https?:\/\/[^\s)]+/g) || []).map(function (u) { return u.replace(/[.,!?;:'"]+$/, ""); }).concat(d.urls || []);
+    return found.filter(function (u, i) { return found.indexOf(u) === i; });
+  }
+  function checkLinks(d) {
+    var all = linksOf(d), links = all.slice(0, 5);
+    return check(d, "Opening your links...", function () {
+      return callTool("read_web_pages", { urls: links }, PAGE_MS).then(function (r) {
+        return JSON.parse(r.content[0].text).pages.map(function (p) {
+          if (!p.ok) return p.url + "\nCould not check. " + p.error;
+          if (/\b(sign|log) ?(in|up)\b|just a moment|access denied|captcha/i.test(p.title)) return p.url + "\nCould not check. The site shows a sign-in or a block page.";
+          return p.url + "\n" + (/\b404\b|not found/i.test(p.title) ? "Looks like a missing page: " : "Opens: ") + (p.title || "a page with no title");
+        }).join("\n\n") + (all.length > links.length ? "\n\nOnly the first " + links.length + " links were checked." : "");
+      });
+    });
+  }
+  function checkPost(d) {
+    var id = "posted-" + d.externalId, address = typed(id);
+    if (address && !/^https?:\/\//i.test(address)) address = "https://" + address;
+    if (!address && !d.publishedUrl) throw wrong(id, "Paste the address of your post.");
+    return check(d, "Opening your post...", function () {
+      var saved = !address ? Promise.resolve() : callTool("update_draft_status", { externalId: d.externalId, status: "published", publishedUrl: address }).then(function (r) {
+        writes += 1; texts[id] = ""; d.publishedUrl = address; d.updatedAt = JSON.parse(r.content[0].text).updatedAt;
+      });
+      return saved.then(function () { return callTool("check_published_post", { externalId: d.externalId }, PAGE_MS); }).then(function (r) {
+        var result = JSON.parse(r.content[0].text);
+        if (result.match === "same") return "Your live post matches this draft.";
+        if (result.match === "not_found") return "Could not check. The page did not show your post, and the site may ask visitors to sign in.";
+        return "The page does not show these lines. The site may also cut a long post.\n\n" + result.missingLines.join("\n");
+      });
+    });
+  }
+
   function draftCard(d) {
     var card = el("article", { className: "card" });
     var mine = editing && editing.id === d.externalId;
@@ -564,7 +610,14 @@ ul { padding-left: 18px; color: var(--ink-2); }
     if (d.status !== "published") actions.push(button("I posted it", function () {
       return callTool("update_draft_status", { externalId: d.externalId, status: "published" }).then(function (r) { writes += 1; d.status = "published"; d.updatedAt = JSON.parse(r.content[0].text).updatedAt; note("Marked as posted."); render(); refresh(); });
     }));
+    if (d.status !== "published" && linksOf(d).length) actions.push(checker(d, "Check links", function () { return checkLinks(d); }));
     card.append(el("div", { className: "row" }, actions));
+    if (d.status === "published") {
+      input("posted-" + d.externalId, "Is your post right?", d.publishedUrl || "Paste its address", 500, "line").forEach(function (n) { card.append(n); });
+      card.append(el("div", { className: "row" }, [checker(d, "Check my post", function () { return checkPost(d); })]));
+    }
+    var result = checks[d.externalId];
+    if (result) { var out = el("div", { className: "out", textContent: result.text }); out.setAttribute("role", "status"); card.append(out); }
     card.append(el("label", { textContent: "Change it" }));
     card.append(el("div", { className: "row" }, CHANGES.map(function (c) {
       return ask(c[0], function () { return say("Change my " + channelName(d.channel) + " draft (Cutroom draft " + d.externalId + "). " + c[1] + " Update the same draft.", { kind: "change", title: "Changing your " + channelName(d.channel) + " draft", draftId: d.externalId }); });

@@ -82,6 +82,7 @@ export function comparePost(draftBody: string, html: string): Comparison {
   const decoded = decode(html);
   const linksNotSeen = links.filter((link) => !decoded.includes(link.replace(/^https?:\/\//, "")));
   const missing = lines.length ? missingLines.length : linksNotSeen.length;
-  const match = missing === 0 ? "same" : missing === (lines.length || links.length) ? "not_found" : "different";
+  // A sign-in page can hold a short line by chance, so most of the post must be there before a difference counts.
+  const match = missing === 0 ? "same" : missing > (lines.length || links.length) / 2 ? "not_found" : "different";
   return { match, missingLines: match === "different" ? missingLines : [], linksNotSeen };
 }
