@@ -754,9 +754,8 @@ a:hover > .out, a:focus-visible > .out { transform: translate(2px, -2px); }
 .what-page .lead { max-width: 36em; font-size: clamp(18px, 2vw, 22px); line-height: 1.45; }
 .what-page h2 { margin: 0; font-size: 26px; font-weight: 600; letter-spacing: -0.03em; line-height: 1.15; }
 .what-show { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 6fr); align-items: center; gap: 20px; margin: clamp(28px, 4vw, 44px) 0; padding: 20px; border-radius: 24px; background: var(--sunken); }
-.what-video { position: relative; }
-.what-video img { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 14px; }
-.what-video i { position: absolute; inset: 0; width: 64px; height: 64px; margin: auto; border-radius: 50%; background: rgba(20, 20, 20, 0.72) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cpath fill='white' d='M26 21v22l18-11z'/%3E%3C/svg%3E"); }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.what-show video { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 14px; background: ${INK}; }
 .what-show ul { display: grid; gap: 10px; margin: 0; padding: 0; list-style: none; }
 .what-show li { display: flex; align-items: center; gap: 14px; padding: 18px; border-radius: 14px; background: var(--surface); font-size: 17px; font-weight: 500; line-height: 1.35; }
 .what-show li svg { flex: none; width: 26px; height: 26px; }
@@ -1651,18 +1650,18 @@ export function renderAboutPage(): string {
       <h1>One video in. Three posts out.</h1>
       <p class="lead">You made a video. Now you have to write about it, again and again. This writes the first drafts for you.</p>
 
-      <div class="what-show" aria-hidden="true">
-        <div class="what-video"><img src="/images/film-make-that-two-1120.webp" alt="" width="1120" height="630" /><i></i></div>
+      <div class="what-show">
+        <video src="${STUDIO_URL}/media/make-that-two.mp4" poster="/images/film-make-that-two-1120.webp" width="1280" height="720" controls playsinline preload="none" aria-label="Make That Two, a 15-second commercial"></video>
         <ul>
-          <li>${LOGOS.linkedin}<span>For 41 years, he ordered the same breakfast.</span></li>
-          <li>${LOGOS.x}<span>The only sales pitch in my ad is four words.</span></li>
-          <li>${LOGOS.contra}<span>I made a 15-second ad for an app and left the app out.</span></li>
+          <li>${LOGOS.linkedin}<span><span class="sr-only">LinkedIn: </span>For 41 years, he ordered the same breakfast.</span></li>
+          <li>${LOGOS.x}<span><span class="sr-only">X: </span>The only sales pitch in my ad is four words.</span></li>
+          <li>${LOGOS.contra}<span><span class="sr-only">Contra: </span>I made a 15-second ad for an app and left the app out.</span></li>
         </ul>
       </div>
 
       <dl class="what-facts">
         <div><dt>Who is it for?</dt><dd>People who make videos and also have to write the posts.</dd></div>
-        <div><dt>Where does it work?</dt><dd>Inside the AI chat app you already use, such as Claude or ChatGPT.</dd></div>
+        <div><dt>Where does it work?</dt><dd>Inside your AI chat app: Claude on any plan, or ChatGPT on a work or school plan.</dd></div>
         <div><dt>What do I do?</dt><dd>Show it a post you wrote, so that it sounds like you. Then let Google’s Gemini watch your video, and paste its notes.</dd></div>
         <div><dt>What do I get?</dt><dd>Three drafts: for LinkedIn, for X, and for Contra, a site where freelancers find work.</dd></div>
         <div><dt>Does it post for me?</dt><dd>No. You change what you like, then you post.</dd></div>
