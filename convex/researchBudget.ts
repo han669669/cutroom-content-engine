@@ -4,6 +4,8 @@ import { internal } from "./_generated/api";
 import { DEFAULT_BUSINESS_ID } from "./owner";
 
 export const MONTHLY_CREDITS = 1000;
+// For everyone together over any 24 hours, so that several networks cannot use all credits in one day.
+export const DAY_CREDITS = 100;
 export const WORKSPACE_CREDITS = 30;
 // Five full workspaces. A home or an office can share it, but one network cannot use most of MONTHLY_CREDITS.
 export const NETWORK_CREDITS = 150;
@@ -11,7 +13,8 @@ export const RUN_CREDITS = 3;
 const SHARED = "all";
 const LEASE_MS = 60_000;
 const CACHE_MS = 30 * 60_000;
-const WINDOW_MS = 31 * 24 * 60 * 60_000;
+const DAY_MS = 24 * 60 * 60_000;
+const WINDOW_MS = 31 * DAY_MS;
 
 function budget(ctx: MutationCtx, id: string) {
   return ctx.db.query("researchBudgets").withIndex("by_business", q => q.eq("businessId", id)).unique();
@@ -54,6 +57,10 @@ export const reserve = internalMutation({
       const until = now + LEASE_MS;
       charges.push({ at: until, credits: RUN_CREDITS });
       changes.push({ row, values: { businessId: scope, charges, lease, until } });
+    }
+    const today = shared?.charges.filter(charge => charge.at > now - DAY_MS) ?? [];
+    if (today.reduce((sum, charge) => sum + charge.credits, RUN_CREDITS) > DAY_CREDITS) {
+      return { error: "All Cutroom users together have no research credits left for today. Try again tomorrow, or use a source you already have. The rest of Cutroom still works." };
     }
     for (const { row, values } of changes) {
       if (row) await ctx.db.patch(row._id, values);

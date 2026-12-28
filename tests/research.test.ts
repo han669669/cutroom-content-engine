@@ -2,7 +2,7 @@ import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { convexTest } from "convex-test";
 import schema from "../convex/schema";
 import { internal } from "./convex/generated-api";
-import { MONTHLY_CREDITS, NETWORK_CREDITS, WORKSPACE_CREDITS } from "../convex/researchBudget";
+import { DAY_CREDITS, MONTHLY_CREDITS, NETWORK_CREDITS, WORKSPACE_CREDITS } from "../convex/researchBudget";
 import { reportFailure } from "../convex/reportFailure";
 
 const modules = import.meta.glob(["../convex/**/*.ts", "./convex/**/*.ts"]);
@@ -144,11 +144,15 @@ it("only sends the fixed error classification through the real SDK with an in-me
 const join = (ip: string | undefined, workspaceId: string) =>
   t.withRequestMetadata({ ip: ip ?? null }).mutation(internal.workspace.create, { workspaceId, keyHash: workspaceId, access: "a" });
 
-/** Runs paid searches until the budget refuses, and returns the credits that were spent. */
-async function spend(businessId: string) {
+/** Runs paid searches until the budget refuses, and returns the credits that were spent. Then 12 hours pass. */
+async function spend(businessId: string, hours = 12) {
+  if (!vi.isFakeTimers()) vi.useFakeTimers({ toFake: ["Date"] });
   for (let credits = 0; ; credits += 3) {
     const run = { businessId, cacheKey: "key", lease: crypto.randomUUID() };
-    if (!(await t.mutation(internal.researchBudget.reserve, run)).reserved) return credits;
+    if (!(await t.mutation(internal.researchBudget.reserve, run)).reserved) {
+      vi.setSystemTime(Date.now() + hours * 3_600_000);
+      return credits;
+    }
     await t.mutation(internal.researchBudget.settle, { ...run, credits: 3 });
   }
 }
@@ -195,7 +199,7 @@ it("keeps the network limit after a key change and a deletion, and stores no add
 });
 
 it("lets only one of many simultaneous requests take the last shared credits", async () => {
-  await t.run(ctx => ctx.db.insert("researchBudgets", { businessId: "all", charges: [{ at: Date.now(), credits: MONTHLY_CREDITS - 3 }] }));
+  await t.run(ctx => ctx.db.insert("researchBudgets", { businessId: "all", charges: [{ at: Date.now() - 2 * 86_400_000, credits: MONTHLY_CREDITS - 3 }] }));
   const all = Array.from({ length: 10 }, (_, i) => ({ businessId: `ws_${i}`, cacheKey: "key", lease: `lease-${i}` }));
   for (const [i, { businessId }] of all.entries()) await join(`203.0.${i}.7`, businessId);
   const race = async () => (await Promise.all(all.map(run => t.mutation(internal.researchBudget.reserve, run)))).map(r => !!r.reserved);
@@ -225,6 +229,7 @@ it("forgets a quiet network after 31 days, and keeps newer charges", async () =>
   vi.useFakeTimers();
   await join("203.0.113.7", "ws_first");
   await join("203.0.113.7", "ws_second");
+  const start = Date.now();
   await spend("ws_first");
   const network = () => t.run(async ctx => (await ctx.db.query("researchBudgets").collect()).find(row => row.businessId.startsWith("network:")));
   const wait = async (days: number) => {
@@ -236,7 +241,7 @@ it("forgets a quiet network after 31 days, and keeps newer charges", async () =>
   const steps = await t.run(ctx => ctx.db.system.query("_scheduled_functions").collect());
   const dates = steps.filter(step => step.name.includes("forgetNetwork")).map(step => step.scheduledTime);
   expect(dates).toHaveLength(10);
-  expect(Math.min(...dates)).toBeGreaterThan(Date.now() + 31 * 86_400_000);
+  expect(Math.min(...dates)).toBeGreaterThan(start + 31 * 86_400_000);
   await wait(20);
   await spend("ws_second");
   expect((await network())!.charges).toHaveLength(20);
@@ -244,4 +249,20 @@ it("forgets a quiet network after 31 days, and keeps newer charges", async () =>
   expect((await network())!.charges).toHaveLength(10);
   await wait(20);
   expect(await network()).toBeNull();
+});
+
+it("stops several networks from using all shared credits in one day", async () => {
+  let used = 0;
+  for (let i = 0; i < 40; i += 1) {
+    await join(`203.0.${i % 8}.7`, `ws_day_${i}`);
+    used += await spend(`ws_day_${i}`, 0);
+  }
+  // Each search takes 3 credits, so the last credit of the day stays unused.
+  expect(used).toBe(DAY_CREDITS - 1);
+  const refused = await t.mutation(internal.researchBudget.reserve, { ...run, businessId: "ws_day_39" });
+  expect(refused.error).toContain("Try again tomorrow");
+  vi.setSystemTime(Date.now() + 23 * 3_600_000);
+  expect(await t.mutation(internal.researchBudget.reserve, { ...run, businessId: "ws_day_39" })).toHaveProperty("error");
+  vi.setSystemTime(Date.now() + 2 * 3_600_000);
+  expect(await t.mutation(internal.researchBudget.reserve, { ...run, businessId: "ws_day_39" })).toEqual({ reserved: true });
 });
