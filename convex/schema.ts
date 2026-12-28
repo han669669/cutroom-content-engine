@@ -25,6 +25,7 @@ export const draftTextValidator = v.object({
   tags: v.array(v.string()),
   voiceLintJson: v.string(),
   channelValidationJson: v.string(),
+  editedByHand: v.optional(v.boolean()),
 });
 
 const skillIdValidator = v.union(

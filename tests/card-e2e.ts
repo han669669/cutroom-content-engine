@@ -59,6 +59,7 @@ async function open(state: object, name = "Claude", width = 720): Promise<{ page
       if (m.method === "ui/initialize") answer({ hostInfo: { name }, hostContext: { theme: "light" } });
       else if (m.method === "ui/message") { host.messages.push(m.params.content[0].text); answer(host.refuse ? { isError: true } : {}); }
       else if (m.method === "ui/open-link") { host.links.push(m.params.url); answer(host.refuse ? { isError: true } : {}); }
+      else if (m.method === "tools/call" && m.params.name === "ingest_video_source" && window.host.hold) window.host.release = () => answer(tools.ingest_video_source!(m.params.arguments));
       else if (m.method === "tools/call") answer(tools[m.params.name](m.params.arguments));
       else answer({});
     });
@@ -92,7 +93,13 @@ await check("video step: one button, then paste, then progress until 3 drafts ex
   await button(card, "Write my drafts").click();
   await card.getByRole("alert").getByText("Paste the reply first.").waitFor();
   await card.locator("#video").fill("TITLE: Launch day\nmore");
+  // No other request may start between the video save and the request for its drafts.
+  await page.evaluate(() => { window.host.hold = true; });
   await button(card, "Write my drafts").click();
+  await card.getByText("Saving your video...").waitFor();
+  await card.getByRole("tab", { name: "1. Voice" }).click();
+  assert.equal(await button(card, "Save rule").isDisabled(), true);
+  await page.evaluate(() => window.host.release());
   await card.getByText("Writing your drafts...").waitFor();
   assert.equal(await button(card, "Write my drafts").count(), 0);
   await shot(page, "writing");
@@ -138,7 +145,11 @@ await check("an edit saves by hand, and a conflict keeps the person's text", asy
   await card.getByText("Your text is still here.").waitFor();
   assert.equal(await card.getByLabel("Draft text").inputValue(), "My words");
   await page.evaluate(() => { window.host.conflict = false; });
-  await button(card, "Save").click();
+  // The chat rewrites the draft while the editor is open: the card says so before the person saves.
+  await page.evaluate(() => Object.assign(window.host.state.drafts[0], { body: "Rewrite", updatedAt: window.stamp() }));
+  await poll(page);
+  await card.getByText("The chat changed this draft.").waitFor();
+  await button(card, "Save mine").click();
   await card.getByText("Your Doc is behind.").waitFor();
   assert.equal((await host(page)).messages.length, 0);
   await shot(page, "doc-behind");

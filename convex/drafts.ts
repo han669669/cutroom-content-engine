@@ -19,8 +19,8 @@ function nextVersion(existing: Doc<"drafts"> | null): string {
 }
 
 function textOf(d: Doc<"drafts">) {
-  const { title, topHook, body, urls, tags, voiceLintJson, channelValidationJson } = d;
-  return { title, topHook, body, urls, tags, voiceLintJson, channelValidationJson };
+  const { title, topHook, body, urls, tags, voiceLintJson, channelValidationJson, editedByHand } = d;
+  return { title, topHook, body, urls, tags, voiceLintJson, channelValidationJson, editedByHand };
 }
 
 export const listByBusiness = internalQuery({
@@ -108,11 +108,20 @@ export const upsert = internalMutation({
     }
     if (existing) {
       const newText = existing.body !== args.body;
-      // Without a version, only a change to the person's own text is refused.
-      if (basedOn ? basedOn !== existing.updatedAt : newText && existing.editedByHand && !byHand) {
+      // Without a version, only a change to the person's own text is refused. byHand is a claim of the caller, so it opens nothing.
+      if (basedOn ? basedOn !== existing.updatedAt : newText && existing.editedByHand) {
         return { saved: false, updatedAt: existing.updatedAt };
       }
-      const change = newText ? { textAt: now, editedByHand: byHand ?? false, previous: textOf(existing) } : {};
+      const { title, urls, tags } = args;
+      const newDetails = JSON.stringify([title, urls, tags]) !== JSON.stringify([existing.title, existing.urls, existing.tags]);
+      // Undo must always lead back to the person's own words, also when the assistant saves twice in a row.
+      const keepsHandEdit = !byHand && !existing.editedByHand && existing.previous?.editedByHand;
+      // Undo is for the text. New details with the same text also apply to the earlier text, so Undo cannot remove them.
+      const change = newText
+        ? { textAt: now, editedByHand: byHand ?? false, previous: keepsHandEdit ? existing.previous : textOf(existing) }
+        : newDetails
+          ? { textAt: now, previous: existing.previous && { ...existing.previous, title, urls, tags } }
+          : {};
       await ctx.db.patch(existing._id, { ...args, ...change, updatedAt: now });
       return { saved: true, updatedAt: now };
     }
@@ -131,7 +140,7 @@ export const undo = internalMutation({
     if (args.basedOn && args.basedOn !== draft.updatedAt) throw new ConvexError("This draft just changed. Look at it, then try again.");
     const now = nextVersion(draft);
     const status = draft.status === "published" ? draft.status : ("in_review" as const);
-    await ctx.db.patch(draft._id, { ...draft.previous, previous: textOf(draft), status, editedByHand: true, textAt: now, updatedAt: now });
+    await ctx.db.patch(draft._id, { ...draft.previous, previous: textOf(draft), status, editedByHand: draft.previous.editedByHand ?? false, textAt: now, updatedAt: now });
     return { body: draft.previous.body, status, updatedAt: now };
   },
 });

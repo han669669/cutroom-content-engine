@@ -139,10 +139,14 @@ ul { padding-left: 18px; color: var(--ink-2); }
     });
   }
   // job: { kind, title, draftId or sourceId }. accept() ends it when its result arrives.
-  function say(text, job) {
-    if (work) return Promise.reject(new Error("One request at a time."));
-    job.since = Date.now(); work = job; sent += 1;
+  function start(job) {
+    if (work) throw new Error("One request at a time.");
+    job.since = Date.now(); work = job;
     help(""); note(""); render();
+  }
+  function say(text, job) {
+    if (work !== job) start(job);
+    sent += 1;
     return request("ui/message", { role: "user", content: [{ type: "text", text: text }] }).then(function (result) {
       if (result.isError) throw new Error();
     }).catch(function (e) {
@@ -220,6 +224,7 @@ ul { padding-left: 18px; color: var(--ink-2); }
     render();
   }
   function finished(job, next, before, learned) {
+    if (job.kind === "drafts" && job.sourceId === undefined) return false; // The video is not saved yet.
     if (job.kind === "voice") return learned;
     if (job.kind === "document") return next.documentUrl && !next.documentBehind;
     if (job.kind === "change") return next.drafts.some(function (d) { return d.externalId === job.draftId && d.updatedAt !== before[d.externalId]; });
@@ -484,12 +489,20 @@ ul { padding-left: 18px; color: var(--ink-2); }
       if (!text) throw wrong("video", "Paste the reply first.");
       var found = /^\W*TITLE\W*:\W*(.+)$/m.exec(text);
       var title = (found && found[1].trim() !== "UNKNOWN" ? found[1] : text.split("\n")[0]).trim().slice(0, 100);
-      return callTool("ingest_video_source", { title: title, rawText: text }).then(function (r) {
+      // Take the turn before the save, so that no other request can come between the video and its drafts.
+      var job = { kind: "drafts", title: "Saving your video" };
+      start(job);
+      return callTool("ingest_video_source", { title: title, rawText: text }).catch(function (e) {
+        if (work === job) work = null;
+        render(); throw e;
+      }).then(function (r) {
         var saved = JSON.parse(r.content[0].text);
         texts.video = ""; promptCopied = false; sourceId = saved.mediaItemId; channel = CHANNELS[0][0]; step = "drafts"; writes += 1;
         state.sources.unshift({ id: sourceId, title: title, createdAt: "" });
-        var doc = isClaude && !state.documentUrl && wantsDoc ? " Then, if you have the Claude Docs tool, create one Claude Doc with all my Cutroom drafts, save its link with save_drafts_document, and keep that same doc updated." : "";
-        return say(draftRequest(saved.mediaItemId) + doc, { kind: "drafts", title: "Writing your drafts", sourceId: saved.mediaItemId });
+        var doc = isClaude && !state.documentUrl && wantsDoc ? " Then, if you have the Claude Docs tool, create one Claude Doc with all my Cutroom drafts, save its link with save_drafts_document and the newest updatedAt that you copied as draftsUpdatedAt, and keep that same doc updated." : "";
+        job.title = "Writing your drafts"; job.sourceId = saved.mediaItemId;
+        render();
+        return say(draftRequest(saved.mediaItemId) + doc, job);
       });
     }, pasting)]));
     return [card];
@@ -513,7 +526,7 @@ ul { padding-left: 18px; color: var(--ink-2); }
       area.addEventListener("input", function () { editing.text = area.value; showCount(area.value); });
       card.append(area);
       if (editing.updatedAt !== d.updatedAt) card.append(el("p", { textContent: "The chat changed this draft. Save keeps yours. Cancel shows the new one." }));
-      card.append(el("div", { className: "row" }, [button("Save", function () {
+      card.append(el("div", { className: "row" }, [button(editing.updatedAt !== d.updatedAt ? "Save mine" : "Save", function () {
         var body = editing.text.trim();
         if (!body) throw new Error("The draft is empty.");
         var item = { externalId: d.externalId, channel: d.channel, title: d.title, topHook: body.split("\n")[0].slice(0, 500), body: body, basedOn: d.updatedAt, byHand: true };
@@ -564,11 +577,11 @@ ul { padding-left: 18px; color: var(--ink-2); }
   function documentRow() {
     if (!isClaude || !state.drafts.length) return [];
     var url = state.documentUrl;
-    var create = "Create one Claude Doc with all my current Cutroom drafts. Read them with list_drafts first. Save its link with save_drafts_document. Update that same doc after every change to my drafts.";
+    var create = "Create one Claude Doc with all my current Cutroom drafts. Read them with list_drafts first. Save its link with save_drafts_document, with the newest updatedAt that you copied as draftsUpdatedAt. Update that same doc after every change to my drafts.";
     var behind = url && state.documentBehind && !work && Date.now() > docQuietUntil;
     var row = !url ? [ask("Save to a Claude Doc", function () { return say(create, { kind: "document", title: "Making your Claude Doc" }); })] : [button("Open Doc", function () { return openLink(url); })];
     if (behind) row = [el("span", { textContent: "Your Doc is behind." }), ask("Update Doc", function () {
-      return say("Update my drafts document " + url + " with my current Cutroom drafts. Read them with list_drafts first. Then call save_drafts_document with the same link. Do not create a new document.", { kind: "document", title: "Updating your Claude Doc" });
+      return say("Update my drafts document " + url + " with my current Cutroom drafts. Read them with list_drafts first. Then call save_drafts_document with the same link and the newest updatedAt that you copied as draftsUpdatedAt. Do not create a new document.", { kind: "document", title: "Updating your Claude Doc" });
     })].concat(row);
     return [el("div", { className: "doc" }, row)];
   }

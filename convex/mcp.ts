@@ -482,7 +482,7 @@ export const mcp: McpServer = new McpServer(components.mcp, {
           })),
           hasOlder: drafts.length > shown.length,
           documentUrl: document?.url ?? null,
-          documentBehind: Boolean(document?.syncedAt && drafts.some((d) => d.textAt && d.textAt > document.syncedAt!)),
+          documentBehind: Boolean(document && drafts.some((d) => d.textAt && d.textAt > (document.syncedAt ?? ""))),
           nextStep: next.nextStep,
           chatReply: `Write only this line in the chat: ${next.cardLine}`,
           videoPrompt: buildGeminiVideoPrompt(),

@@ -269,7 +269,7 @@ it("never replaces the person's own edit with a rewrite that did not read it", a
 
   const mine = (await save("My edit", { basedOn: updatedAt, byHand: true })).results[0];
   expect(mine.updatedAt > updatedAt).toBe(true);
-  for (const late of [{ basedOn: updatedAt }, {}]) {
+  for (const late of [{ basedOn: updatedAt }, {}, { byHand: true }]) {
     const refused = await save("Late rewrite", late);
     expect(refused).toMatchObject({ saved: 0, conflicts: [{ externalId, conflict: true, updatedAt: mine.updatedAt }] });
     expect(refused.nextAction).toContain("list_drafts");
@@ -281,6 +281,15 @@ it("never replaces the person's own edit with a rewrite that did not read it", a
   expect((await save("Rewrite of my edit", { basedOn: (await current()).updatedAt })).saved).toBe(1);
   expect(await current()).toMatchObject({ body: "Rewrite of my edit", canUndo: true });
   expect(await current()).not.toHaveProperty("previous");
+
+  // The save step can ask for a second save. Undo still leads back to the person's words, and they stay protected.
+  await save("Corrected rewrite", { basedOn: (await current()).updatedAt });
+  const undo = () => call(client, "undo_draft_change", { externalId });
+  expect((await undo()).body).toBe("My edit");
+  expect((await save("Late rewrite")).saved).toBe(0);
+  expect((await undo()).body).toBe("Corrected rewrite");
+  await save("Third rewrite", { basedOn: (await current()).updatedAt });
+  expect((await undo()).body).toBe("My edit");
 });
 
 it("brings the earlier text back with Undo, and reverses the Undo", async () => {
@@ -293,7 +302,11 @@ it("brings the earlier text back with Undo, and reverses the Undo", async () => 
   await call(client, "update_draft_status", { externalId, status: "published" });
   await expect(undo({ basedOn: "2026-01-01T00:00:00.000Z" })).rejects.toThrow("just changed");
   await expect(undo({}, other)).rejects.toThrow("not found");
+  // New links with the same text are not a text change, so Undo keeps them.
+  const urls = ["https://example.com/source"];
+  await call(client, "save_content_drafts", { drafts: [draft("x_company", "Two \u2014 weak", { externalId, urls })] });
   expect(await undo()).toMatchObject({ body: "One", status: "published" });
+  expect((await call(client, "list_drafts"))[0].urls).toEqual(urls);
   expect((await call(client, "open_drafts")).drafts[0]).toMatchObject({ body: "One", issues: [], canUndo: true });
   expect((await undo()).body).toContain("weak");
   expect((await call(client, "open_drafts")).drafts[0].issues).not.toEqual([]);
@@ -315,6 +328,9 @@ it("shows when the document is behind the drafts", async () => {
   expect(await behind()).toBe(true);
   await call(client, "save_drafts_document", { url, draftsUpdatedAt: edit.updatedAt });
   expect(await behind()).toBe(false);
+  // A link from before this marker existed counts as behind after the next change.
+  await t.run(async (ctx) => { for (const row of await ctx.db.query("draftDocuments").collect()) await ctx.db.patch(row._id, { syncedAt: undefined }); });
+  expect(await behind()).toBe(true);
   await expect(call(client, "save_drafts_document", { url, draftsUpdatedAt: "soon" })).rejects.toThrow("updatedAt");
 });
 
