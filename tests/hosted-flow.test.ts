@@ -6,6 +6,7 @@ import { convexTest } from "convex-test";
 import { beforeEach, expect, it, vi } from "vitest";
 import { GUEST_LIMITS } from "../convex/notifications";
 import { GUEST_WORKSPACE_DAY_PAGES } from "../convex/research";
+import { NETWORK_CREDITS } from "../convex/researchBudget";
 import schema from "../convex/schema";
 
 const SITE = "https://cutroom.test";
@@ -398,6 +399,24 @@ it("asks for sign-in before it lists tools or resources", async () => {
     });
     expect(refused.status).toBe(401);
     expect(refused.headers.get("WWW-Authenticate")).toContain("resource_metadata");
+  }
+});
+
+it("explains the network limit for research, and still saves drafts", async () => {
+  vi.stubEnv("FIRECRAWL_API_KEY", "mock-only");
+  const outside = vi.fn();
+  vi.stubGlobal("fetch", outside);
+  try {
+    const client = await signIn({}, { workspace: "new" });
+    await t.run((ctx) => ctx.db.insert("researchBudgets", { businessId: "network:unknown", charges: [{ at: Date.now(), credits: NETWORK_CREDITS }] }));
+    const result = await call(client, "research_topic", { topic: "Riverside ferry" });
+    expect(result.warning).toContain("Your network group has no research credits left");
+    expect(outside).not.toHaveBeenCalled();
+    await call(client, "save_content_drafts", { drafts: [draft("x_company", "One")] });
+    expect((await call(client, "open_drafts")).drafts).toHaveLength(1);
+  } finally {
+    vi.unstubAllGlobals();
+    vi.unstubAllEnvs();
   }
 });
 

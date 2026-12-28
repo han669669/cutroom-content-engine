@@ -2,7 +2,7 @@ import { appData, COST_QUESTIONS, DRAFT_QUESTIONS, faqData, GITHUB_URL, siteUrl,
 import { BRAND_FILES, BRAND_MARK, CUT, FAVICON_LINK, INK, NAME, PAPER, RIVER, SLOGAN } from "./brand";
 import { LOGOS } from "./logos";
 import { partnerMarks } from "./partnerMarks";
-import { MONTHLY_CREDITS, WORKSPACE_CREDITS, RUN_CREDITS } from "./researchBudget";
+import { MONTHLY_CREDITS, DAY_CREDITS, WORKSPACE_CREDITS, NETWORK_CREDITS, NETWORK_DAY_CREDITS, RUN_CREDITS } from "./researchBudget";
 
 function provider(name: keyof typeof partnerMarks) {
   return `<h3><img width="28" height="28" alt="" src="${partnerMarks[name]}" />${name}</h3>`;
@@ -1534,7 +1534,7 @@ export function renderPricingPage(limits: PricingLimits): string {
             <li>1 MB is about 70,000 English words. Each saved edit counts.</li>
             <li>All free users share ${limits.allDayMb} MB a day and ${limits.allTotalMb} MB in total.</li>
             <li>All free users share ${limits.allDayPages} web pages a day and ${limits.allMonthPages} a month.</li>
-            <li>Topic research uses up to ${RUN_CREDITS} credits per request. Everyone shares ${MONTHLY_CREDITS} credits over any 31 days. No top-ups.</li>
+            <li>Topic research uses up to ${RUN_CREDITS} credits per request. One network shares ${NETWORK_DAY_CREDITS} credits a day and ${NETWORK_CREDITS} over 31 days. Everyone shares ${DAY_CREDITS} a day and ${MONTHLY_CREDITS} over 31 days. No top-ups.</li>
             <li>Storage full? You can still read and copy your drafts.</li>
           </ul>
         </details>

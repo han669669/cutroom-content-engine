@@ -24,6 +24,7 @@ const skillIdValidator = v.union(
 );
 
 export default defineSchema({
+  // One row for each workspace, one for each group of networks ("network:<group>") and one for all together ("all").
   researchBudgets: defineTable({
     businessId: v.string(),
     charges: v.array(v.object({ at: v.number(), credits: v.number() })),
@@ -40,6 +41,9 @@ export default defineSchema({
     // Part of every app connection's identity. A new value ends all older connections and sign-ins.
     // Missing on workspaces from before 27 December 2026 until their key is replaced.
     access: v.optional(v.string()),
+    // One of 4,096 groups of networks, for the shared research limit. It does not identify an address.
+    // Missing when the network was unknown, and on workspaces that are older than this field.
+    networkGroup: v.optional(v.string()),
   })
     .index("by_keyHash", ["keyHash"])
     .index("by_workspaceId", ["workspaceId"]),
