@@ -29,7 +29,7 @@ beforeEach(() => {
     const url = new URL(input);
     const route = url.origin === "https://publish.x.com" ? "X" : `${init.method} ${url.pathname}${url.search}`;
     if (route !== "X") expect(url.origin).toBe("https://api.anchorbrowser.io");
-    if (route === "X") expect(url.searchParams.get("url")).toMatch(/\/status\/12$/);
+    if (route === "X") expect(url.searchParams.get("url")).toBe("https://x.com/i/status/12");
     if (route === "X") expect(new Headers(init.headers).has("anchor-api-key")).toBe(false);
     calls.push({ route, body: init.body ? JSON.parse(String(init.body)) : null, key: new Headers(init.headers).get("anchor-api-key") });
     const reply = replies[route];
@@ -178,7 +178,7 @@ it("reads an X post from X's own embed address, without Anchor credits", async (
   replies.X = () => new Response("", { status: 404 });
   await expect(call(ana, "check_published_post", { externalId })).rejects.toThrow("X does not show this post");
   replies.X = embed("Nobody asked for this video.");
-  expect((await call(ana, "read_web_pages", { urls: ["https://twitter.com/tide/status/12"] })).pages[0].text).toContain("Nobody asked for this video.");
+  expect((await call(ana, "read_web_pages", { urls: ["https://twitter.com/i/web/status/12"] })).pages[0].text).toContain("Nobody asked for this video.");
   expect(sent(UNLOCK)).toEqual([]);
   // X swaps a bare domain for its own link. Other sites keep it, so there a changed domain still counts.
   expect(comparePost("See more at a11studio.pro today.", '<p>See more at <a href="https://t.co/a">https://t.co/a</a> today.</p>').match).toBe("same");
