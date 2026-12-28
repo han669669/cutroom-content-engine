@@ -1,5 +1,5 @@
 import { appData, COST_QUESTIONS, DRAFT_QUESTIONS, faqData, GITHUB_URL, siteUrl, STUDIO_URL, type PricingLimits, type Question } from "./site";
-import { BRAND_FILES, BRAND_MARK, CUT, FAVICON_LINK, INK, NAME, PAPER, RIVER, SLOGAN } from "./brand";
+import { BRAND_FILES, BRAND_MARK, BUTTON_TEXT, CUT, FAVICON_LINK, INK, NAME, PAPER, RIVER, SLOGAN } from "./brand";
 import { LOGOS } from "./logos";
 import { partnerMarks } from "./partnerMarks";
 import { MONTHLY_CREDITS, DAY_CREDITS, WORKSPACE_CREDITS, NETWORK_CREDITS, NETWORK_DAY_CREDITS, RUN_CREDITS } from "./researchBudget";
@@ -57,9 +57,9 @@ function siteNav(current?: "home" | "connect" | "pricing"): string {
     <header class="nav">
       ${BRAND_LINK}
       <nav class="nav-links" aria-label="Primary">
-        <a class="nav-text" href="/pricing"${here("pricing")}>Pricing</a>
+        <a class="nav-text" href="/pricing"${here("pricing")}><span class="btn-text">Pricing</span></a>
         <a class="nav-git" href="${GITHUB_URL}" target="_blank" rel="noreferrer" aria-label="Opens GitHub in a new tab">${LOGOS.github}${OUT_ARROW}<span class="tip" aria-hidden="true">Opens GitHub</span></a>
-        <a class="btn btn-secondary btn-sm" href="/connect"${here("connect")}>Connect MCP</a>
+        <a class="btn btn-secondary btn-sm" href="/connect"${here("connect")}><span class="btn-text">Connect MCP</span></a>
       </nav>
     </header>
   </div>`;
@@ -109,7 +109,7 @@ function copyBox(id: string, text: string, label: string, kind: "Message" | "Add
 
 /** The chat opens with the message filled in. The copy box stays, because only Claude Desktop documents this link. */
 function startChat(app: string, url: string, id: string, message: string, help: string): string {
-  return `<a class="btn btn-secondary step-btn" href="${escapeHtml(url + encodeURIComponent(message))}" target="_blank" rel="noreferrer">Start in ${app}</a>
+  return `<a class="btn btn-secondary step-btn" href="${escapeHtml(url + encodeURIComponent(message))}" target="_blank" rel="noreferrer"><span class="btn-text">Start in ${app}</span></a>
                 <p>${help}</p>${copyBox(id, message, "Copy message", "Message")}`;
 }
 
@@ -222,11 +222,14 @@ a { color: inherit; }
   gap: 4px;
 }
 .nav-text {
+  display: inline-flex;
+  align-items: center;
+  min-height: 36px;
   text-decoration: none;
   font-size: 14px;
   font-weight: 500;
   color: var(--ink-2);
-  padding: 8px 12px;
+  padding: 0 12px;
   border-radius: var(--r-pill);
   transition: background-color var(--spring-fast), color var(--spring-fast);
   white-space: nowrap;
@@ -291,6 +294,7 @@ a:hover > .out, a:focus-visible > .out { transform: translate(2px, -2px); }
   white-space: nowrap;
   transition: transform var(--spring-fast), background-color var(--spring-fast), opacity var(--spring-fast), box-shadow var(--spring-fast);
 }
+${BUTTON_TEXT}
 .btn:active { transform: scale(0.97); }
 .btn-primary { background: var(--cta-bg); color: var(--cta-ink); }
 .btn-primary:hover { opacity: 0.88; }
@@ -447,7 +451,6 @@ a:hover > .out, a:focus-visible > .out { transform: translate(2px, -2px); }
 }
 .artifact-chip, .artifact-tabs { display: flex; align-items: center; padding: 14px 20px; border-bottom: 1px solid var(--ring); }
 .artifact-tabs { justify-content: flex-end; }
-#hero-tabs .tab-btn, #app-tabs .tab-btn { display: inline-flex; align-items: center; justify-content: center; gap: 7px; }
 #hero-tabs svg, #app-tabs svg { width: 14px; height: 14px; flex: none; }
 .file-chip { font-size: 12px; color: var(--ink-2); letter-spacing: -0.01em; }
 
@@ -473,6 +476,10 @@ a:hover > .out, a:focus-visible > .out { transform: translate(2px, -2px); }
 }
 .tab-btn {
   position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
   z-index: 1;
   border: none;
   background: transparent;
@@ -620,7 +627,6 @@ a:hover > .out, a:focus-visible > .out { transform: translate(2px, -2px); }
 }
 @media (pointer: coarse) {
   .tab-btn, .btn-sm, .brand, .nav-text, footer a { min-width: 44px; min-height: 44px; }
-  .nav-text { display: inline-flex; align-items: center; }
 }
 @media (max-width: 480px) {
   .nav { gap: 8px; }
@@ -781,7 +787,6 @@ a:hover > .out, a:focus-visible > .out { transform: translate(2px, -2px); }
 @media (prefers-color-scheme: dark) { .what-find { background: var(--sunken); } }
 .what-end { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; padding: 32px 0 64px; }
 .what-end p { margin: 0 auto 0 0; font-size: clamp(20px, 2.4vw, 26px); font-weight: 600; letter-spacing: -0.02em; }
-.what-end .out { width: 12px; height: 12px; }
 
 .lead { margin: 0; max-width: 62ch; font-size: 18px; line-height: 1.6; color: var(--ink-2); text-wrap: pretty; }
 .page-links { margin: 0 0 48px; color: var(--ink-2); }
@@ -881,15 +886,10 @@ a:hover > .out, a:focus-visible > .out { transform: translate(2px, -2px); }
 .studio { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); align-items: center; gap: 24px 48px; padding: 20px 20px 20px 40px; border-radius: 24px; background: var(--sunken); }
 .studio-text p { margin: 14px 0 24px; font-size: 20px; line-height: 1.4; color: var(--ink-2); text-wrap: balance; }
 .studio h2 { font-size: clamp(38px, 4.6vw, 56px); line-height: 1.04; letter-spacing: -0.04em; }
-.studio-text .studio-by { margin: 0 0 10px; font-size: 15px; font-weight: 500; }
-.studio-text .studio-out { margin: 12px 0 0; font-size: 14px; color: var(--ink-3); overflow-wrap: anywhere; }
-.studio .btn { gap: 8px; }
-.studio .out { width: 12px; height: 12px; }
 .studio figure { margin: 0; min-width: 0; }
 .studio-films { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
 .studio-films img { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 8px; }
 .studio-films img:first-child { grid-column: 1 / -1; border-radius: 14px; }
-.studio figcaption { margin: 10px 2px 0; font-size: 13px; color: var(--ink-3); }
 @media (max-width: 860px) {
   .studio { grid-template-columns: minmax(0, 1fr); padding: 12px 12px 24px; }
   .studio figure { order: -1; }
@@ -1160,8 +1160,8 @@ export function renderLandingPage(): string {
         <h1>One video in. Three drafts you&rsquo;d actually post.</h1>
         <p class="sub">LinkedIn, X, and Contra. Connects to Claude, ChatGPT or Grok Build over MCP.</p>
         <div class="cta-row">
-          <a class="btn btn-primary" href="/connect">Connect MCP</a>
-          <a class="btn btn-hero-secondary" href="/pricing">Free, no account</a>
+          <a class="btn btn-primary" href="/connect"><span class="btn-text">Connect MCP</span></a>
+          <a class="btn btn-hero-secondary" href="/pricing"><span class="btn-text">Free, no account</span></a>
         </div>
       </div>
     </section>
@@ -1196,9 +1196,9 @@ export function renderLandingPage(): string {
             <div class="artifact-tabs">
               <div class="tab-group" role="tablist" aria-label="Channel preview" id="hero-tabs">
                 <div class="tab-pill" aria-hidden="true"></div>
-                <button class="tab-btn" type="button" role="tab" aria-controls="art-card" aria-selected="true" data-ch="linkedin">${LOGOS.linkedin}LinkedIn</button>
+                <button class="tab-btn" type="button" role="tab" aria-controls="art-card" aria-selected="true" data-ch="linkedin">${LOGOS.linkedin}<span class="btn-text">LinkedIn</span></button>
                 <button class="tab-btn" type="button" role="tab" aria-controls="art-card" aria-selected="false" aria-label="X" data-ch="x">${LOGOS.x}</button>
-                <button class="tab-btn" type="button" role="tab" aria-controls="art-card" aria-selected="false" data-ch="contra">${LOGOS.contra}Contra</button>
+                <button class="tab-btn" type="button" role="tab" aria-controls="art-card" aria-selected="false" data-ch="contra">${LOGOS.contra}<span class="btn-text">Contra</span></button>
               </div>
             </div>
 
@@ -1216,8 +1216,8 @@ export function renderLandingPage(): string {
               <div class="post-foot">
                 <span class="post-meta" id="art-meta">${SAMPLES.linkedin.meta}</span>
                 <div class="cta-row">
-                  <button class="btn btn-primary btn-sm copy-fixed" type="button" id="art-copy-btn">Copy post</button>
-                  <a class="btn btn-secondary btn-sm" href="/connect">Connect MCP</a>
+                  <button class="btn btn-primary btn-sm copy-fixed" type="button" id="art-copy-btn"><span class="btn-text">Copy post</span></button>
+                  <a class="btn btn-secondary btn-sm" href="/connect"><span class="btn-text">Connect MCP</span></a>
                 </div>
               </div>
             </div>
@@ -1295,8 +1295,8 @@ export function renderLandingPage(): string {
         var text = samples[currentKey].text;
         if (navigator.clipboard) {
           navigator.clipboard.writeText(text).then(function () {
-            copyBtn.textContent = "Copied";
-            setTimeout(function () { copyBtn.textContent = "Copy post"; }, 1400);
+            copyBtn.firstElementChild.textContent = "Copied";
+            setTimeout(function () { copyBtn.firstElementChild.textContent = "Copy post"; }, 1400);
           });
         }
       });
@@ -1334,11 +1334,11 @@ export function renderConnectPage(mcpUrl: string): string {
           <div class="shell-tabs">
             <div class="tab-group" role="tablist" aria-label="Your app" id="app-tabs">
               <div class="tab-pill" aria-hidden="true"></div>
-              <button class="tab-btn" type="button" role="tab" id="tab-claude" aria-controls="claude" aria-selected="true">${LOGOS.claude}Claude</button>
-              <button class="tab-btn" type="button" role="tab" id="tab-chatgpt" aria-controls="chatgpt" aria-selected="false">${LOGOS.chatgpt}ChatGPT</button>
-              <button class="tab-btn" type="button" role="tab" id="tab-grok" aria-controls="grok" aria-selected="false">${LOGOS.grokBot}Grok</button>
-              <button class="tab-btn" type="button" role="tab" id="tab-muse" aria-controls="muse" aria-selected="false">${LOGOS.muse}Muse</button>
-              <button class="tab-btn" type="button" role="tab" id="tab-other" aria-controls="other" aria-selected="false">${MORE_ICON}Other</button>
+              <button class="tab-btn" type="button" role="tab" id="tab-claude" aria-controls="claude" aria-selected="true">${LOGOS.claude}<span class="btn-text">Claude</span></button>
+              <button class="tab-btn" type="button" role="tab" id="tab-chatgpt" aria-controls="chatgpt" aria-selected="false">${LOGOS.chatgpt}<span class="btn-text">ChatGPT</span></button>
+              <button class="tab-btn" type="button" role="tab" id="tab-grok" aria-controls="grok" aria-selected="false">${LOGOS.grokBot}<span class="btn-text">Grok</span></button>
+              <button class="tab-btn" type="button" role="tab" id="tab-muse" aria-controls="muse" aria-selected="false">${LOGOS.muse}<span class="btn-text">Muse</span></button>
+              <button class="tab-btn" type="button" role="tab" id="tab-other" aria-controls="other" aria-selected="false">${MORE_ICON}<span class="btn-text">Other</span></button>
             </div>
           </div>
 
@@ -1346,7 +1346,7 @@ export function renderConnectPage(mcpUrl: string): string {
             <div class="setup-act">
               <div class="setup-name"><span class="logo">${LOGOS.claude}</span><h2>Claude</h2></div>
               <p>Works on every plan. Free allows one custom connector. On Team and Enterprise, an owner adds it first.</p>
-              <a class="btn btn-primary" href="${escapeHtml(addToClaudeUrl)}" target="_blank" rel="noreferrer">Add to Claude</a>
+              <a class="btn btn-primary" href="${escapeHtml(addToClaudeUrl)}" target="_blank" rel="noreferrer"><span class="btn-text">Add to Claude</span></a>
               <p class="small">Opens Claude with the address filled in.</p>
             </div>
             <ol class="steps setup-steps">
@@ -1360,7 +1360,7 @@ export function renderConnectPage(mcpUrl: string): string {
             <div class="setup-act">
               <div class="setup-name"><span class="logo">${LOGOS.chatgpt}</span><h2>ChatGPT</h2></div>
               <p>Use a computer. OpenAI lists custom MCP servers for Business, Enterprise and Edu. Other plans can differ.</p>
-              <a class="btn btn-primary" id="add-chatgpt" href="https://chatgpt.com/plugins" target="_blank" rel="noreferrer">Add to ChatGPT</a>
+              <a class="btn btn-primary" id="add-chatgpt" href="https://chatgpt.com/plugins" target="_blank" rel="noreferrer"><span class="btn-text">Add to ChatGPT</span></a>
               <p class="small" id="chatgpt-note" role="status">Copies the address and opens ChatGPT.</p>
               ${copyBox("chatgpt-url", mcpUrl, "Copy server address", "Address")}
             </div>
@@ -1518,7 +1518,7 @@ export function renderPricingPage(limits: PricingLimits): string {
         <h1>Cutroom is free.</h1>
         <p class="sub">No email, no account, no payment card.</p>
         <div class="cta-row">
-          <a class="btn btn-primary" href="/connect">Connect MCP</a>
+          <a class="btn btn-primary" href="/connect"><span class="btn-text">Connect MCP</span></a>
         </div>
       </div>
     </section>
@@ -1594,11 +1594,9 @@ export function renderPricingPage(limits: PricingLimits): string {
 
       <section class="section studio">
         <div class="studio-text">
-          <p class="studio-by">Paid service by a11 Studio</p>
           <h2>No video yet?</h2>
           <p>We write and make the commercial for you.</p>
-          <a class="btn btn-primary" href="${STUDIO_URL}" target="_blank" rel="noopener" aria-describedby="studio-out">Get a commercial made${OUT_ARROW}</a>
-          <p class="studio-out" id="studio-out">Opens ${STUDIO_URL.replace("https://", "")} in a new tab</p>
+          <a class="btn btn-primary" href="${STUDIO_URL}" target="_blank" rel="noopener" aria-label="Get a commercial made (opens in a new tab)"><span class="btn-text">Get a commercial made</span></a>
         </div>
         <figure>
           <div class="studio-films">
@@ -1607,7 +1605,6 @@ export function renderPricingPage(limits: PricingLimits): string {
             <img src="/images/film-make-that-two.webp" width="480" height="270" alt="Two men drink coffee at a diner counter" loading="lazy" />
             <img src="/images/film-this-just-in.webp" width="480" height="270" alt="Two radio hosts look at each other" loading="lazy" />
           </div>
-          <figcaption>From commercials we made with AI tools for our own app, Papa.</figcaption>
         </figure>
       </section>
 
@@ -1677,8 +1674,8 @@ export function renderAboutPage(): string {
 
       <div class="what-end">
         <p>Got a video?</p>
-        <a class="btn btn-secondary" href="${STUDIO_URL}" target="_blank" rel="noreferrer" aria-label="See my commercials, opens in a new tab">See my commercials ${OUT_ARROW}</a>
-        <a class="btn btn-primary" href="/connect">Try it free</a>
+        <a class="btn btn-secondary" href="${STUDIO_URL}" target="_blank" rel="noreferrer" aria-label="See my commercials (opens in a new tab)"><span class="btn-text">See my commercials</span></a>
+        <a class="btn btn-primary" href="/connect"><span class="btn-text">Try it free</span></a>
       </div>
 
       ${SITE_FOOTER}
@@ -1853,7 +1850,7 @@ export function renderBrandPage(): string {
         <div class="words">
           <div>
             <p class="slogan">${SLOGAN}</p>
-            <button class="btn btn-secondary" type="button" data-hex="${SLOGAN}"><span>Copy slogan</span></button>
+            <button class="btn btn-secondary" type="button" data-hex="${SLOGAN}"><span class="btn-text">Copy slogan</span></button>
           </div>
           <div>
             <h3 style="font-family:Inter,system-ui,sans-serif">Inter</h3>

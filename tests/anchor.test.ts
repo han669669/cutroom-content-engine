@@ -3,7 +3,7 @@ import mcpTest from "@convex-dev/mcp/test";
 import { convexTest } from "convex-test";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import schema from "../convex/schema";
-import { comparePost, parsePage } from "../convex/pageText";
+import { comparePost, pageProblem, parsePage } from "../convex/pageText";
 import { assertSafeExternalUrl } from "../server/src/domain/security";
 import { internal } from "./convex/generated-api";
 
@@ -148,6 +148,7 @@ it("compares a published post with the saved draft of the same workspace only", 
   const externalId = results[0].externalId;
   await expect(call(ana, "check_published_post", { externalId })).rejects.toThrow("no publishedUrl");
   await call(ana, "update_draft_status", { externalId, status: "published", publishedUrl: "https://x.example/1" });
+  expect((await call(ana, "open_drafts")).drafts[0].publishedUrl).toBe("https://x.example/1");
   await expect(call(ben, "check_published_post", { externalId })).rejects.toThrow("Draft not found");
 
   replies[UNLOCK] = page("<div>Tide</div><p>Nobody asked for this video.</p><p>We made it anyway.</p>");
@@ -156,6 +157,33 @@ it("compares a published post with the saved draft of the same workspace only", 
   expect(await call(ana, "check_published_post", { externalId })).toMatchObject({ match: "different", missingLines: ["We made it anyway."] });
   replies[UNLOCK] = page("<p>Sign in to continue</p>");
   expect(await call(ana, "check_published_post", { externalId })).toMatchObject({ match: "not_found" });
+  // A wall that holds one short line of the post by chance is not a different post.
+  expect(comparePost("Join now.\nNobody asked for this video.\nWe made it anyway.", "<p>Join now</p>").match).toBe("not_found");
+  expect(comparePost("Nobody asked for this video.\nWe made it.\nThen we made two.", "<p>Nobody asked for this video.</p>")).toMatchObject({ match: "different", missingLines: ["We made it.", "Then we made two."] });
+});
+
+it("never calls a sign-in or block page a different post", () => {
+  const post = "Nobody asked for this video at all.\nWe made it anyway.";
+  for (const wall of [
+    "<head><title>Nobody asked for this video at all. | Social</title></head><body>Sign in to continue</body>",
+    "<head><title>Sign Up | LinkedIn</title><meta name='description' content='Nobody asked for this video at all.'></head><body>Join</body>",
+    "<head><title>Social</title><meta name='description' content='Nobody asked for this video at all.'></head><body>Welcome</body>",
+  ]) expect(comparePost(post, wall).match, wall).toBe("not_found");
+});
+
+it.each([
+  ["Attention Required! | Cloudflare", "", "blocked"],
+  ["403 Forbidden", "", "blocked"],
+  ["Access to this page has been denied", "", "blocked"],
+  ["Verify you are human", "", "blocked"],
+  ["Robot Check", "", "blocked"],
+  ["LinkedIn Login, Sign in | LinkedIn", "", "blocked"],
+  ["Social", "Please log in", "blocked"],
+  ["404 Not Found", "", "missing"],
+  ["How to sign up customers faster", "Three tips.", null],
+  ["Tide", `Sign in to continue ${"boats ".repeat(200)}`, null],
+])("reads the page %s as %s %s", (title, text, problem) => {
+  expect(pageProblem({ title, text })).toBe(problem);
 });
 
 it("runs research to a sourced answer, ends the session and reports its cost", async () => {

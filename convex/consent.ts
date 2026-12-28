@@ -173,8 +173,8 @@ export async function showConnect(ctx: ActionCtx, req: Request): Promise<Respons
         </div>
       </div>
       <div class="actions decide">
-        <button class="btn btn-primary" type="submit" name="decision" value="allow">Connect</button>
-        <button class="btn btn-secondary" type="submit" name="decision" value="deny" formnovalidate>Cancel</button>
+        <button class="btn btn-primary" type="submit" name="decision" value="allow"><span class="btn-text">Connect</span></button>
+        <button class="btn btn-secondary" type="submit" name="decision" value="deny" formnovalidate><span class="btn-text">Cancel</span></button>
       </div>
     </form>`,
   );
@@ -290,7 +290,7 @@ export async function showSettings(ctx: ActionCtx, req: Request): Promise<Respon
         <div><strong>${escapeHtml(app.name)}</strong><br />Connected ${day(app._creationTime)}. ${app.lastUsedAt ? `Last used ${day(app.lastUsedAt)}.` : "Not used yet."}</div>
         <form method="post" action="/connect/settings">
           <input type="hidden" name="app" value="${escapeHtml(app._id)}" />
-          <button class="btn btn-secondary btn-sm" type="submit" name="action" value="disconnect" aria-label="Disconnect ${escapeHtml(app.name)}">Disconnect</button>
+          <button class="btn btn-secondary btn-sm" type="submit" name="action" value="disconnect" aria-label="Disconnect ${escapeHtml(app.name)}"><span class="btn-text">Disconnect</span></button>
         </form>
       </li>`,
     )
@@ -316,7 +316,7 @@ export async function showSettings(ctx: ActionCtx, req: Request): Promise<Respon
         <input type="hidden" name="key" value="${nextKey}" />
         <label><input type="checkbox" required /><span>I saved the new key.</span></label>
         <label><input type="checkbox" name="disconnect" value="yes" checked /><span>Also disconnect every app. That person may have connected one. You then connect your own apps again.</span></label>
-        <div class="actions"><button class="btn btn-primary" type="submit" name="action" value="replace">Replace the key</button></div>
+        <div class="actions"><button class="btn btn-primary" type="submit" name="action" value="replace"><span class="btn-text">Replace the key</span></button></div>
       </form>
     </details>
 
@@ -329,7 +329,7 @@ export async function showSettings(ctx: ActionCtx, req: Request): Promise<Respon
       <form method="post" action="/connect/settings">
         <label for="confirm">Type DELETE to confirm</label>
         <input type="text" id="confirm" name="confirm" pattern="DELETE" required autocomplete="off" spellcheck="false" />
-        <div class="actions"><button class="btn btn-danger" type="submit" name="action" value="delete">Delete everything</button></div>
+        <div class="actions"><button class="btn btn-danger" type="submit" name="action" value="delete"><span class="btn-text">Delete everything</span></button></div>
       </form>
     </details>`
     }

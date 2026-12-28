@@ -191,6 +191,26 @@ it("gives the copy guide before writing and asks for one correction of weak copy
   expect((await call(client, "open_drafts")).drafts[0].issues).toEqual([]);
 });
 
+it("warns about an invented quote and the same post on two channels until one of them changes", async () => {
+  const client = await signIn({}, { workspace: "new" });
+  const { mediaItemId } = await call(client, "ingest_video_source", { title: "Diner", rawText: 'He says: "I saw the photograph."' });
+  const text = 'He orders the jam and gives his friend one reason: "I saw the photograph." The friend orders it too.';
+  const { results, nextAction } = await call(client, "save_content_drafts", {
+    drafts: [draft("linkedin_company", text, { mediaItemId }), draft("x_company", text, { mediaItemId }), draft("contra_community", 'A client said, "Best ad we ever had."', { mediaItemId })],
+  });
+  expect(results.map((r: any) => r.channelValidation.warnings)).toEqual([
+    [expect.stringContaining("as the X draft")],
+    [expect.stringContaining("as the LinkedIn draft")],
+    [expect.stringContaining('Check the quote "Best ad we ever had."')],
+  ]);
+  expect(nextAction).toContain("same externalId");
+  const issues = async () => Object.fromEntries((await call(client, "open_drafts")).drafts.map((d: any) => [d.channel, d.issues.length]));
+  expect(await issues()).toEqual({ linkedin_company: 1, x_company: 1, contra_community: 1 });
+
+  await call(client, "save_content_drafts", { drafts: [draft("x_company", "One photo changed his breakfast order.", { externalId: results[1].externalId })] });
+  expect(await issues()).toEqual({ linkedin_company: 0, x_company: 0, contra_community: 1 });
+});
+
 it("gives the guide in a tool result and keeps one document link for later chats", async () => {
   const [client, other] = [await signIn({}, { workspace: "new" }), await signIn({}, { workspace: "new" })];
   const start = await call(client, "get_onboarding_status");

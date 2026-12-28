@@ -39,7 +39,7 @@ const SETTINGS_LINK = `<a href="/connect/settings">workspace settings</a>`;
 export const DRAFT_QUESTIONS: Question[] = [
   { q: "Will it sound like me?", a: "That is the job. Cutroom learns from your website, your posts or both, then saves your rules. Read each draft before you post." },
   { q: "What if I don't like a draft?", a: "Click Shorter, Stronger opening, More personal or Different angle. Or edit it yourself." },
-  { q: "Will it make up numbers?", a: "It is told not to, and it flags numbers that it cannot find in your video. AI still slips, so check them." },
+  { q: "Will it make up numbers?", a: "It is told not to, and it flags numbers and quotes that it cannot find in your video. AI still slips, so check them." },
   { q: "Why not just paste a transcript?", a: "A transcript misses what is on screen. And you would explain your voice again every time." },
   {
     q: "How long can my video be?",

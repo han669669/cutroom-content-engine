@@ -50,7 +50,9 @@ async function open(state: object, name = "Claude", width = 720): Promise<{ page
         [d.body, d.previous, d.updatedAt] = [d.previous, d.body, stamp()];
         return text({ body: d.body, status: d.status, updatedAt: d.updatedAt });
       },
-      update_draft_status: (a) => { const d = find(a.externalId); Object.assign(d, { status: a.status, updatedAt: stamp() }); return text({ updatedAt: d.updatedAt }); },
+      update_draft_status: (a) => { const d = find(a.externalId); Object.assign(d, { status: a.status, updatedAt: stamp() }); if (a.publishedUrl) d.publishedUrl = a.publishedUrl; return text({ updatedAt: d.updatedAt }); },
+      read_web_pages: (a) => { window.reads = (window.reads ?? 0) + 1; return text({ pages: a.urls.map((url: string) => /gone/.test(url) ? { url, ok: true, title: "404 Not Found", problem: "missing" } : /wall/.test(url) ? { url, ok: true, title: "Social", problem: "blocked" } : /dead/.test(url) ? { url, ok: false, error: "Anchor Browser could not open this address." } : { url, ok: true, title: "Tide", problem: null }) }); },
+      check_published_post: (a) => text(/moved/.test(find(a.externalId).publishedUrl) ? { match: "different", missingLines: ["Second line."] } : { match: "same", missingLines: [] }),
     };
     window.addEventListener("message", (event: MessageEvent) => {
       const m = event.data;
@@ -59,7 +61,7 @@ async function open(state: object, name = "Claude", width = 720): Promise<{ page
       if (m.method === "ui/initialize") answer({ hostInfo: { name }, hostContext: { theme: "light" } });
       else if (m.method === "ui/message") { host.messages.push(m.params.content[0].text); answer(host.refuse ? { isError: true } : {}); }
       else if (m.method === "ui/open-link") { host.links.push(m.params.url); answer(host.refuse ? { isError: true } : {}); }
-      else if (m.method === "tools/call" && m.params.name === "ingest_video_source" && window.host.hold) window.host.release = () => answer(tools.ingest_video_source!(m.params.arguments));
+      else if (m.method === "tools/call" && ["ingest_video_source", "read_web_pages"].includes(m.params.name) && window.host.hold) window.host.release = () => answer(tools[m.params.name]!(m.params.arguments));
       else if (m.method === "tools/call") answer(tools[m.params.name](m.params.arguments));
       else answer({});
     });
@@ -204,6 +206,67 @@ await check("a learned voice opens the voice step, also after a tab click, and n
   await button(card, "Save rule").click();
   await card.getByText("Rule saved.").waitFor();
   await page.close();
+});
+
+await check("links are opened once before posting, and the live post is compared after posting", async () => {
+  const linked = draft("linkedin_company", "See (https://tide.example/Jam_(food)), \u201chttps://tide.example/a\u201d, then https://gone.example\u2026", { urls: ["https://dead.example", "https://wall.example", "https://tide.example/a"] });
+  const { page, card } = await open({ ...DRAFTS, drafts: [linked, ...DRAFTS.drafts.slice(1)] }, "Claude", 390);
+  await page.evaluate(() => { window.host.hold = true; });
+  await button(card, "Check links").click();
+  await card.getByText("Opening your links...").waitFor();
+  // A redraw during the check must not offer a second paid check.
+  await page.evaluate(() => { window.host.state.drafts[1].updatedAt = window.stamp(); });
+  await poll(page);
+  assert.equal(await button(card, "Check links").isDisabled(), true);
+  await page.evaluate(() => window.host.release());
+  await card.getByText("https://tide.example/Jam_(food)\nOpens: Tide\n\nhttps://tide.example/a\nOpens: Tide\n\nhttps://gone.example\nLooks").waitFor();
+  await card.getByText("Looks like a missing page: 404 Not Found").waitFor();
+  await card.getByText("Could not check. Anchor Browser could not open this address.").waitFor();
+  await card.getByText("Could not check. The site shows a sign-in or a block page.").waitFor();
+  assert.equal(await page.evaluate(() => window.reads), 1);
+  await shot(page, "links");
+  await button(card, "Edit").click();
+  await card.getByLabel("Draft text").fill("See https://tide.example/b");
+  await button(card, "Save").click();
+  await card.getByText("Saved.").waitFor();
+  assert.equal(await card.getByText("Opens: Tide").count(), 0);
+  await button(card, "I posted it").click();
+  await button(card, "Check my post").click();
+  await card.getByRole("alert").getByText("Paste the address of your post.").waitFor();
+  await card.getByLabel("Is your post right?").fill("social.example/moved");
+  await button(card, "Check my post").click();
+  await card.getByText("Second line.").waitFor();
+  await shot(page, "posted");
+  await card.getByLabel("Is your post right?").fill("https://social.example/1");
+  await button(card, "Check my post").click();
+  await card.getByText("Your live post matches this draft.").waitFor();
+  assert.equal((await host(page)).state.drafts[0].publishedUrl, "https://social.example/1");
+  assert.equal((await host(page)).messages.length, 0);
+  await page.close();
+});
+
+// The words box runs from the top of the capitals to the baseline, so its middle is the middle of the letters.
+const offCentre = (root: Element) => [...root.querySelectorAll(".btn, .tabs button")].flatMap((node) => {
+  const box = node.getBoundingClientRect();
+  if (!box.width) return [];
+  const words = node.querySelector(".btn-text")?.getBoundingClientRect();
+  if (!words) return [`${node.textContent}: no .btn-text`];
+  const size = parseFloat(getComputedStyle(node.querySelector(".btn-text")!).fontSize);
+  const x = Math.abs(words.left + words.right - box.left - box.right) / 2;
+  const y = Math.abs(words.top + words.bottom - box.top - box.bottom) / 2;
+  const cut = words.height < size * 0.85; // One line, without the space above and below the letters.
+  return x < 0.5 && y < 0.5 && cut ? [] : [`${node.textContent}: x ${x} y ${y} height ${words.height}`];
+});
+
+await check("the words are in the middle of every button, with one line each", async () => {
+  for (const width of [390, 1280]) {
+    for (const state of [DRAFTS, { nextStep: "add_video" }, { voice: null, nextStep: "capture_brand_voice" }]) {
+      const { page, card } = await open(state, "Claude", width);
+      assert.deepEqual(await card.locator("#app").evaluate(offCentre), []);
+      await shot(page, `buttons-${width}-${state.drafts ? "drafts" : state.nextStep}`);
+      await page.close();
+    }
+  }
 });
 
 await browser.close();

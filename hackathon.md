@@ -13,7 +13,7 @@
 - **Auth:** Other (@convex-dev/mcp)
 - **AI models:** none
 - **Started:** 2026-12-25T11:28:50Z
-- **Last updated:** 2026-12-28T10:31:13Z
+- **Last updated:** 2026-12-28T11:08:49Z
 
 ## Partner evidence
 
@@ -60,10 +60,17 @@ Removed the topic examples from the home and Connect pages, because they distrac
 ### 2026-12-28 - 55c3a06
 Made topic research fair. A test showed that one network could take 600 of the 1,000 shared credits in a day by creating new workspaces. One network now shares 150 credits over any 31 days, including after a key change or a deletion. In any 24 hours, one network shares at most 30 and all users together 100. Each workspace keeps only a coarse network group, not an address. Tests use mocks and no live credits (`convex/researchBudget.ts`, `convex/workspace.ts`, `tests/research.test.ts`, `tests/hosted-flow.test.ts`).
 
-### 2026-12-28 - da803ff
+### 2026-12-28 - working tree
 Refined the card after a recorded run in the real Claude app, which went from connection to three saved drafts. In that run, a late rewrite replaced an edit made by hand. The server now refuses a write that did not read the newest text, and `Undo` brings the previous text back. The card shows progress, takes one request at a time, gives a way out when the chat takes no more messages, and says when the Claude Doc is behind. One button copies the video prompt and opens Gemini. Checked with the MCP client and with the card in Chromium inside a stand-in chat app; the new card is not verified in the real apps (`convex/drafts.ts`, `convex/draftsApp.ts`, `convex/mcp.ts`, `tests/hosted-flow.test.ts`, `tests/card-e2e.ts`).
 
 Added a section to the pricing page for people who have no video yet. It shows stills from the a11 Studio commercials and links to that paid service. It takes no input and makes no script (`convex/pages.ts`, `tests/hosted-flow.test.ts`).
 
-### 2026-12-28 - working tree
+Used Anchor Browser in the drafts step. `Check links` opens the links of a draft before posting and shows which ones do not work. After posting, `Check my post` compares the live post with the saved draft. A sign-in page gives "could not check", never "different". Both use the guest page limits that already exist. The comparison matched 3 real public LinkedIn posts opened in Chromium; the live Anchor route, X and Contra are not verified (`convex/draftsApp.ts`, `convex/mcp.ts`, `convex/pageText.ts`, `tests/card-e2e.ts`, `tests/anchor.test.ts`).
+
+Added two draft warnings. One finds a quote whose words are not in the video notes or the brand voice. The other finds almost the same post on two channels for one video, and it ends when either draft changes. Both are warnings and never block a save. A trial of 11 sample drafts showed that the older checks missed both faults (`server/src/domain/copy-craft.ts`, `convex/mcp.ts`, `tests/copy-craft.test.ts`, `tests/hosted-flow.test.ts`).
+
+Centred the words in every button on the pages and on the card. The font kept more space below the letters than above them, and an arrow pushed the words sideways. One shared rule now centres the letters, buttons have no arrow, and a test checks each new button (`convex/brand.ts`, `tests/docs.test.ts`, `tests/card-e2e.ts`).
+
+Made the text beside the a11 Studio stills shorter: a heading, one sentence and the button (`convex/pages.ts`).
+
 Added an About page that explains the tool in plain words, then says who made it and how it got its name (`convex/pages.ts`, `convex/http.ts`, `convex/site.ts`).

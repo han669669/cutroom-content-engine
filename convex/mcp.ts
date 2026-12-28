@@ -5,7 +5,7 @@ import { components, internal } from "./_generated/api";
 import { internalAction } from "./_generated/server";
 import { DEFAULT_BUSINESS_ID, isOwner, ownerId, requireOwner, workspaceFor } from "./owner";
 import { DRAFTS_APP_URI } from "./draftsApp";
-import { COPY_GUIDE, checkCopy, openingLine, voiceFacts } from "../server/src/domain/copy-craft";
+import { COPY_GUIDE, checkCopy, openingLine, sameTextWarnings, voiceFacts } from "../server/src/domain/copy-craft";
 import { assertSafeExternalUrl } from "../server/src/domain/public-url";
 
 const MAX_TRANSCRIPT_CHARS = 40_000;
@@ -421,6 +421,7 @@ export const mcp: McpServer = new McpServer(components.mcp, {
             charLimit: v.number(),
             issues: v.array(v.string()),
             canUndo: v.boolean(),
+            publishedUrl: v.union(v.string(), v.null()),
             updatedAt: v.string(),
           }),
         ),
@@ -449,6 +450,7 @@ export const mcp: McpServer = new McpServer(components.mcp, {
         const next = nextStepFor({ hasVoiceRules, media, drafts });
         // Claude stops sending a result to the page above about 150,000 characters.
         const shown = drafts.slice(0, MAX_DRAFTS_ON_PAGE);
+        const sameText = sameTextWarnings(drafts);
         const used = new Set(shown.flatMap((d) => (d.mediaItemId ? [d.mediaItemId] : [])));
         const listed = new Set(media.map((m) => m.externalId));
         const olderMedia = await Promise.all(
@@ -476,8 +478,9 @@ export const mcp: McpServer = new McpServer(components.mcp, {
             urls: d.urls,
             status: d.status,
             charLimit: CHANNEL_LIMITS[d.channel],
-            issues: savedIssues(d.voiceLintJson, d.channelValidationJson),
+            issues: [...savedIssues(d.voiceLintJson, d.channelValidationJson), ...(sameText.has(d.externalId) ? [sameText.get(d.externalId)!] : [])],
             canUndo: Boolean(d.previous),
+            publishedUrl: d.publishedUrl ?? null,
             updatedAt: d.updatedAt,
           })),
           hasOlder: drafts.length > shown.length,
@@ -794,7 +797,7 @@ export const mcp: McpServer = new McpServer(components.mcp, {
     save_content_drafts: tool({
       title: "Save Content Drafts",
       description:
-        "Save up to 5 LinkedIn, X, or Contra drafts per call. Pass externalId to update a saved draft in place, with the updatedAt that you read from list_drafts as basedOn, and mediaItemId to link a new draft to its video. topHook is the first line of the body. Runs deterministic checks for em dashes, clichés, weak openings, numbers that the video does not support, timestamps, export specs, X 280-char limit, LinkedIn mobile fold, and hashtags. A result with conflict true was not saved, because the draft is newer than basedOn or holds the user's own edit. byHand is only for the Cutroom card.",
+        "Save up to 5 LinkedIn, X, or Contra drafts per call. Pass externalId to update a saved draft in place, with the updatedAt that you read from list_drafts as basedOn, and mediaItemId to link a new draft to its video. topHook is the first line of the body. Runs deterministic checks for em dashes, clichés, weak openings, numbers and quotes that the video does not support, the same post on two channels, timestamps, export specs, X 280-char limit, LinkedIn mobile fold, and hashtags. A result with conflict true was not saved, because the draft is newer than basedOn or holds the user's own edit. byHand is only for the Cutroom card.",
       args: {
         drafts: v.array(
           v.object({
@@ -890,6 +893,11 @@ export const mcp: McpServer = new McpServer(components.mcp, {
             voiceLint,
             channelValidation,
           });
+        }
+        const sameText = sameTextWarnings(await ctx.runQuery(internal.drafts.listByBusiness, { businessId }));
+        for (const { externalId, channelValidation } of results) {
+          const warning = sameText.get(externalId);
+          if (warning) channelValidation.warnings.push(warning);
         }
         const documentUrl = (await ctx.runQuery(internal.drafts.getDocument, { businessId }))?.url ?? null;
         const hasIssues = results.some((r) => r.voiceLint.warnings.length + r.voiceLint.violations.length + r.channelValidation.warnings.length + r.channelValidation.violations.length > 0);
@@ -1055,10 +1063,11 @@ export const mcp: McpServer = new McpServer(components.mcp, {
     check_published_post: tool({
       title: "Check Published Post",
       description:
-        "Open the public address of a published draft with Anchor Browser and compare it with the saved text. Call it after update_draft_status saves a publishedUrl. not_found can also mean that the site shows the post only to signed-in people, so do not say that the post is missing. Sites often shorten links, so linksNotSeen is only a reminder to check them.",
+        "Open the public address of a published draft with Anchor Browser and compare it with the saved text. Call it after update_draft_status saves a publishedUrl. not_found means that the check was not possible, often because the site asks visitors to sign in, so do not say that the post is missing or wrong. Sites often shorten links, so linksNotSeen is only a reminder to check them.",
       args: { externalId: v.string() },
       annotations: { readOnlyHint: true, openWorldHint: true },
       scope: "cutroom:read",
+      meta: CARD_TOOL,
       handler: async (ctx, args, user) => {
         const businessId = workspaceFor(user.userId);
         const draft = await ctx.runQuery(internal.drafts.getByExternalId, { businessId, externalId: args.externalId });
