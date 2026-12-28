@@ -3,6 +3,14 @@ import { internal } from "./_generated/api";
 import { internalAction } from "./_generated/server";
 import { assertSafeExternalUrl } from "../server/src/domain/public-url";
 import { RUN_CREDITS } from "./researchBudget";
+import { reportFailure } from "./reportFailure";
+
+const providerDomains = ["linkedin.com", "instagram.com", "tiktok.com", "x.com", "twitter.com"];
+
+function billed(value: unknown, fallback: number) {
+  const amount = Number(value);
+  return Number.isSafeInteger(amount) && amount > 0 ? amount : fallback;
+}
 
 type Source = { title: string; url: string; date: string | null; evidence: string; kind: "snippet" | "page" };
 type Result = { sources: Source[]; cached: boolean; warning?: string };
@@ -26,6 +34,7 @@ function publicLink(value: unknown) {
   if (typeof value !== "string" || value.length > 500) return;
   try {
     const url = assertSafeExternalUrl(value);
+    if (providerDomains.some(domain => url.hostname === domain || url.hostname.endsWith(`.${domain}`))) return;
     if (url.protocol !== "https:" || url.port || url.search || url.hash ||
         !/\.[a-z]{2,}$/i.test(url.hostname) || /\.(test|invalid|lan|home|corp|arpa|onion)$/i.test(url.hostname) ||
         sensitive.test(decodeURIComponent(url.pathname)) || /\.(pdf|docx?|xlsx?|pptx?|zip)$/i.test(url.pathname)) return;
@@ -81,14 +90,15 @@ export const search = internalAction({
     let credits = RUN_CREDITS;
     const sources: Source[] = [];
     let warning: string | undefined;
+    let failed = false;
     try {
       const response = await request("search", {
-        query, sources: [{ type: source }], lane: "instant", domainTools: false, limit: 5,
+        query, sources: [{ type: source }], lane: "instant", domainTools: false, limit: 5, excludeDomains: providerDomains,
         tbs: `qdr:${{ day: "d", week: "w", month: "m" }[window]}`, timeout: 10000,
       });
-      const charge = Number(response.creditsUsed ?? response.data.creditsUsed ?? 2);
+      const charge = billed(response.creditsUsed ?? response.data.creditsUsed, 2);
+      credits = charge;
       if (charge > 2) {
-        credits = RUN_CREDITS + 1;
         throw new Error(unavailable);
       }
       const domains = new Set<string>();
@@ -103,18 +113,16 @@ export const search = internalAction({
         sources.push({ title, url: url.href, date: reportedDate(hit.date ?? hit.publishedDate), evidence, kind: "snippet" });
       }
       if (!sources.length) {
-        credits = Number.isSafeInteger(charge) && charge > 0 ? charge : 2;
         warning = "No usable public sources. Try a different topic.";
       } else {
         const first = sources[0];
+        credits = charge + 1;
         const page = await request("scrape", {
           url: first.url, formats: ["markdown"], onlyMainContent: true, proxy: "basic",
           parsers: [{ type: "pdf", mode: "fast", maxPages: 1 }], timeout: 10000, domainTools: false,
         });
         const meta = page.data.metadata;
-        const cost = Number(page.creditsUsed ?? meta?.creditsUsed ?? meta?.creditsCost ?? 1);
-        if (cost > 1) credits = RUN_CREDITS + 1;
-        else if (charge === 1 && cost === 1) credits = 2;
+        credits = charge + billed(page.creditsUsed ?? meta?.provider?.creditsCost ?? meta?.creditsUsed ?? meta?.creditsCost, 1);
         const text = clean(page.data.markdown, 1200);
         if (!text || meta?.statusCode !== 200 || publicLink(meta.url ?? meta.sourceURL)?.href !== first.url) {
           throw new Error(unavailable);
@@ -124,13 +132,14 @@ export const search = internalAction({
         first.date = reportedDate(meta.publishedTime ?? meta["article:published_time"]) ?? first.date;
       }
     } catch {
+      failed = true;
       warning = sources.length ? "Search snippets only. Verify the original pages before drafting." : unavailable;
-      if (process.env.SENTRY_DSN) await ctx.runAction(internal.monitoring.capture, { category: "research_failed" }).catch(() => false);
     } finally {
       await ctx.runMutation(internal.researchBudget.settle, {
         ...run, credits, result: sources.length ? JSON.stringify({ sources, warning }) : undefined,
       });
     }
+    if (failed) await reportFailure(ctx, "research_failed");
     return { sources, cached: false, ...(warning ? { warning } : {}) };
   },
 });

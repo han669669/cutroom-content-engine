@@ -54,7 +54,7 @@ export const settle = internalMutation({
     for (const row of [shared, own]) {
       await ctx.db.patch(row._id, {
         lease: undefined, until: undefined,
-        charges: [...row.charges.slice(0, -1), { at: Date.now(), credits: credits > RUN_CREDITS ? MONTHLY_CREDITS : credits }],
+        charges: [...row.charges.slice(0, -1), { at: Date.now(), credits }],
         ...(row === own && result ? { cacheKey, result, expires: Date.now() + CACHE_MS } : {}),
       });
     }

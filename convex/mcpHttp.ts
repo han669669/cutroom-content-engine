@@ -5,6 +5,7 @@ import { MUSE_REDIRECTS } from "./consent";
 import { DRAFTS_APP_URI, draftsAppResource } from "./draftsApp";
 import { mcp } from "./mcp";
 import { isOwner } from "./owner";
+import { reportFailure } from "./reportFailure";
 
 // @convex-dev/mcp 0.1.0 serves tools only. This layer adds the one read-only
 // UI resource that MCP Apps hosts need and one start prompt, and hides owner-only tools from guests.
@@ -24,21 +25,12 @@ type Rpc = { id?: string | number; method?: string; params?: { uri?: unknown; na
 type RpcReply = { result?: Record<string, unknown> };
 
 export async function handleMcpPost(ctx: ToolCtx, req: Request): Promise<Response> {
-  const report = async (category: "mcp_exception" | "mcp_5xx") => {
-    if (process.env.SENTRY_DSN) {
-      try {
-        await ctx.runAction(internal.monitoring.capture, { category });
-      } catch {
-        return;
-      }
-    }
-  };
   try {
     const response = await dispatch(ctx, req);
-    if (response.status >= 500) await report("mcp_5xx");
+    if (response.status >= 500) await reportFailure(ctx, "mcp_5xx");
     return response;
   } catch (error) {
-    await report("mcp_exception");
+    await reportFailure(ctx, "mcp_exception");
     throw error;
   }
 }

@@ -3,6 +3,7 @@ import { convexTest } from "convex-test";
 import schema from "../convex/schema";
 import { internal } from "./convex/generated-api";
 import { MONTHLY_CREDITS, WORKSPACE_CREDITS } from "../convex/researchBudget";
+import { reportFailure } from "../convex/reportFailure";
 
 const modules = import.meta.glob(["../convex/**/*.ts", "./convex/**/*.ts"]);
 const transport = vi.hoisted(() => ({ send: vi.fn(), flush: vi.fn() }));
@@ -16,6 +17,44 @@ const topic = { businessId: "one", topic: "City transport", source: "web", windo
 const run = { businessId: "one", cacheKey: "key", lease: "first" };
 const url = "https://transit.example.org/story";
 const hit = { url, title: "Bus service", description: "New buses", date: "2026-12-22" };
+
+it("never scrapes provider-routed results, even when Search ignores exclusions", async () => {
+  const web = ["uk.linkedin.com", "instagram.com", "tiktok.com", "x.com", "mobile.twitter.com"]
+    .map(host => ({ ...hit, url: `https://${host}/posts/example` }));
+  request.mockResolvedValueOnce(Response.json({ success: true, data: { web } }));
+  expect((await t.action(internal.firecrawl.search, topic)).sources).toEqual([]);
+  expect(request).toHaveBeenCalledTimes(1);
+  expect(JSON.parse(request.mock.calls[0][1].body).excludeDomains).toContain("linkedin.com");
+  expect((await t.run(ctx => ctx.db.query("researchBudgets").first()))?.charges[0].credits).toBe(2);
+});
+
+it("records the reported provider cost without exhausting unrelated workspaces", async () => {
+  request.mockResolvedValueOnce(Response.json({ success: true, data: { web: [hit] } }))
+    .mockResolvedValueOnce(Response.json({ success: true, data: { markdown: "Useful text", metadata: {
+      provider: { creditsCost: 6 }, statusCode: 200, url,
+    } } }));
+  await t.action(internal.firecrawl.search, topic);
+  const rows = await t.run(ctx => ctx.db.query("researchBudgets").collect());
+  expect(rows.map(r => r.charges[0].credits)).toEqual([8, 8]);
+  expect(await t.mutation(internal.researchBudget.reserve, { ...run, businessId: "two" })).toEqual({ reserved: true });
+});
+
+it("does not scrape after unexpected search fees", async () => {
+  request.mockResolvedValueOnce(Response.json({ success: true, creditsUsed: 5, data: { web: [hit] } }));
+  await t.action(internal.firecrawl.search, topic);
+  expect(request).toHaveBeenCalledTimes(1);
+  expect((await t.run(ctx => ctx.db.query("researchBudgets").first()))?.charges[0].credits).toBe(5);
+});
+
+it("queues only the category and fails open if scheduling fails", async () => {
+  const runAfter = vi.fn().mockRejectedValue(new Error("queue unavailable"));
+  const scheduler = { runAfter, runAt: vi.fn(), cancel: vi.fn() };
+  await reportFailure({ scheduler }, "mcp_exception");
+  expect(runAfter).not.toHaveBeenCalled();
+  vi.stubEnv("SENTRY_DSN", "https://abc@example.invalid/1");
+  await expect(reportFailure({ scheduler }, "mcp_5xx")).resolves.toBeUndefined();
+  expect(runAfter).toHaveBeenCalledWith(0, expect.anything(), { category: "mcp_5xx" });
+});
 
 beforeEach(() => {
   t = convexTest(schema, { ...modules, "../convex/_generated/api.ts": modules["./convex/generated-api.ts"] });
