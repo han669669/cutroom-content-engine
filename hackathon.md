@@ -13,7 +13,7 @@
 - **Auth:** Other (@convex-dev/mcp)
 - **AI models:** none
 - **Started:** 2026-12-25T11:28:50Z
-- **Last updated:** 2026-12-28T10:37:37Z
+- **Last updated:** 2026-12-28T10:37:39Z
 
 ## Partner evidence
 
@@ -68,3 +68,7 @@ Added a section to the pricing page for people who have no video yet. It shows s
 Used Anchor Browser in the drafts step. `Check links` opens the links of a draft before posting and shows which ones do not work. After posting, `Check my post` compares the live post with the saved draft. A sign-in page gives "could not check", never "different". Both use the guest page limits that already exist. The comparison matched 3 real public LinkedIn posts opened in Chromium; the live Anchor route, X and Contra are not verified (`convex/draftsApp.ts`, `convex/mcp.ts`, `convex/pageText.ts`, `tests/card-e2e.ts`, `tests/anchor.test.ts`).
 
 Added two draft warnings. One finds a quote whose words are not in the video notes or the brand voice. The other finds almost the same post on two channels for one video, and it ends when either draft changes. Both are warnings and never block a save. A trial of 11 sample drafts showed that the older checks missed both faults (`server/src/domain/copy-craft.ts`, `convex/mcp.ts`, `tests/copy-craft.test.ts`, `tests/hosted-flow.test.ts`).
+
+Centred the words in every button on the pages and on the card. The font kept more space below the letters than above them, and an arrow pushed the words sideways. One shared rule now centres the letters, buttons have no arrow, and a test checks each new button (`convex/brand.ts`, `tests/docs.test.ts`, `tests/card-e2e.ts`).
+
+Made the text beside the a11 Studio stills shorter: a heading, one sentence and the button (`convex/pages.ts`).

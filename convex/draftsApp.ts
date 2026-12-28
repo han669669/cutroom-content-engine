@@ -1,4 +1,4 @@
-import { BRAND_MARK, CUT, INK, NAME, PAPER } from "./brand";
+import { BRAND_MARK, BUTTON_TEXT, CUT, INK, NAME, PAPER } from "./brand";
 
 export const DRAFTS_APP_URI = "ui://cutroom/drafts.html";
 
@@ -40,7 +40,8 @@ p { margin: 0 0 12px; color: var(--ink-2); }
 .tabs button { flex: 1; min-height: 44px; border: 0; background: transparent; color: var(--ink-3); border-radius: 999px; padding: 0 6px; font-size: 15px; white-space: nowrap; }
 .tabs button[aria-selected="true"] { background: var(--surface); color: var(--ink); box-shadow: 0 0 0 1px var(--ring); }
 button, select, textarea, input { font: inherit; color: inherit; }
-button { cursor: pointer; font-weight: 550; }
+button { display: inline-flex; align-items: center; justify-content: center; cursor: pointer; font-weight: 550; }
+${BUTTON_TEXT}
 button:disabled { opacity: .55; cursor: default; }
 :focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
 .btn { min-height: 44px; font-size: 15px; padding: 0 16px; border-radius: 999px; border: 1px solid var(--ring); background: var(--surface); }
@@ -83,7 +84,7 @@ ul { padding-left: 18px; color: var(--ink-2); }
 </head>
 <body>
 <div id="app">
-  <header>${BRAND_MARK}<h1 id="name">${NAME}</h1><button class="btn" id="expand" type="button" hidden>Open larger</button></header>
+  <header>${BRAND_MARK}<h1 id="name">${NAME}</h1><button class="btn" id="expand" type="button" hidden><span class="btn-text">Open larger</span></button></header>
   <div class="tabs" role="tablist" id="steps" aria-label="Cutroom steps"></div>
   <section class="card" id="work" hidden><span class="pulse"></span><div><strong id="work-title" role="status"></strong><p id="work-hint"></p><div class="row" id="work-stop" hidden></div></div></section>
   <div id="note" role="status">Loading your workspace.</div>
@@ -275,8 +276,10 @@ ul { padding-left: 18px; color: var(--ink-2); }
     (children || []).forEach(function (c) { node.append(c); });
     return node;
   }
+  // Every button keeps its words in this span, which centres them.
+  function words(text) { return el("span", { className: "btn-text", textContent: text }); }
   function button(text, action, primary) {
-    var node = el("button", { type: "button", className: "btn" + (primary ? " primary" : ""), textContent: text });
+    var node = el("button", { type: "button", className: "btn" + (primary ? " primary" : "") }, [words(text)]);
     node.addEventListener("click", function () {
       node.disabled = true;
       Promise.resolve().then(action).catch(function (e) {
@@ -295,7 +298,7 @@ ul { padding-left: 18px; color: var(--ink-2); }
   }
   function copyButton(text, value, primary) {
     var node = button(text, function () {
-      return copy(value()).then(function () { node.textContent = "Copied"; setTimeout(function () { node.textContent = text; }, 1600); });
+      return copy(value()).then(function () { node.firstChild.textContent = "Copied"; setTimeout(function () { node.firstChild.textContent = text; }, 1600); });
     }, primary);
     return node;
   }
@@ -307,7 +310,7 @@ ul { padding-left: 18px; color: var(--ink-2); }
   }
   function tabs(host, items, selected, pick) {
     host.replaceChildren.apply(host, items.map(function (item) {
-      var node = el("button", { type: "button", textContent: item[1] });
+      var node = el("button", { type: "button" }, [words(item[1])]);
       node.setAttribute("role", "tab");
       node.setAttribute("aria-selected", String(item[0] === selected));
       node.addEventListener("click", function () { pick(item[0]); });

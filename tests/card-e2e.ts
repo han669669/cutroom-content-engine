@@ -245,4 +245,28 @@ await check("links are opened once before posting, and the live post is compared
   await page.close();
 });
 
+// The words box runs from the top of the capitals to the baseline, so its middle is the middle of the letters.
+const offCentre = (root: Element) => [...root.querySelectorAll(".btn, .tabs button")].flatMap((node) => {
+  const box = node.getBoundingClientRect();
+  if (!box.width) return [];
+  const words = node.querySelector(".btn-text")?.getBoundingClientRect();
+  if (!words) return [`${node.textContent}: no .btn-text`];
+  const size = parseFloat(getComputedStyle(node.querySelector(".btn-text")!).fontSize);
+  const x = Math.abs(words.left + words.right - box.left - box.right) / 2;
+  const y = Math.abs(words.top + words.bottom - box.top - box.bottom) / 2;
+  const cut = words.height < size * 0.85; // One line, without the space above and below the letters.
+  return x < 0.5 && y < 0.5 && cut ? [] : [`${node.textContent}: x ${x} y ${y} height ${words.height}`];
+});
+
+await check("the words are in the middle of every button, with one line each", async () => {
+  for (const width of [390, 1280]) {
+    for (const state of [DRAFTS, { nextStep: "add_video" }, { voice: null, nextStep: "capture_brand_voice" }]) {
+      const { page, card } = await open(state, "Claude", width);
+      assert.deepEqual(await card.locator("#app").evaluate(offCentre), []);
+      await shot(page, `buttons-${width}-${state.drafts ? "drafts" : state.nextStep}`);
+      await page.close();
+    }
+  }
+});
+
 await browser.close();
