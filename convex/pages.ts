@@ -2,6 +2,7 @@ import { appData, COST_QUESTIONS, DRAFT_QUESTIONS, faqData, GITHUB_URL, siteUrl,
 import { BRAND_FILES, BRAND_MARK, BUTTON_TEXT, CUT, FAVICON_LINK, FULL_NAME, INK, MASCOT, NAME, PAPER, RIVER, SLOGAN } from "./brand";
 import { LOGOS } from "./logos";
 import { partnerMarks } from "./partnerMarks";
+import { SOCIAL_LIMITS } from "./tregBudget";
 import { MONTHLY_CREDITS, DAY_CREDITS, WORKSPACE_CREDITS, NETWORK_CREDITS, NETWORK_DAY_CREDITS, RUN_CREDITS } from "./researchBudget";
 
 function provider(name: keyof typeof partnerMarks) {
@@ -118,7 +119,7 @@ const HOW_IT_WORKS = `<section class="section">
         <ol class="flow">
           <li>
             <div class="flow-art" aria-hidden="true"><span class="flow-field">yourbrand.com</span></div>
-            <h3>Drop your website</h3><p>Or a post you wrote. Or both.</p>
+            <h3>Drop your website</h3><p>Or your LinkedIn or X profile. Or a post.</p>
           </li>
           <li>
             <div class="flow-art" aria-hidden="true"><span class="flow-video"></span><span class="logo">${LOGOS.gemini}</span></div>
@@ -1587,6 +1588,7 @@ export function renderPricingPage(limits: PricingLimits): string {
           <div><dt>Changes each minute</dt><dd>${limits.writesPerMinute}</dd></div>
           <div><dt>Web pages read each day</dt><dd>${limits.dayPages}</dd></div>
           <div><dt>Topic credits per 31 days</dt><dd>${WORKSPACE_CREDITS}</dd></div>
+          <div><dt>Social lookups each day</dt><dd>${SOCIAL_LIMITS.workspace.day}</dd></div>
         </dl>
         <details class="fine">
           <summary>Fine print</summary>
@@ -1595,6 +1597,7 @@ export function renderPricingPage(limits: PricingLimits): string {
             <li>All free users share ${limits.allDayMb} MB a day and ${limits.allTotalMb} MB in total.</li>
             <li>All free users share ${limits.allDayPages} web pages a day and ${limits.allMonthPages} a month.</li>
             <li>Topic research uses up to ${RUN_CREDITS} credits per request. One network shares ${NETWORK_DAY_CREDITS} credits a day and ${NETWORK_CREDITS} over 31 days. Everyone shares ${DAY_CREDITS} a day and ${MONTHLY_CREDITS} over 31 days. No top-ups.</li>
+            <li>Reading your profile is 1 social lookup. A search on X and Reddit is 2. One workspace has ${SOCIAL_LIMITS.workspace.month} over 31 days. One network shares ${SOCIAL_LIMITS.network.day} a day and ${SOCIAL_LIMITS.network.month} over 31 days. Everyone shares ${SOCIAL_LIMITS.everyone.day} a day and ${SOCIAL_LIMITS.everyone.month} over 31 days.</li>
             <li>Storage full? You can still read and copy your drafts.</li>
           </ul>
         </details>
@@ -1693,7 +1696,7 @@ export function renderAboutPage(): string {
 </html>`;
 }
 
-/** Checked against every outside request in convex/ on 28 December 2026. Change it when a service is added or removed. */
+/** Checked against every outside request in convex/ on 29 December 2026. Change it when a service is added or removed. */
 export function renderSubprocessorsPage(): string {
   return `<!doctype html>
 <html lang="en">
@@ -1739,6 +1742,16 @@ export function renderSubprocessorsPage(): string {
             </dl>
           </div>
           <div>
+            ${provider("Treg")}
+            <dl>
+              <div><dt>Job</dt><dd>Optional. Reads your public LinkedIn or X posts, and searches public posts on X and Reddit. Treg passes each request to a data provider that it picks.</dd></div>
+              <div><dt>Receives</dt><dd>Your profile address or the search words, and your random workspace number. Never your saved voice, notes or drafts.</dd></div>
+              <div><dt>When</dt><dd>When you give a LinkedIn or X profile, or ask what people say about a topic.</dd></div>
+              <div><dt>Kept</dt><dd>We keep your workspace number, the tool, the time, the cost and a call number, until you delete your workspace. Treg keeps its own call records and can keep a copy of the posts. Deleting your workspace does not delete those.</dd></div>
+              <div><dt>Their pages</dt><dd><a href="https://treg.to/privacy">Privacy</a> and <a href="https://treg.to/terms">terms</a></dd></div>
+            </dl>
+          </div>
+          <div>
             ${provider("Sentry")}
             <dl>
               <div><dt>Job</dt><dd>Optional error reporting.</dd></div>
@@ -1755,7 +1768,7 @@ export function renderSubprocessorsPage(): string {
         <div class="trio">
           <div><h3>Your assistant</h3><p>Claude, ChatGPT, Grok or Muse sees the chat, your voice and your notes. Your account, their terms.</p></div>
           <div><h3>Gemini</h3><p>Your video goes to your own Google account. We never get the file.</p></div>
-          <div><h3>LinkedIn, X and Contra</h3><p>You post there yourself. We never use your accounts. When you check or read an X post, X receives its public address.</p></div>
+          <div><h3>LinkedIn, X and Contra</h3><p>You post there yourself. We never sign in to them. When you check or read an X post, X receives its public address.</p></div>
         </div>
       </section>
 

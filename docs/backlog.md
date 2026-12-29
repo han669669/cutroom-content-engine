@@ -22,6 +22,7 @@ Items intentionally deferred from the lean MVP (**Convex + `@convex-dev/mcp` + A
 - Heavy video rendering/cutting (FFmpeg / Daytona / Instabox) for automatic 9:16 vertical exports with burned-in captions.
 
 ## Additional Partner Integrations (Paused for MVP Simplicity)
+- Treg, not built: numbers for a published post (likes, comments), trends for a topic and paid tools. Treg can also limit and bill each customer, which matters only if Dodo gets a paid plan.
 - Photon 2.0 notifications (daily reports over iMessage/WhatsApp/Telegram/SMS/email).
 - Firecrawl scraping (replaced by Anchor Browser `fetchWebpage` / `performWebTask` + safe direct fetch fallback).
 - Supermemory v5 semantic memory mirror (Convex tables store voice rules and memories natively in MVP).

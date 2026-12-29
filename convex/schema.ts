@@ -46,6 +46,20 @@ export default defineSchema({
     expires: v.optional(v.number()),
   }).index("by_business", ["businessId"]),
 
+  // Treg calls for each UTC day. Same rows as researchBudgets.
+  tregUsage: defineTable({
+    businessId: v.string(),
+    days: v.array(v.object({ day: v.string(), calls: v.number(), costMicro: v.number() })),
+  }).index("by_business", ["businessId"]),
+
+  // One row for each answered Treg call. It holds no search words, address or post.
+  tregCalls: defineTable({
+    businessId: v.string(),
+    tool: v.string(),
+    callId: v.string(),
+    costMicro: v.number(),
+  }).index("by_business", ["businessId"]),
+
   workspaces: defineTable({
     workspaceId: v.string(),
     keyHash: v.string(),

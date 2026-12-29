@@ -184,10 +184,23 @@ await check("a refused message gives the text to copy, and a silent chat gives a
   await page.close();
 });
 
+await check("a profile address asks for the person's own posts, and one post address is still read as a page", async () => {
+  for (const [address, tool] of [["linkedin.com/in/tide-example", "read_my_posts"], ["https://x.com/tide", "read_my_posts"], ["https://x.com/tide/status/123", "read_web_pages"], ["tide.example", "read_web_pages"]] as const) {
+    const { page, card } = await open({ voice: null, nextStep: "capture_brand_voice" }, "Claude", 390);
+    await card.locator("#site").fill(address);
+    await button(card, "Learn my voice").click();
+    await card.getByText(tool === "read_my_posts" ? "Reading your posts and learning your voice..." : "Reading your site and learning your voice...").waitFor();
+    const sent = (await host(page)).messages.at(-1) ?? "";
+    assert.ok(sent.includes(tool), `${address}: ${sent}`);
+    if (address.startsWith("linkedin")) await shot(page, "voice-profile-phone");
+    await page.close();
+  }
+});
+
 await check("a learned voice opens the voice step, also after a tab click, and never moves a person who types", async () => {
   const { page, card } = await open({ voice: null, nextStep: "capture_brand_voice" }, "Claude", 390);
   await button(card, "Learn my voice").click();
-  await card.getByRole("alert").getByText("Add a website or a post.").waitFor();
+  await card.getByRole("alert").getByText("Add a website, a profile or a post.").waitFor();
   await card.locator("#site").fill("tide.example");
   await button(card, "Learn my voice").click();
   await card.getByText("Reading your site and learning your voice...").waitFor();
