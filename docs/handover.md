@@ -1,6 +1,6 @@
 # Dodo Handover Snapshot
 
-Last updated: **2026-12-28** (SGT / UTC+8).
+Last updated: **2026-12-29** (SGT / UTC+8).
 Repo: `https://github.com/han669669/cutroom-content-engine` (public, SHA-256, default branch `main`).
 Every merge to `main` deploys to production. For the live commit, read the latest `CI` run on `main`.
 
@@ -21,6 +21,8 @@ Read AGENTS.md, README.md, and docs/handover.md. Check git status, run npm run c
 - **Declined:** AWS, Render, external LLM or video API keys, third-party sign-in services, and Grok Build `publish-app`.
 
 ## Open checklist
+
+**Fewer words for a new person, LAB-7:** a recorded run in the real Claude app passed each step, but Claude answered the first question with a long page. Tool results now carry one line and its reason (`chatReplyFor` in `convex/mcp.ts`). Messages that a person approves have no tool names; the details are in the tool descriptions. Not verified: how the real Claude app follows the new texts.
 
 **Firecrawl and Sentry, live since 28 December 2026 (PR 29):** Firecrawl and Sentry are hosted additions, not Studio features. One approved Firecrawl run returned a source and saved a linked draft locally. One development event reached Sentry. The provider billing cycle crosses a calendar boundary, so the ledger uses a rolling window. One approved guest search on the live site also returned a source and saved a linked draft. Before another live search, check the remaining provider credits and disable top-ups. The ledger is deployment-local and cannot see the test spend or other clients. Production has `SENTRY_DSN` and `SENTRY_ENVIRONMENT`, and one approved test event, started by hand, reached Sentry. A report from a real production failure is not verified. Get approval before further live use, merge or deployment. A merge to `main` deploys.
 

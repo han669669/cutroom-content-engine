@@ -189,13 +189,15 @@ await check("a refused message gives the text to copy, and a silent chat gives a
 });
 
 await check("a profile address asks for the person's own posts, and one post address is still read as a page", async () => {
-  for (const [address, tool] of [["linkedin.com/in/tide-example", "read_my_posts"], ["https://x.com/tide", "read_my_posts"], ["https://x.com/tide/status/123", "read_web_pages"], ["tide.example", "read_web_pages"]] as const) {
+  for (const [address, own] of [["linkedin.com/in/tide-example", true], ["https://x.com/tide", true], ["https://x.com/tide/status/123", false], ["tide.example", false]] as const) {
     const { page, card } = await open({ voice: null, nextStep: "capture_brand_voice" }, "Claude", 390);
     await card.locator("#site").fill(address);
     await button(card, "Learn my voice").click();
-    await card.getByText(tool === "read_my_posts" ? "Reading your posts and learning your voice..." : "Reading your site and learning your voice...").waitFor();
+    await card.getByText(own ? "Reading your posts and learning your voice..." : "Reading your site and learning your voice...").waitFor();
     const sent = (await host(page)).messages.at(-1) ?? "";
-    assert.ok(sent.includes(tool), `${address}: ${sent}`);
+    assert.equal(sent.includes("my own profile"), own, `${address}: ${sent}`);
+    // The person reads this text in the approval box, so it stays short and has no tool names.
+    assert.ok(sent.length < 120 && !sent.includes("_"), sent);
     if (address.startsWith("linkedin")) await shot(page, "voice-profile-phone");
     await page.close();
   }

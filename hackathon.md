@@ -13,7 +13,7 @@
 - **Auth:** Other (@convex-dev/mcp)
 - **AI models:** none
 - **Started:** 2026-12-25T11:28:50Z
-- **Last updated:** 2026-12-29T01:37:19Z
+- **Last updated:** 2026-12-29T11:30:16Z
 
 ## Partner evidence
 
@@ -80,3 +80,5 @@ Added an About page that explains the tool in plain words, then says who made it
 Renamed the product from Cutroom to Dodo by a11 Studio, with a mascot, a dodo that holds a pencil, on the home and About pages. The logo, the icon and the address did not change. The server id, the permissions, the workspace keys and the old start prompt name still work, so existing connections do not need a new setup; tests cover the old prompt name. A reconnect in each real app is not verified (`convex/brand.ts`, `convex/pages.ts`, `convex/mcp.ts`, `convex/mcpHttp.ts`, `tests/hosted-flow.test.ts`).
 
 Added Treg beside Firecrawl. A person can give a LinkedIn or X profile in place of pasted posts, and topic research can also show what people say on X and Reddit. Each call is saved with its workspace and cost. Limits apply for each workspace, each network and everyone together. Only free addresses are used. Tests use mocks. Released, but the first live checks gave no posts: Treg refuses a free call that has a customer tag. The tag is now removed, and the live check passed (`convex/treg.ts`, `convex/tregBudget.ts`, `convex/mcp.ts`, `tests/treg.test.ts`).
+
+Cut the words that a new person reads, after a second recorded run in the real Claude app. All steps in that run worked, but Claude answered the first question with two tables of functions and costs, although Dodo asked for one line. The tool results now give the reason, one line that says what Dodo is, and the next action. The messages that a person approves in the chat are now short and have no tool names. The Claude steps on the Connect page are shorter. Tests cover the texts; how the real Claude app follows the new texts is not verified (`convex/mcp.ts`, `convex/draftsApp.ts`, `convex/pages.ts`, `tests/hosted-flow.test.ts`, `tests/card-e2e.ts`).

@@ -1354,14 +1354,14 @@ export function renderConnectPage(mcpUrl: string): string {
           <div class="setup" id="claude" role="tabpanel" aria-labelledby="tab-claude">
             <div class="setup-act">
               <div class="setup-name"><span class="logo">${LOGOS.claude}</span><h2>Claude</h2></div>
-              <p>Works on every plan. Free allows one custom connector. On Team and Enterprise, an owner adds it first.</p>
+              <p>Free plans allow one custom connector. On Team and Enterprise, an owner adds it.</p>
               <a class="btn btn-primary" href="${escapeHtml(addToClaudeUrl)}" target="_blank" rel="noreferrer"><span class="btn-text">Add to Claude</span></a>
               <p class="small">Opens Claude with the address filled in.</p>
             </div>
             <ol class="steps setup-steps">
-              <li><h3>Add it</h3><p>Select Add to Claude, then confirm the name and address.</p></li>
-              <li><h3>Approve once</h3><p>Select Connect. Dodo creates your private workspace.</p></li>
-              <li><h3>Start your first draft</h3>${startChat("Claude", "https://claude.ai/new?q=", "say-claude", "Set up Dodo", "The message is filled in. Select Send. If the box is empty, copy this:")}</li>
+              <li><h3>Add it</h3><p>Confirm the name and address.</p></li>
+              <li><h3>Approve once</h3><p>Select Connect.</p></li>
+              <li><h3>Come back here and start</h3>${startChat("Claude", "https://claude.ai/new?q=", "say-claude", "Set up Dodo", "Select Send. If the box is empty, copy this:")}</li>
             </ol>
           </div>
 

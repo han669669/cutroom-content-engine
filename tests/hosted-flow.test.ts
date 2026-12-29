@@ -359,6 +359,10 @@ it("shows when the document is behind the drafts", async () => {
 
 it("gives the chat one line that matches the step on the card", async () => {
   const client = await signIn({}, { workspace: "new" });
+  // A new user often starts with "walk me through what it can do", so the first line says what Dodo is.
+  const first = (await call(client, "get_onboarding_status")).replyWhenCardIsVisible;
+  expect(first).toContain("Dodo turns one video into LinkedIn, X and Contra posts");
+  expect(first).toContain("walk-through");
   expect((await call(client, "open_drafts")).chatReply).toContain("select Learn my voice");
   expect((await call(client, "get_onboarding_status")).replyWhenCardIsVisible).toContain("select Learn my voice");
   await call(client, "save_brand_voice", { name: "Tide", toneTraits: ["plain"], writingRules: ["Short lines"] });
