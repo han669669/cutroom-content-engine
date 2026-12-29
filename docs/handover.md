@@ -1,4 +1,4 @@
-# Cutroom Handover Snapshot
+# Dodo Handover Snapshot
 
 Last updated: **2026-12-28** (SGT / UTC+8).
 Repo: `https://github.com/han669669/cutroom-content-engine` (public, SHA-256, default branch `main`).
@@ -7,7 +7,7 @@ Every merge to `main` deploys to production. For the live commit, read the lates
 ## Starter Prompt for the Next AI Agent
 
 ```text
-Read AGENTS.md, README.md, and docs/handover.md. Check git status, run npm run check:public && npm run build && npm test && npm run test:mcp-e2e, verify live Convex endpoints, and continue Cutroom from the open checklist.
+Read AGENTS.md, README.md, and docs/handover.md. Check git status, run npm run check:public && npm run build && npm test && npm run test:mcp-e2e, verify live Convex endpoints, and continue Dodo from the open checklist.
 ```
 
 ## What is live
@@ -28,7 +28,7 @@ Partner marks in `convex/partnerMarks.ts` are embedded copies of the official [C
 
 1. **Real app tests (Han).** Han ran the full flow in the real Claude app on 28 December 2026, from connection to three saved drafts. It showed that a late rewrite could replace a hand edit, and that Claude stops taking card messages after about 10 in a row. LAB-7 changes the card for both. The other apps are not tested.
    - Claude again, after LAB-7 is live: change a draft, then select `Undo`. Edit a draft and confirm that the card says the Claude Doc is behind.
-   - ChatGPT: connect from `/connect`, say "Set up Cutroom", add one real video, and confirm that the card leads each step, shows three drafts and updates after a change.
+   - ChatGPT: connect from `/connect`, say "Set up Dodo", add one real video, and confirm that the card leads each step, shows three drafts and updates after a change.
    - Grok Bot and Muse: send the one-message setup from `/connect` and confirm that the connection opens. See `docs/assistants.md`.
 2. **Live Anchor Browser check (Han, as owner).** Tests use a stand-in for the Anchor API. Open the Voice step on the card and use the three buttons under "Anchor check". Or ask: "Show my Anchor usage, read commercial.a11studio.pro, then research one question." Confirm that the research ends with sources, `creditsUsed` and a replay link.
    - Then, on the Drafts step, select `Check links` on a draft with links. After you post, select `I posted it`, paste the address and select `Check my post`. The comparison matched 3 real public LinkedIn posts that Chromium opened without Anchor Browser and without sign-in. X, Contra and the live Anchor route are not verified.

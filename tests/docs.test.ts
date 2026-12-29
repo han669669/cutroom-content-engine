@@ -120,7 +120,7 @@ it("links every current document from the README", () => {
   for (const doc of CURRENT.filter((path) => path.startsWith("docs/"))) expect(README).toContain(`\`${doc}\``);
 });
 
-it("draws one Cutroom logo on the site and in the local Studio", () => {
+it("draws one Dodo logo on the site and in the local Studio", () => {
   const paths = [...BRAND_MARK.matchAll(/ d="([^"]+)"/g)].map((match) => match[1]!);
   expect(paths).toHaveLength(2);
   for (const path of paths) expect(read("web/src/StudioShell.tsx")).toContain(path);

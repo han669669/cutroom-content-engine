@@ -251,7 +251,7 @@ export function StudioShell({
             color: "var(--color-text-danger)",
           }}
         >
-          <p className="font-semibold">Could not load Cutroom</p>
+          <p className="font-semibold">Could not load Dodo</p>
           <p className="mt-1 text-sm break-anywhere">{error}</p>
           <button
             type="button"
@@ -329,7 +329,7 @@ export function StudioShell({
             <div className="min-w-0">
               <div className="flex flex-wrap items-center gap-2">
                 <h1 className="truncate text-base font-semibold tracking-tight sm:text-lg">
-                  Cutroom
+                  Dodo
                 </h1>
                 <span
                   className="rounded-full px-2 py-0.5 text-xs font-medium"

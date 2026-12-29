@@ -22,7 +22,7 @@ export const CHANNEL_PLAYBOOKS: Record<ChannelId, ChannelPlaybook> = {
       "Copy the approved post text below.",
       "Open LinkedIn and switch posting identity to your a11 Studio company page.",
       "Paste the post, confirm the first line stays readable before '...see more', and attach media if ready.",
-      "Click Post on LinkedIn, then click 'Mark posted manually' in Cutroom with the post URL.",
+      "Click Post on LinkedIn, then click 'Mark posted manually' in Dodo with the post URL.",
     ],
     formattingRules: [
       "First line under 140 chars that says something complete and specific before '...see more'.",
@@ -40,7 +40,7 @@ export const CHANNEL_PLAYBOOKS: Record<ChannelId, ChannelPlaybook> = {
       "Copy the approved post text below (verify <= 280 characters).",
       "Open X logged into your professional company brand account.",
       "Paste the post, attach your video clip or image if ready, and avoid extra hashtags.",
-      "Click Post on X, then click 'Mark posted manually' in Cutroom with the post URL.",
+      "Click Post on X, then click 'Mark posted manually' in Dodo with the post URL.",
     ],
     formattingRules: [
       "Stay within 280 characters for a crisp single beat.",
@@ -59,7 +59,7 @@ export const CHANNEL_PLAYBOOKS: Record<ChannelId, ChannelPlaybook> = {
       "Open Contra Home / Community Feed and click 'What are you working on'.",
       "Paste the copy, attach images/video/links, and add the listed tags.",
       "Toggle 'Add work to profile' when sharing a finished commercial or case study.",
-      "Click Post on Contra, then click 'Mark posted manually' in Cutroom with the post URL.",
+      "Click Post on Contra, then click 'Mark posted manually' in Dodo with the post URL.",
     ],
     formattingRules: [
       "Include relevant skill/tool tags for discoverability.",

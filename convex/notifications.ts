@@ -47,7 +47,7 @@ export const recordScheduledMorningTick = internalMutation({
       businessId: "commercial-a11studio-pro",
       kind: "morning_report",
       title: "Morning Routine triggered",
-      body: "Scheduled check completed. Open Cutroom Content Studio in Claude to review drafts and grab manual posting kits.",
+      body: "Scheduled check completed. Open Dodo Content Studio in Claude to review drafts and grab manual posting kits.",
       status: "recorded",
       createdAt: now,
     });
@@ -127,7 +127,7 @@ async function reserveGuestStorage(ctx: MutationCtx, workspaceId: string, bytes:
     if (totalBytes > maxTotal) {
       throw new ConvexError(
         scope === ALL_GUESTS
-          ? "Cutroom storage for guests is full. You can still read and copy your saved drafts."
+          ? "Dodo storage for guests is full. You can still read and copy your saved drafts."
           : "This workspace is full. You can still read and copy your saved drafts.",
       );
     }
@@ -189,7 +189,7 @@ export const enforceWriteRateLimit = internalMutation({
         .query("workspaces")
         .withIndex("by_workspaceId", (q) => q.eq("workspaceId", args.businessId))
         .first();
-      if (!workspace) throw new ConvexError("This workspace was deleted. Connect Cutroom again.");
+      if (!workspace) throw new ConvexError("This workspace was deleted. Connect Dodo again.");
       await reserveGuestStorage(ctx, args.businessId, args.bytes * 2 + 1_000, nowMs);
     }
 

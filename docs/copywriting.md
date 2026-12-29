@@ -1,6 +1,6 @@
-# How Cutroom writes drafts
+# How Dodo writes drafts
 
-Cutroom does not call a language model. The person's own Claude or ChatGPT writes each draft. Cutroom controls the quality in three places:
+Dodo does not call a language model. The person's own Claude or ChatGPT writes each draft. Dodo controls the quality in three places:
 
 1. The Gemini prompt collects the raw material: strong lines, exact facts, the reader and what changes.
 2. `COPY_GUIDE` in `server/src/domain/copy-craft.ts` tells the assistant how to write. `get_brand_voice` returns it just before the assistant writes.
@@ -28,9 +28,9 @@ The saved brand voice leads. The rules on truth always apply.
 
 ## Where the sources disagree
 
-- **Negative words.** They raised clicks on news headlines by 2.3% for each word ([Nature Human Behaviour, 2023](https://www.nature.com/articles/s41562-023-01538-4)). They went with lower engagement on LinkedIn (traxy), and Ogilvy and Caples advise against them. Cutroom allows a real problem from the video and refuses invented alarm.
-- **Hype words.** Ogilvy liked "amazing" and "revolutionary". Cutroom's voice rules ban them.
-- **LinkedIn length.** Two studies favour about 900 to 2,000 characters. Cutroom prefers shorter posts, so the guide asks for 80 to 120 words (about 500 to 700 characters). That is a choice of taste, not a finding. A brand voice or a user can ask for more.
+- **Negative words.** They raised clicks on news headlines by 2.3% for each word ([Nature Human Behaviour, 2023](https://www.nature.com/articles/s41562-023-01538-4)). They went with lower engagement on LinkedIn (traxy), and Ogilvy and Caples advise against them. Dodo allows a real problem from the video and refuses invented alarm.
+- **Hype words.** Ogilvy liked "amazing" and "revolutionary". Dodo's voice rules ban them.
+- **LinkedIn length.** Two studies favour about 900 to 2,000 characters. Dodo prefers shorter posts, so the guide asks for 80 to 120 words (about 500 to 700 characters). That is a choice of taste, not a finding. A brand voice or a user can ask for more.
 - **Contra length.** We found no study. The guide asks for 40 to 60 words, by the same choice.
 
-The LinkedIn studies come from companies that sell LinkedIn tools. They show links, not causes. No study here measured Cutroom's own drafts.
+The LinkedIn studies come from companies that sell LinkedIn tools. They show links, not causes. No study here measured Dodo's own drafts.

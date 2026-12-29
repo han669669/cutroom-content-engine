@@ -65,7 +65,7 @@ async function loadStudioHtml(): Promise<string> {
       candidate,
       error: error instanceof Error ? error.message : String(error),
     });
-    return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Cutroom</title></head><body style="font-family:system-ui,sans-serif;padding:20px;background:#faf9f5;color:#141413"><h1>Cutroom</h1><p>${PRODUCT_TAGLINE}</p><p>Run <code>npm run build:mcp-app</code> to compile the interactive review bundle.</p></body></html>`;
+    return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Dodo</title></head><body style="font-family:system-ui,sans-serif;padding:20px;background:#faf9f5;color:#141413"><h1>Dodo</h1><p>${PRODUCT_TAGLINE}</p><p>Run <code>npm run build:mcp-app</code> to compile the interactive review bundle.</p></body></html>`;
   }
 }
 
@@ -73,7 +73,7 @@ async function loadLlmsTxt(): Promise<string> {
   try {
     return await readFile(LLMS_TXT_PATH, "utf-8");
   } catch {
-    return `# Cutroom\n\n> ${PRODUCT_TAGLINE}\n\nMVP stack: Convex, @convex-dev/mcp, Anchor Browser, Box.com Developer API.\n`;
+    return `# Dodo\n\n> ${PRODUCT_TAGLINE}\n\nMVP stack: Convex, @convex-dev/mcp, Anchor Browser, Box.com Developer API.\n`;
   }
 }
 
@@ -99,7 +99,7 @@ export function createCutroomMcpServer(store: CutroomStore): McpServer {
 
   registerAppResource(
     server,
-    "Cutroom Content Studio",
+    "Dodo Content Studio",
     STUDIO_RESOURCE_URI,
     {
       description: `${PRODUCT_TAGLINE} Interactive review studio for drafts, manual posting kits, clip QA, skills, and Box.com watch status.`,
@@ -141,8 +141,8 @@ export function createCutroomMcpServer(store: CutroomStore): McpServer {
     "llms-txt",
     "cutroom://llms.txt",
     {
-      title: "Cutroom llms.txt",
-      description: "Machine-readable overview of Cutroom, endpoints, and MVP scope.",
+      title: "Dodo llms.txt",
+      description: "Machine-readable overview of Dodo, endpoints, and MVP scope.",
       mimeType: "text/plain",
     },
     async () => ({
@@ -238,7 +238,7 @@ export function createCutroomMcpServer(store: CutroomStore): McpServer {
     server,
     "open_content_studio",
     {
-      title: "Cutroom Content Studio",
+      title: "Dodo Content Studio",
       description: `${PRODUCT_TAGLINE} Open the interactive review studio for drafts, manual posting kits, clip QA, and Anchor Browser checks.`,
       inputSchema: z.object({
         tab: z.enum(["queue", "ingest", "voice", "routines", "connect"]).optional(),
@@ -263,7 +263,7 @@ export function createCutroomMcpServer(store: CutroomStore): McpServer {
         content: [
           {
             type: "text" as const,
-            text: `Opened Cutroom (${snapshot.drafts.length} drafts, ${snapshot.clips.length} clips, ${snapshot.mediaItems.length} ingested items, backend: ${store.backend}).`,
+            text: `Opened Dodo (${snapshot.drafts.length} drafts, ${snapshot.clips.length} clips, ${snapshot.mediaItems.length} ingested items, backend: ${store.backend}).`,
           },
         ],
         structuredContent: {
@@ -646,7 +646,7 @@ export function createCutroomMcpServer(store: CutroomStore): McpServer {
           copyGuide: COPY_GUIDE,
           mediaDossier: mediaItem ?? null,
           instruction:
-            "Follow copyGuide. Write drafts in Han's voice using your own Claude session (no external LLM APIs). Then call save_content_drafts so Han can review and grab manual posting kits inside the Cutroom Studio Artifact.",
+            "Follow copyGuide. Write drafts in Han's voice using your own Claude session (no external LLM APIs). Then call save_content_drafts so Han can review and grab manual posting kits inside the Dodo Studio Artifact.",
         };
         return {
           content: [{ type: "text" as const, text: jsonText(brief) }],
@@ -1000,7 +1000,7 @@ export function createCutroomMcpServer(store: CutroomStore): McpServer {
       const approvedQueue = snapshot.drafts.filter((draft) => draft.status === "approved");
       const awaitingReview = snapshot.drafts.filter((draft) => draft.status === "in_review");
 
-      const title = `Cutroom Morning Report (${new Date().toISOString().slice(0, 10)})`;
+      const title = `Dodo Morning Report (${new Date().toISOString().slice(0, 10)})`;
       const body = [
         `Media awaiting analysis: ${pendingMedia.length}`,
         `Clips flagged by Edit QA: ${flaggedClips.length}`,
@@ -1150,7 +1150,7 @@ export function createCutroomMcpServer(store: CutroomStore): McpServer {
     "morning_content_routine",
     {
       title: "Morning Routine",
-      description: "Run the daily Cutroom readiness report.",
+      description: "Run the daily Dodo readiness report.",
       argsSchema: {},
     },
     async () => ({
