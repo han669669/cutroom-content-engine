@@ -33,20 +33,9 @@ Dodo turns one video into LinkedIn, X, and Contra drafts in your own voice, writ
 | Node MCP server | `server/` | No (local only) | `16` tools, `8` resources, `5` prompts, `ui://cutroom/studio.html` Artifacts app, stdio + Streamable HTTP |
 | React Studio UI | `web/` | No (local only) | Human review UI served by `server/` on `127.0.0.1:4317` |
 
-## One-Time Setup for a New Machine or AI Agent
+## Continue this project
 
-No AWS CLI or Render account is needed.
-
-| Tool / Secret | Where it goes | Purpose |
-|---|---|---|
-| Node.js 22 or newer (CI uses 24) + `npm` | Local machine | Build, test, E2E, Inspector CLI |
-| Git + GitHub CLI (`gh`) | Local auth | Push to `han669669/cutroom-content-engine` (triggers Avrea CI) |
-| Convex CLI (`npx convex`) | Local auth or `CONVEX_DEPLOY_KEY` | Deploy `convex/`, inspect logs/data (`cutroom-content-engine`) |
-| `CONVEX_DEPLOY_KEY` | GitHub Actions secret | Used by `.github/workflows/ci.yml` (`deploy-convex`) |
-| `ANCHORBROWSER_API_KEY` | Convex production env | Used by `convex/anchor.ts` (Free plan: no proxy, captcha or stealth options) |
-| `FIRECRAWL_API_KEY` | Convex deployment only | Optional public topic search. Keep provider auto-recharge off. |
-| `TREG_API_KEY` | Convex deployment only | Optional reading of public LinkedIn, X and Reddit posts. `convex/treg.ts` also accepts the name `treg_api_key`. |
-| `SENTRY_DSN` and `SENTRY_ENVIRONMENT` | Convex deployment only | Optional direct Node SDK reporting. Set the latter to `production` only for production. No Convex Pro integration. |
+A new person or AI agent starts with `docs/handover.md`. It lists each account and key, how to release and roll back, what is open, and what is not verified. You can build and test everything with Node.js 22 or newer (CI uses 24) and npm. No key or account is needed for that.
 
 ## Run and Verify Locally
 
@@ -58,6 +47,10 @@ npm run build
 npm test
 npm run test:mcp-e2e
 ```
+
+Two checks need a Chromium, so CI does not run them: `npm run test:card-e2e` after a change to the card, and `npm run test:pages-e2e` after a change to a web page. The second one opens every page at 10 screen sizes. To get a browser, run `npx playwright install chromium`.
+
+`npm run check:live` signs in to the live site as a new guest, makes three drafts, tests edits, `Undo` and key replacement, then deletes its workspace. It writes to production, so get approval first.
 
 ## Local Studio and access
 
@@ -112,7 +105,7 @@ Dodo calls only Treg's `:free` addresses. They stop at the limit and never becom
 
 An outside MCP server cannot write to Claude Docs. On request, Claude can copy the drafts to a document with its own document tool. The card stays the main copy, and says when the document is behind. ChatGPT has no documented link that fills in a custom server, so `Add to ChatGPT` copies the address and opens the Plugins page.
 
-`tests/hosted-flow.test.ts` runs sign-in, the guided flow and the privacy checks with the official MCP client. `npm run test:card-e2e` opens the card in Chromium with a stand-in chat app and checks progress, `Undo`, edit conflicts and refused messages. It is not part of CI, because CI has no browser.
+`tests/hosted-flow.test.ts` runs sign-in, the guided flow and the privacy checks with the official MCP client. `npm run test:card-e2e` opens the card in Chromium with a stand-in chat app and checks progress, `Undo`, edit conflicts and refused messages.
 
 ## CI and deployment
 
@@ -124,7 +117,8 @@ Configure environment review rules and branch protection in GitHub. Keep the dep
 
 A pull request that changes behaviour also updates the documents. `tests/docs.test.ts` and `tests/mcp-e2e.ts` compare addresses, pages, apps, limits, tool counts and file paths in them with the code.
 
-- Handover: `docs/handover.md`
+- Handover, access, release and open work: `docs/handover.md`
+- Decisions that are final, and Han's taste: `docs/decisions.md`
 - Supported assistants and how each one connects: `docs/assistants.md`
 - How drafts are written, with sources: `docs/copywriting.md`
 - Deferred backlog: `docs/backlog.md`

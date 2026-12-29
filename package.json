@@ -26,6 +26,8 @@
     "test:watch": "vitest",
     "test:mcp-e2e": "node --import tsx tests/mcp-e2e.ts",
     "test:card-e2e": "node --import tsx tests/card-e2e.ts",
+    "test:pages-e2e": "vitest run tests/pages-e2e.ts",
+    "check:live": "node --import tsx tests/live.ts",
     "check:public": "node scripts/check-public.mjs"
   },
   "dependencies": {
