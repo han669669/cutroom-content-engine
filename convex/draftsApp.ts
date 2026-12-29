@@ -646,7 +646,7 @@ ul { padding-left: 18px; color: var(--ink-2); }
     var behind = url && state.documentBehind && !work && Date.now() > docQuietUntil;
     var row = !url ? [ask("Save to a Claude Doc", function () { return say(create, { kind: "document", title: "Making your Claude Doc" }); })] : [button("Open Doc", function () { return openLink(url); })];
     if (behind) row = [el("span", { textContent: "Your Doc is behind." }), ask("Update Doc", function () {
-      return say("Update my drafts document " + url + " with my current Dodo drafts. Read them with list_drafts first. Then call save_drafts_document with the same link and the newest updatedAt that you copied as draftsUpdatedAt. Do not create a new document.", { kind: "document", title: "Updating your Claude Doc" });
+      return say("Update my drafts document " + url + " with my current Dodo drafts. Read them with list_drafts first. Then call save_drafts_document with the same link and the newest updatedAt that you copied as draftsUpdatedAt. Only if that document was deleted, create one new document with all my drafts and save its link instead.", { kind: "document", title: "Updating your Claude Doc" });
     })].concat(row);
     return [el("div", { className: "doc" }, row)];
   }
