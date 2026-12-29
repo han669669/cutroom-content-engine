@@ -371,7 +371,7 @@ it("gives the chat one line that matches the step on the card", async () => {
   // A chat that got "Write my drafts" reads this line first, so it must never stop the work.
   await call(client, "ingest_video_source", { title: "Launch", rawText: "notes" });
   const writing = (await call(client, "get_onboarding_status")).replyWhenCardIsVisible;
-  expect(writing).toContain("I am writing your drafts now.");
+  expect(writing).toContain("I am writing your posts now.");
   expect(writing).toMatch(/do that work first.*reply with only this line/);
   expect(writing).not.toMatch(/\bstop\b/);
 });
@@ -614,6 +614,21 @@ it("replaces a leaked key, so the old key and its apps lose access", async () =>
   await expect(call(intruder, "open_drafts")).rejects.toThrow();
   const again = await signIn({ cookie: replaced.headers.get("Set-Cookie")!.split(";")[0] }, { workspace: "current" });
   expect((await call(again, "open_drafts")).drafts).toEqual([]);
+});
+
+it("lets a person take back a wrong posted click, with its address", async () => {
+  const client = await signIn({}, { workspace: "new" });
+  const { externalId } = (await call(client, "save_content_drafts", { drafts: [draft("x_company", "One")] })).results[0];
+  const url = "https://x.com/tide/status/1";
+  await call(client, "update_draft_status", { externalId, status: "published", publishedUrl: url });
+  // A rewrite keeps the post and its address, also when the assistant asks for a new review.
+  for (const extra of [{}, { status: "in_review" }]) {
+    const { results } = await call(client, "save_content_drafts", { drafts: [draft("x_company", "Two", { externalId, ...extra })] });
+    expect(results[0].status).toBe("published");
+    expect((await call(client, "open_drafts")).drafts[0]).toMatchObject({ status: "published", publishedUrl: url });
+  }
+  await call(client, "update_draft_status", { externalId, status: "in_review" });
+  expect((await call(client, "open_drafts")).drafts[0]).toMatchObject({ status: "in_review", publishedUrl: null, body: "Two" });
 });
 
 it("deletes a workspace completely, and nothing else", async () => {
