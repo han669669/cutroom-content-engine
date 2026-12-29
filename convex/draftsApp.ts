@@ -97,6 +97,7 @@ label.title { margin: 0 0 12px; font-size: 20px; font-weight: 600; letter-spacin
   var state = null, snapshot = "", context = {}, step = "voice", followed = "", channel = CHANNELS[0][0], sourceId = null;
   var TONES = ["Plain and direct", "Warm", "Playful", "Expert", "Bold", "Calm"];
   var CHANGES = [["Shorter", "Make it shorter. Keep the strongest point."], ["Stronger opening", "Write a stronger first line. Keep the rest close to the current text."], ["More personal", "Make it sound more personal, as I would say it to one person."], ["Different angle", "Use a different angle from the same video."]];
+  var FORM = ["brand", "sells", "buyer"];
   var tones = [], voiceWay = "site", reviewVoice = false, replaced = false, checkOpen = false, voiceOpen = false, changing = "", checkText = "", researching = false, samples = 1, pasting = "";
   // The one request that the chat is working on. Its buttons stay off until the result arrives.
   var work = null, sent = 0, docQuietUntil = 0, writes = 0;
@@ -203,7 +204,11 @@ label.title { margin: 0 0 12px; font-size: 20px; font-weight: 600; letter-spacin
     var changed = next.drafts.filter(function (d) { return before[d.externalId] !== d.updatedAt && d.updatedAt > newest; })[0];
     var newSource = state && next.sources[0] && (!state.sources[0] || state.sources[0].id !== next.sources[0].id);
     var learned = reviewVoice && next.voice && JSON.stringify(next.voice) !== JSON.stringify(state && state.voice);
-    if (learned) { texts.site = ""; texts.post = ""; for (var n = 1; n <= 3; n++) texts["post" + n] = ""; samples = 1; }
+    // Clear the boxes that a new voice hides, or they count as unsaved text for ever. A person who is answering the questions keeps them.
+    if (learned || (state && !state.voice && next.voice)) {
+      ["site", "post", "post1", "post2", "post3"].forEach(function (k) { texts[k] = ""; }); samples = 1;
+      if (voiceWay !== "form" || !FORM.some(typed)) closeForm();
+    }
     snapshot = text; state = next; lastChange = Date.now();
     var target = next.nextStep === "capture_brand_voice" ? "voice" : next.nextStep === "add_video" ? "video" : "drafts";
     // Never move a person who is typing.
@@ -232,6 +237,7 @@ label.title { margin: 0 0 12px; font-size: 20px; font-weight: 600; letter-spacin
     if (ready) job.title = "Writing your posts, " + ready + " of 3 ready";
     return ready === CHANNELS.length;
   }
+  function closeForm() { voiceWay = "site"; FORM.forEach(function (k) { texts[k] = ""; }); }
   function unsaved() { return !!editing || Object.keys(texts).some(function (k) { return k !== "check" && typed(k); }); }
   var lastChange = Date.now(), lastPoll = 0;
   function load(before, left) {
@@ -364,14 +370,14 @@ label.title { margin: 0 0 12px; font-size: 20px; font-weight: 600; letter-spacin
       })));
       card.append(el("div", { className: "row" }, [ask("Save my voice", function () {
         reviewVoice = false;
-        ["brand", "sells", "buyer"].forEach(function (k) { if (!typed(k)) throw wrong(k, "Fill this in."); });
+        FORM.forEach(function (k) { if (!typed(k)) throw wrong(k, "Fill this in."); });
         if (!tones.length) throw new Error("Pick a sound.");
         return callTool("save_brand_voice", {
           name: typed("brand"), toneTraits: tones,
           writingRules: ["The brand sells: " + typed("sells"), "Write for this reader: " + typed("buyer")]
-        }).then(function () { writes += 1; texts = {}; note("Voice saved."); step = "video"; render(); refresh(); });
+        }).then(function () { writes += 1; texts = {}; voiceWay = "site"; note("Voice saved."); step = "video"; render(); refresh(); });
       }, true)]));
-      card.append(el("div", { className: "row" }, [quiet("Paste a post instead", go("posts")), quiet("Back", go("site"))]));
+      card.append(el("div", { className: "row" }, state.voice ? [quiet("Back", function () { closeForm(); note(""); render(); })] : [quiet("Paste a post instead", go("posts")), quiet("Back", go("site"))]));
     } else if (voiceWay === "posts") {
       for (var i = 1; i <= samples; i++) add(input("post" + i, i === 1 ? "A post you wrote" : "Post " + i, "Paste it here", 3500, "short"));
       card.append(el("div", { className: "row" }, [ask("Learn my voice", function () {
@@ -447,10 +453,10 @@ label.title { margin: 0 0 12px; font-size: 20px; font-weight: 600; letter-spacin
   }
 
   function voiceView() {
-    if (!state.voice) return firstVoiceView();
+    if (!state.voice || voiceWay === "form") return firstVoiceView();
     var sound = state.voice.toneTraits.map(function (t) { t = t.trim().replace(/[.\s]+$/, ""); return t.charAt(0).toUpperCase() + t.slice(1) + "."; }).join(" ");
     var card = screen("Does this sound like you?", sound);
-    card.append(el("div", { className: "row" }, [button("Yes, that's me", function () { reviewVoice = false; voiceOpen = false; step = state.drafts.length ? "drafts" : "video"; note(""); render(); }, true)]));
+    card.append(el("div", { className: "row" }, [button("Yes, that's me", function () { reviewVoice = false; voiceOpen = false; step = tabsHidden() ? "video" : "drafts"; note(""); render(); }, true)]));
     var more = el("details", { open: voiceOpen }, [el("summary", { className: "quiet", textContent: "Change something" })]);
     more.addEventListener("toggle", function () { voiceOpen = more.open; });
     more.append(el("ul", {}, state.voice.writingRules.map(function (r) { return el("li", { textContent: r }); })));
@@ -478,21 +484,22 @@ label.title { margin: 0 0 12px; font-size: 20px; font-weight: 600; letter-spacin
       if (!open) { note("Copied."); return; }
       note("Prompt copied.");
       return request("ui/open-link", { url: "https://gemini.google.com" }).then(function (r) { if (r.isError) throw new Error(); }).catch(function () { note("Prompt copied. Open gemini.google.com in a new tab."); });
-    }, function (e) { help(state.videoPrompt); throw e; });
+    }, function (e) { pasting = "reply"; render(); help(state.videoPrompt); throw e; });
   }
   function videoView() {
-    if (!pasting && !typed("video")) {
+    function show(way) { return function () { pasting = way; note(""); render(); }; }
+    if (!pasting) {
       var first = screen("Now your video", "Gemini watches it for you. Paste our prompt there and attach the video.");
       first.append(el("div", { className: "row" }, [button("Copy prompt and open Gemini", function () { return copyPrompt(true); }, true)]));
-      first.append(el("div", { className: "row" }, [quiet("I have a transcript", function () { pasting = "transcript"; note(""); render(); })].concat(tabsHidden() ? [quiet("Back", function () { step = "voice"; note(""); render(); })] : [])));
+      first.append(el("div", { className: "row" }, [quiet("I have the reply", show("reply")), quiet("I have a transcript", show("transcript"))].concat(tabsHidden() ? [quiet("Back", function () { step = "voice"; note(""); render(); })] : [])));
       return [first];
     }
-    var own = pasting === "transcript";
-    var card = el("section", { className: "card" }, input("video", own ? "Paste your transcript" : "Paste what Gemini said", "Paste here", 40000));
+    var own = pasting === "transcript", box = own ? "transcript" : "video";
+    var card = el("section", { className: "card" }, input(box, own ? "Paste your transcript" : "Paste what Gemini said", "Paste here", 40000));
     card.firstChild.className = "title";
     card.append(el("div", { className: "row" }, [ask("Write my posts", function () {
-      var text = typed("video");
-      if (!text) throw wrong("video", own ? "Paste the transcript first." : "Paste the reply first.");
+      var text = typed(box);
+      if (!text) throw wrong(box, own ? "Paste the transcript first." : "Paste the reply first.");
       var found = /^\W*TITLE\W*:\W*(.+)$/m.exec(text);
       var title = (found && found[1].trim() !== "UNKNOWN" ? found[1] : text.split("\n")[0]).trim().slice(0, 100);
       // Take the turn before the save, so that no other request can come between the video and its drafts.
@@ -503,14 +510,14 @@ label.title { margin: 0 0 12px; font-size: 20px; font-weight: 600; letter-spacin
         render(); throw e;
       }).then(function (r) {
         var saved = JSON.parse(r.content[0].text);
-        texts.video = ""; pasting = ""; sourceId = saved.mediaItemId; channel = CHANNELS[0][0]; step = "drafts"; writes += 1;
+        texts.video = ""; texts.transcript = ""; pasting = ""; sourceId = saved.mediaItemId; channel = CHANNELS[0][0]; step = "drafts"; writes += 1;
         state.sources.unshift({ id: sourceId, title: title, createdAt: "" });
         job.title = "Writing your posts"; job.sourceId = saved.mediaItemId;
         render();
         return say(draftRequest(saved.mediaItemId), job);
       });
     }, true)]));
-    card.append(el("div", { className: "row" }, [own ? quiet("Use Gemini instead", function () { texts.video = ""; pasting = ""; render(); }) : quiet("Copy the prompt again", function () { return copyPrompt(false); })]));
+    card.append(el("div", { className: "row" }, (own ? [] : [quiet("Copy the prompt again", function () { return copyPrompt(false); })]).concat(quiet("Back", show("")))));
     return [card];
   }
   // These messages count as the person's own words, so they hold record ids and never titles from pasted text.

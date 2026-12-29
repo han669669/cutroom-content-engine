@@ -621,8 +621,12 @@ it("lets a person take back a wrong posted click, with its address", async () =>
   const { externalId } = (await call(client, "save_content_drafts", { drafts: [draft("x_company", "One")] })).results[0];
   const url = "https://x.com/tide/status/1";
   await call(client, "update_draft_status", { externalId, status: "published", publishedUrl: url });
-  await call(client, "save_content_drafts", { drafts: [draft("x_company", "Two", { externalId })] });
-  expect((await call(client, "open_drafts")).drafts[0]).toMatchObject({ status: "published", publishedUrl: url });
+  // A rewrite keeps the post and its address, also when the assistant asks for a new review.
+  for (const extra of [{}, { status: "in_review" }]) {
+    const { results } = await call(client, "save_content_drafts", { drafts: [draft("x_company", "Two", { externalId, ...extra })] });
+    expect(results[0].status).toBe("published");
+    expect((await call(client, "open_drafts")).drafts[0]).toMatchObject({ status: "published", publishedUrl: url });
+  }
   await call(client, "update_draft_status", { externalId, status: "in_review" });
   expect((await call(client, "open_drafts")).drafts[0]).toMatchObject({ status: "in_review", publishedUrl: null, body: "Two" });
 });

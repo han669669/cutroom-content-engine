@@ -95,8 +95,10 @@ export const upsert = internalMutation({
     // The updatedAt that the writer read. A newer draft refuses the write.
     basedOn: v.optional(v.string()),
     byHand: v.optional(v.boolean()),
+    // A save of text never takes back "I posted it". Only a status change does.
+    keepPosted: v.optional(v.boolean()),
   },
-  handler: async (ctx, { basedOn, byHand, ...args }) => {
+  handler: async (ctx, { basedOn, byHand, keepPosted, ...args }) => {
     const existing = await ctx.db
       .query("drafts")
       .withIndex("by_externalId", (q) => q.eq("externalId", args.externalId))
@@ -110,7 +112,7 @@ export const upsert = internalMutation({
       const newText = existing.body !== args.body;
       // Without a version, only a change to the person's own text is refused. byHand is a claim of the caller, so it opens nothing.
       if (basedOn ? basedOn !== existing.updatedAt : newText && existing.editedByHand) {
-        return { saved: false, updatedAt: existing.updatedAt };
+        return { saved: false, updatedAt: existing.updatedAt, status: existing.status };
       }
       const { title, urls, tags } = args;
       const newDetails = JSON.stringify([title, urls, tags]) !== JSON.stringify([existing.title, existing.urls, existing.tags]);
@@ -123,12 +125,14 @@ export const upsert = internalMutation({
           ? { textAt: now, previous: existing.previous && { ...existing.previous, title, urls, tags } }
           : {};
       // A person can take back "I posted it". The address and time of that post then no longer apply.
-      const notPosted = existing.status === "published" && args.status !== "published" ? { publishedUrl: undefined, publishedAt: undefined } : {};
-      await ctx.db.patch(existing._id, { ...args, ...notPosted, ...change, updatedAt: now });
-      return { saved: true, updatedAt: now };
+      const wasPosted = existing.status === "published";
+      const status = wasPosted && keepPosted ? existing.status : args.status;
+      const notPosted = wasPosted && status !== "published" ? { publishedUrl: undefined, publishedAt: undefined } : {};
+      await ctx.db.patch(existing._id, { ...args, status, ...notPosted, ...change, updatedAt: now });
+      return { saved: true, updatedAt: now, status };
     }
     await ctx.db.insert("drafts", { ...args, textAt: now, editedByHand: byHand ?? false, createdAt: now, updatedAt: now });
-    return { saved: true, updatedAt: now };
+    return { saved: true, updatedAt: now, status: args.status };
   },
 });
 

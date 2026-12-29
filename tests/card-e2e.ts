@@ -98,7 +98,12 @@ await check("first video: one action on each screen, then progress until 3 posts
   await button(card, "Yes, that's me").click();
   await button(card, "I have a transcript").click();
   await card.getByLabel("Paste your transcript").waitFor();
-  await button(card, "Use Gemini instead").click();
+  await card.locator("#transcript").fill("My transcript");
+  // Going back keeps the text.
+  await button(card, "Back").click();
+  await button(card, "I have a transcript").click();
+  assert.equal(await card.locator("#transcript").inputValue(), "My transcript");
+  await button(card, "Back").click();
   await shot(page, "video");
   await button(card, "Copy prompt and open Gemini").click();
   await card.getByLabel("Paste what Gemini said").waitFor();
@@ -244,6 +249,59 @@ await check("a person with no website can paste posts or answer 3 questions", as
   await button(card, "Warm").click();
   await button(card, "Save my voice").click();
   await card.getByText("Now your video").waitFor();
+  await page.close();
+});
+
+await check("a person who comes back from Gemini finds the paste box, also after a reload or a blocked copy", async () => {
+  const { page, card } = await open({ nextStep: "add_video" });
+  await button(card, "I have the reply").click();
+  await card.getByLabel("Paste what Gemini said").waitFor();
+  await button(card, "Back").click();
+  // The clipboard of the sandboxed frame is off, so this turns off the older way too.
+  await card.locator("body").evaluate(() => { document.execCommand = () => false; Object.defineProperty(navigator, "clipboard", { value: undefined, configurable: true }); });
+  await button(card, "Copy prompt and open Gemini").click();
+  await card.getByText("Copy is blocked.").waitFor();
+  await card.getByLabel("Paste what Gemini said").waitFor();
+  await card.getByText("PROMPT", { exact: true }).waitFor();
+  await page.close();
+});
+
+await check("answers left behind never hold the card back, and a late voice never closes the questions", async () => {
+  const { page, card } = await open({ voice: null, nextStep: "capture_brand_voice" });
+  const voice = (rule: string) => page.evaluate((r) => Object.assign(window.host.state, { nextStep: "add_video", voice: { toneTraits: ["calm"], writingRules: [r] } }), rule);
+  await button(card, "I have none of these").click();
+  await card.locator("#brand").fill("Tide");
+  await button(card, "Back").click();
+  await card.locator("#site").fill("tide.example");
+  await button(card, "Learn my voice").click();
+  await voice("One");
+  await poll(page);
+  await button(card, "Yes, that's me").click();
+  await card.getByText("Now your video").waitFor();
+  await page.evaluate((all) => { window.host.state.nextStep = "ready"; window.host.state.sources = all.sources; window.host.state.drafts = all.drafts.map((d: any) => ({ ...d, updatedAt: window.stamp() })); }, DRAFTS);
+  await poll(page);
+  await card.getByText("First text").waitFor();
+  await page.close();
+
+  const late = await open({ voice: null, nextStep: "capture_brand_voice" });
+  await late.card.locator("#site").fill("tide.example");
+  await button(late.card, "Learn my voice").click();
+  await button(late.card, "I have none of these").click();
+  await late.card.locator("#brand").fill("Tide");
+  await late.page.evaluate(() => Object.assign(window.host.state, { nextStep: "add_video", voice: { toneTraits: ["calm"], writingRules: ["One"] } }));
+  await poll(late.page);
+  await late.card.getByText("Voice saved. Check it.").waitFor();
+  assert.equal(await late.card.locator("#brand").inputValue(), "Tide");
+  await button(late.card, "Back").click();
+  await late.card.getByText("Does this sound like you?").waitFor();
+  await late.page.close();
+});
+
+await check("approving the voice while posts are written leads to the posts", async () => {
+  const { page, card } = await open({ nextStep: "ready", sources: DRAFTS.sources });
+  await card.getByRole("tab", { name: "1. Voice" }).click();
+  await button(card, "Yes, that's me").click();
+  await card.getByText("No LinkedIn post yet").waitFor();
   await page.close();
 });
 

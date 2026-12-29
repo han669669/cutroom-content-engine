@@ -803,7 +803,7 @@ export const mcp: McpServer = new McpServer(components.mcp, {
     save_content_drafts: tool({
       title: "Save Content Drafts",
       description:
-        "Save up to 5 LinkedIn, X, or Contra drafts per call. Pass externalId to update a saved draft in place, with the updatedAt that you read from list_drafts as basedOn, and mediaItemId to link a new draft to its video. topHook is the first line of the body. Runs deterministic checks for em dashes, clichés, weak openings, numbers and quotes that the video does not support, the same post on two channels, timestamps, export specs, X 280-char limit, LinkedIn mobile fold, and hashtags. A result with conflict true was not saved, because the draft is newer than basedOn or holds the user's own edit. byHand is only for the Dodo card.",
+        "Save up to 5 LinkedIn, X, or Contra drafts per call. Pass externalId to update a saved draft in place, with the updatedAt that you read from list_drafts as basedOn, and mediaItemId to link a new draft to its video. topHook is the first line of the body. Runs deterministic checks for em dashes, clichés, weak openings, numbers and quotes that the video does not support, the same post on two channels, timestamps, export specs, X 280-char limit, LinkedIn mobile fold, and hashtags. A result with conflict true was not saved, because the draft is newer than basedOn or holds the user's own edit. A posted draft stays posted; only update_draft_status changes that. byHand is only for the Dodo card.",
       args: {
         drafts: v.array(
           v.object({
@@ -864,13 +864,11 @@ export const mcp: McpServer = new McpServer(components.mcp, {
             ? [source.title, source.transcript, source.rawText, source.notes, ...voiceFacts(profile)].join("\n")
             : undefined;
           const channelValidation = validateChannel(item.channel, safeBody, urls, sourceText);
-          // Changed text needs a new review, but a posted draft stays posted.
-          const status = item.status ?? (previous?.status === "published" ? "published" : "in_review");
           const externalId = item.externalId
             ? sanitizeText(item.externalId, 100, "draft.externalId")
             : makeExternalId(`draft-${item.channel}`);
 
-          const { saved, updatedAt } = await ctx.runMutation(internal.drafts.upsert, {
+          const { saved, updatedAt, status } = await ctx.runMutation(internal.drafts.upsert, {
             externalId,
             businessId,
             basedOn: item.basedOn,
@@ -883,7 +881,9 @@ export const mcp: McpServer = new McpServer(components.mcp, {
             urls,
             tags,
             addWorkToProfile: item.addWorkToProfile,
-            status,
+            // Changed text needs a new review, but a posted draft stays posted.
+            status: item.status ?? "in_review",
+            keepPosted: true,
             voiceLintJson: JSON.stringify(voiceLint),
             channelValidationJson: JSON.stringify(channelValidation),
           });
