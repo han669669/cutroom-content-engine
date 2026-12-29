@@ -89,8 +89,9 @@ it("reads the person's own posts from each provider's format, on the free addres
 it("searches X and Reddit for a public topic, and keeps the answer when one fails", async () => {
   const client = await connect(guest("a"));
   const now = new Date().toISOString();
+  const log = vi.spyOn(console, "error").mockImplementation(() => {});
   request.mockImplementation(async (url: string) => url.includes("reddit")
-    ? new Response(JSON.stringify({ error: "insufficient_balance", balance: "private", topup: "https://pay.example" }), { status: 402 })
+    ? new Response(JSON.stringify({ error: "insufficient_balance", balance: "private", topup: "https://pay.example" }), { status: 402, headers: { "X-Treg-Error-Code": "insufficient_balance" } })
     : answer([
         { text: "@ana New ferry is great https://t.co/x", created: now, url: "https://x.com/i/web/status/1" },
         { text: "Old opinion", created: "2020-01-01T00:00:00Z", url: "https://x.com/i/web/status/2" },
@@ -102,6 +103,9 @@ it("searches X and Reddit for a public topic, and keeps the answer when one fail
   expect(result.sources).toEqual([{ title: "Post on X", url: "https://x.com/i/web/status/1", date: now.slice(0, 10), evidence: "New ferry is great", kind: "post" }]);
   expect(result.warning).toContain("Reddit");
   expect(JSON.stringify(result)).not.toMatch(/balance|pay\.example|private/);
+  // The owner sees the one-word reason in the logs, and nothing else from Treg.
+  expect(log.mock.calls).toEqual([["Treg reddit.search.posts: 402 insufficient_balance"]]);
+  log.mockRestore();
   expect(request.mock.calls.every(([url]) => url.endsWith(":free"))).toBe(true);
   expect(await used("all")).toBe(2);
 });
