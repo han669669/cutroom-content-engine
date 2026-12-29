@@ -1767,7 +1767,7 @@ export function renderSubprocessorsPage(): string {
         <div class="trio">
           <div><h3>Your assistant</h3><p>Claude, ChatGPT, Grok or Muse sees the chat, your voice and your notes. Your account, their terms.</p></div>
           <div><h3>Gemini</h3><p>Your video goes to your own Google account. We never get the file.</p></div>
-          <div><h3>LinkedIn, X and Contra</h3><p>You post there yourself. We never sign in to them.</p></div>
+          <div><h3>LinkedIn, X and Contra</h3><p>You post there yourself. We never sign in to them. When you check or read an X post, X receives its public address.</p></div>
         </div>
       </section>
 
