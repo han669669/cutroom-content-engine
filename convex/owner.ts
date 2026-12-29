@@ -30,5 +30,5 @@ export function workspaceFor(id: string | undefined): string {
   if (isOwner(id)) return DEFAULT_BUSINESS_ID;
   const workspaceId = id && splitAccess(id).workspaceId;
   if (workspaceId && WORKSPACE_ID.test(workspaceId)) return workspaceId;
-  throw new ConvexError("Workspace access required. Connect Cutroom again.");
+  throw new ConvexError("Workspace access required. Connect Dodo again.");
 }

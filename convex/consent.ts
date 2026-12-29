@@ -77,7 +77,7 @@ function page(title: string, body: string, status = 200): Response {
 
 function problem(message: string, status = 400): Response {
   return page(
-    "Cutroom connection",
+    "Dodo connection",
     `<h1>This connection did not finish.</h1><p>${escapeHtml(message)}</p><p><a href="/connect">Open the connection guide</a></p>`,
     status,
   );
@@ -148,9 +148,9 @@ export async function showConnect(ctx: ActionCtx, req: Request): Promise<Respons
       : "";
 
   return page(
-    "Connect Cutroom",
-    `<h1>Connect Cutroom to ${client}</h1>
-    <p>The app gave this name itself. Cutroom did not verify it.</p>
+    "Connect Dodo",
+    `<h1>Connect Dodo to ${client}</h1>
+    <p>The app gave this name itself. Dodo did not verify it.</p>
     ${destination}
     <p>It can read and change your brand voice, video notes and drafts. It cannot publish posts.</p>
     <form method="post" action="/connect">
@@ -212,7 +212,7 @@ export async function decideConnect(ctx: ActionCtx, req: Request): Promise<Respo
         ...workspace,
         keyHash: await sha256Hex(key),
       });
-      if (!created) return problem("Too many new workspaces were created from your network or on Cutroom. Try again in an hour or tomorrow, or use a workspace key that you already have.", 429);
+      if (!created) return problem("Too many new workspaces were created from your network or on Dodo. Try again in an hour or tomorrow, or use a workspace key that you already have.", 429);
     } else {
       key = choice === "current" ? cookieKey(req) : (form.get("key") ?? "").trim();
       const found = await workspaceForKey(ctx, key);
@@ -247,9 +247,9 @@ export async function decideConnect(ctx: ActionCtx, req: Request): Promise<Respo
           },
         })
       : page(
-          "Cutroom connection",
+          "Dodo connection",
           approved
-            ? "<h1>Cutroom is connected.</h1><p>Go back to your assistant.</p>"
+            ? "<h1>Dodo is connected.</h1><p>Go back to your assistant.</p>"
             : "<h1>Connection cancelled.</h1><p>Nothing was shared.</p>",
         );
   return approved && key ? setCookie(response, key) : response;
@@ -304,7 +304,7 @@ export async function showSettings(ctx: ActionCtx, req: Request): Promise<Respon
     `<h1>Workspace settings</h1>
     ${done ? `<p class="warn" role="status">${done}</p>` : ""}
     <h2>Connected apps</h2>
-    ${rows ? `<p>Each app gave its own name. Cutroom did not verify it. Dates are in UTC.</p><ul class="apps">${rows}</ul>` : "<p>No app is connected.</p>"}
+    ${rows ? `<p>Each app gave its own name. Dodo did not verify it. Dates are in UTC.</p><ul class="apps">${rows}</ul>` : "<p>No app is connected.</p>"}
 
     <h2>Workspace key</h2>
     <p>Use it to open the same brand voice and drafts from another browser. Keep it private. Anyone with this key can change or delete your workspace.</p>
@@ -325,7 +325,7 @@ export async function showSettings(ctx: ActionCtx, req: Request): Promise<Respon
         ? ""
         : `<h2>Delete workspace</h2>
     <details><summary>Delete this workspace</summary>
-      <p>This deletes your brand voice, video notes and drafts from Cutroom, and disconnects every app. You cannot undo it. A Claude Doc in your own account stays there.</p>
+      <p>This deletes your brand voice, video notes and drafts from Dodo, and disconnects every app. You cannot undo it. A Claude Doc in your own account stays there.</p>
       <form method="post" action="/connect/settings">
         <label for="confirm">Type DELETE to confirm</label>
         <input type="text" id="confirm" name="confirm" pattern="DELETE" required autocomplete="off" spellcheck="false" />
@@ -384,7 +384,7 @@ export async function changeSettings(ctx: ActionCtx, req: Request): Promise<Resp
     return setCookie(
       page(
         "Workspace deleted",
-        `<h1>Your workspace is deleted.</h1><p>Every app is disconnected and the key no longer works. Cutroom removes the saved text in the next few minutes.</p><p><a href="/connect">Open the connection guide</a></p>`,
+        `<h1>Your workspace is deleted.</h1><p>Every app is disconnected and the key no longer works. Dodo removes the saved text in the next few minutes.</p><p><a href="/connect">Open the connection guide</a></p>`,
       ),
       null,
     );

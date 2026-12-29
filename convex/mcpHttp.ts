@@ -18,7 +18,9 @@ export const OWNER_TOOLS = new Set([
 ]);
 const MODERN_VERSION = "2026-07-28";
 // Hosts that list server prompts show this one in a menu, so the user can start without typing.
-const START_PROMPT = { name: "set_up_cutroom", title: "Set up Cutroom", description: "Open the Cutroom card and turn a video or a researched topic into posts." };
+const START_PROMPT = { name: "set_up_dodo", title: "Set up Dodo", description: "Open the Dodo card and turn a video or a researched topic into posts." };
+// Apps that connected before the rename can still hold the old prompt name.
+const OLD_START_PROMPT = "set_up_cutroom";
 const TTL_MS = 5 * 60_000;
 
 type Rpc = { id?: string | number; method?: string; params?: { uri?: unknown; name?: unknown } };
@@ -75,7 +77,7 @@ async function dispatch(ctx: ToolCtx, req: Request): Promise<Response> {
   let result: Record<string, unknown>;
   if (rpc.method === "resources/list") {
     const { uri, mimeType } = draftsAppResource();
-    result = { resources: [{ uri, mimeType, name: "cutroom-drafts", title: "Cutroom drafts" }] };
+    result = { resources: [{ uri, mimeType, name: "cutroom-drafts", title: "Dodo drafts" }] };
   } else if (rpc.method === "resources/templates/list") {
     result = { resourceTemplates: [] };
   } else if (rpc.method === "resources/read") {
@@ -86,10 +88,10 @@ async function dispatch(ctx: ToolCtx, req: Request): Promise<Response> {
   } else if (rpc.method === "prompts/list") {
     result = { prompts: [START_PROMPT] };
   } else if (rpc.method === "prompts/get") {
-    if (rpc.params?.name !== START_PROMPT.name) {
+    if (rpc.params?.name !== START_PROMPT.name && rpc.params?.name !== OLD_START_PROMPT) {
       return Response.json({ jsonrpc: "2.0", id: rpc.id, error: { code: -32602, message: "Unknown prompt" } });
     }
-    result = { messages: [{ role: "user", content: { type: "text", text: "Set up Cutroom" } }] };
+    result = { messages: [{ role: "user", content: { type: "text", text: "Set up Dodo" } }] };
   } else {
     return await forward();
   }

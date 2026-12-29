@@ -46,7 +46,7 @@ export const reserve = internalMutation({
     }
     const limits = [
       { row: own, scope: businessId, cap: WORKSPACE_CREDITS, dayCap: WORKSPACE_CREDITS, whose: "This workspace has" },
-      { row: shared, scope: SHARED, cap: MONTHLY_CREDITS, dayCap: DAY_CREDITS, whose: "All Cutroom users together have" },
+      { row: shared, scope: SHARED, cap: MONTHLY_CREDITS, dayCap: DAY_CREDITS, whose: "All Dodo users together have" },
     ];
     const network = await networkScope(ctx, businessId);
     if (network) limits.push({ row: await budget(ctx, network), scope: network, cap: NETWORK_CREDITS, dayCap: NETWORK_DAY_CREDITS, whose: "Your network group has" });
@@ -54,11 +54,11 @@ export const reserve = internalMutation({
     for (const { row, scope, cap, dayCap, whose } of limits) {
       const charges = row?.charges.filter(charge => charge.at > now - WINDOW_MS) ?? [];
       if (charges.reduce((sum, charge) => sum + charge.credits, RUN_CREDITS) > cap) {
-        return { error: `${whose} no research credits left for now. Use a source you already have. The rest of Cutroom still works.` };
+        return { error: `${whose} no research credits left for now. Use a source you already have. The rest of Dodo still works.` };
       }
       const today = charges.filter(charge => charge.at > now - DAY_MS);
       if (today.reduce((sum, charge) => sum + charge.credits, RUN_CREDITS) > dayCap) {
-        return { error: `${whose} no research credits left for today. Try again tomorrow, or use a source you already have. The rest of Cutroom still works.` };
+        return { error: `${whose} no research credits left for today. Try again tomorrow, or use a source you already have. The rest of Dodo still works.` };
       }
       const until = now + LEASE_MS;
       charges.push({ at: until, credits: RUN_CREDITS });

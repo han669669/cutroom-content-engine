@@ -229,7 +229,7 @@ export function ConnectConsentPage() {
           style={{ color: "var(--color-text-secondary)" }}
         >
           <ArrowLeft className="h-3.5 w-3.5" />
-          Back to Cutroom Studio
+          Back to Dodo Studio
         </a>
 
         <div
@@ -241,7 +241,7 @@ export function ConnectConsentPage() {
         >
           <div className="flex items-center gap-2">
             <ShieldCheck className="h-5 w-5" />
-            <h1 className="text-lg font-semibold">Connect an AI Agent to Cutroom</h1>
+            <h1 className="text-lg font-semibold">Connect an AI Agent to Dodo</h1>
           </div>
           <p className="mt-1 text-xs" style={{ color: "var(--color-text-tertiary)" }}>
             Wired to <code>@convex-dev/mcp</code> <code>mcp.api()</code> on <code>colorless-dodo-671.convex.cloud</code>.

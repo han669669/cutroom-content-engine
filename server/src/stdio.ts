@@ -8,7 +8,7 @@ async function main(): Promise<void> {
   const server = createCutroomMcpServer(store);
   const transport = new StdioServerTransport();
 
-  logger.info("Starting Cutroom MCP stdio server", { backend: store.backend });
+  logger.info("Starting Dodo MCP stdio server", { backend: store.backend });
   await server.connect(transport);
 }
 

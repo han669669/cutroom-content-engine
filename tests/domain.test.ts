@@ -21,8 +21,8 @@ import { lintBrandVoice } from "../server/src/domain/voice-linter.js";
 describe("Brand voice linter & locked tagline", () => {
   const voice = buildSeedVoiceProfile();
 
-  it("uses Han's exact Cutroom tagline", () => {
-    expect(PRODUCT_TAGLINE).toBe("Cutroom, your written content that made the cut.");
+  it("uses Han's exact Dodo tagline", () => {
+    expect(PRODUCT_TAGLINE).toBe("Dodo, your written content that made the cut.");
     expect(voice.tagline).toBe(PRODUCT_TAGLINE);
   });
 

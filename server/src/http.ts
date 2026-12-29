@@ -60,7 +60,7 @@ async function start(): Promise<void> {
       const text = await readFile(path.join(WEB_DIST_DIR, "llms.txt"), "utf-8");
       res.type("text/plain").send(text);
     } catch {
-      res.type("text/plain").send(`# Cutroom\n\n> ${PRODUCT_TAGLINE}\n`);
+      res.type("text/plain").send(`# Dodo\n\n> ${PRODUCT_TAGLINE}\n`);
     }
   });
 
@@ -370,7 +370,7 @@ async function start(): Promise<void> {
       id: `notif-${randomUUID().slice(0, 8)}`,
       businessId: DEFAULT_BUSINESS_ID,
       kind: "morning_report",
-      title: `Cutroom Morning Report (${new Date().toISOString().slice(0, 10)})`,
+      title: `Dodo Morning Report (${new Date().toISOString().slice(0, 10)})`,
       body: `Awaiting review: ${awaiting.length}. Ready to post manually: ${approved.length}. Flagged clips: ${flagged.length}.`,
       status: "recorded",
       createdAt: new Date().toISOString(),
@@ -384,7 +384,7 @@ async function start(): Promise<void> {
   });
 
   app.listen(port, host, () => {
-    logger.info("Cutroom HTTP + MCP server listening", {
+    logger.info("Dodo HTTP + MCP server listening", {
       url: `http://${host}:${port}`,
       mcpEndpoint: `http://${host}:${port}/mcp`,
       backend: store.backend,

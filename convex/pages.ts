@@ -1,5 +1,5 @@
 import { appData, COST_QUESTIONS, DRAFT_QUESTIONS, faqData, GITHUB_URL, siteUrl, STUDIO_URL, type PricingLimits, type Question } from "./site";
-import { BRAND_FILES, BRAND_MARK, BUTTON_TEXT, CUT, FAVICON_LINK, INK, NAME, PAPER, RIVER, SLOGAN } from "./brand";
+import { BRAND_FILES, BRAND_MARK, BUTTON_TEXT, CUT, FAVICON_LINK, FULL_NAME, INK, MASCOT, NAME, PAPER, RIVER, SLOGAN } from "./brand";
 import { LOGOS } from "./logos";
 import { partnerMarks } from "./partnerMarks";
 import { MONTHLY_CREDITS, DAY_CREDITS, WORKSPACE_CREDITS, NETWORK_CREDITS, NETWORK_DAY_CREDITS, RUN_CREDITS } from "./researchBudget";
@@ -20,11 +20,11 @@ export function escapeHtml(value: string): string {
 const COPY_ICON_SVG = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>`;
 const TICK_ICON_SVG = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>`;
 
-export const BRAND_LINK = `<a class="brand" href="/">${BRAND_MARK}${NAME}</a>`;
+export const BRAND_LINK = `<a class="brand" href="/">${BRAND_MARK}<span>${NAME} <span class="by">by a11 Studio</span></span></a>`;
 
-const SHARE_ALT = `${NAME}. One video in. Three drafts you’d actually post. Connects to Claude, ChatGPT, Grok Bot and Muse over MCP.`;
-const SHARE_IMAGE = "/images/share-cut.jpg";
-const HOME_TITLE = `${NAME}: turn a video into LinkedIn, X and Contra posts`;
+const SHARE_ALT = `${FULL_NAME}. One video in. Three drafts you’d actually post. Connects to Claude, ChatGPT, Grok Bot and Muse over MCP.`;
+const SHARE_IMAGE = "/images/share-dodo.jpg";
+const HOME_TITLE = `${FULL_NAME}: turn a video into LinkedIn, X and Contra posts`;
 
 function siteHead(path: string, title: string, description: string): string {
   return `<meta charset="utf-8" />
@@ -35,7 +35,7 @@ function siteHead(path: string, title: string, description: string): string {
   <link rel="canonical" href="${siteUrl(path)}" />
   <link rel="describedby" href="/llms.txt" type="text/markdown" />
   <meta property="og:type" content="website" />
-  <meta property="og:site_name" content="${NAME}" />
+  <meta property="og:site_name" content="${FULL_NAME}" />
   <meta property="og:url" content="${siteUrl(path)}" />
   <meta property="og:title" content="${title}" />
   <meta property="og:description" content="${description}" />
@@ -67,12 +67,13 @@ function siteNav(current?: "home" | "connect" | "pricing"): string {
 
 const SITE_FOOTER = `<footer class="site-foot">
         <div class="foot-brand">
-          <a class="foot-name" href="/">${BRAND_MARK}${NAME}</a>
+          <a class="foot-name" href="/">${BRAND_MARK}<span>${NAME} <span class="by">by a11 Studio</span></span></a>
           <p>${SLOGAN}</p>
         </div>
         <nav aria-label="Footer">
           <a href="/connect">Connect</a>
           <a href="/pricing">Pricing</a>
+          <a href="/about">About</a>
           <a href="/connect/settings">Workspace settings</a>
           <a href="/subprocessors">Sub-processors</a>
           <a class="foot-git" href="${GITHUB_URL}" target="_blank" rel="noreferrer" aria-label="GitHub, opens in a new tab">${LOGOS.github}GitHub${OUT_ARROW}</a>
@@ -215,6 +216,8 @@ a { color: inherit; }
   white-space: nowrap;
 }
 .brand-mark { width: 26px; height: 26px; flex: none; }
+.by { font-weight: 500; color: var(--ink-3); }
+@media (max-width: 620px) { .nav .by { display: none; } }
 .nav-links {
   display: flex;
   align-items: center;
@@ -442,6 +445,10 @@ ${BUTTON_TEXT}
   box-shadow: var(--shadow-2);
   margin: -56px 0 48px;
 }
+/* Dodo stands on the edge of the sample card. */
+.mascot { position: absolute; right: 44px; bottom: calc(100% - 4px); height: 170px; width: auto; pointer-events: none; }
+@media (max-width: 760px) { .mascot { right: 12px; height: 72px; } }
+.what-find .mascot { position: static; display: block; height: 132px; margin-bottom: 16px; }
 .shell-inner {
   border-radius: var(--r-inner);
   background: var(--surface);
@@ -754,6 +761,39 @@ ${BUTTON_TEXT}
 .services dt { font-size: 13px; color: var(--ink-3); }
 .services dd { margin: 2px 0 0; }
 .services a { display: inline-block; padding: 11px 0; margin: -9px 0; color: var(--ink); text-underline-offset: 3px; }
+.what-page { padding-top: clamp(48px, 9vw, 104px); }
+.what-page h1 { margin: 0 0 18px; font-size: clamp(42px, 8vw, 84px); line-height: 1; letter-spacing: -0.045em; font-weight: 600; text-wrap: balance; }
+.what-page .lead { max-width: 36em; font-size: clamp(18px, 2vw, 22px); line-height: 1.45; }
+.what-page h2 { margin: 0; font-size: 26px; font-weight: 600; letter-spacing: -0.03em; line-height: 1.15; }
+.what-show { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 6fr); align-items: center; gap: 20px; margin: clamp(28px, 4vw, 44px) 0; padding: 20px; border-radius: 24px; background: var(--sunken); }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.what-show video { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 14px; background: ${INK}; }
+.what-show ul { display: grid; gap: 10px; margin: 0; padding: 0; list-style: none; }
+.what-show li { display: flex; align-items: center; gap: 14px; padding: 18px; border-radius: 14px; background: var(--surface); font-size: 17px; font-weight: 500; line-height: 1.35; }
+.what-show li svg { flex: none; width: 26px; height: 26px; }
+.what-facts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 32px 40px; margin: 0; }
+.what-facts dt { margin-bottom: 6px; font-size: 19px; font-weight: 600; letter-spacing: -0.015em; }
+.what-facts dd { margin: 0; font-size: 17px; line-height: 1.5; color: var(--ink-2); text-wrap: pretty; }
+.what-story { max-width: 720px; margin: clamp(48px, 6vw, 72px) 0; }
+.what-story p { margin: 14px 0 0; font-size: clamp(20px, 2.4vw, 26px); line-height: 1.4; letter-spacing: -0.015em; color: var(--ink-2); text-wrap: pretty; }
+@media (max-width: 860px) {
+  .what-show { grid-template-columns: minmax(0, 1fr); gap: 12px; padding: 12px; }
+  .what-facts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 560px) {
+  .what-end p { width: 100%; }
+  .what-facts { grid-template-columns: minmax(0, 1fr); gap: 24px; }
+}
+.what-find { padding: clamp(28px, 6vw, 72px) clamp(20px, 5vw, 64px); border-radius: 24px; background: ${INK}; color: #e5e5e5; font-size: clamp(18px, 2vw, 22px); line-height: 1.45; }
+.what-find p { margin: 10px 0 0; }
+.what-find .what-address { margin: 20px 0; font-size: clamp(26px, 8.4vw, 96px); line-height: 1; letter-spacing: -0.05em; font-weight: 600; color: #8f8f8f; }
+.what-address span { white-space: nowrap; }
+.what-address b { font-weight: 600; color: ${CUT.onDark}; }
+.what-find h2 { color: ${PAPER}; }
+@media (prefers-color-scheme: dark) { .what-find { background: var(--sunken); } }
+.what-end { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; padding: 32px 0 64px; }
+.what-end p { margin: 0 auto 0 0; font-size: clamp(20px, 2.4vw, 26px); font-weight: 600; letter-spacing: -0.02em; }
+
 .lead { margin: 0; max-width: 62ch; font-size: 18px; line-height: 1.6; color: var(--ink-2); text-wrap: pretty; }
 .page-links { margin: 0 0 48px; color: var(--ink-2); }
 .page-links a, .faq a, .trio a { color: var(--ink); text-underline-offset: 3px; }
@@ -962,6 +1002,7 @@ ${BUTTON_TEXT}
   color: var(--foot-ink);
 }
 .foot-name { display: inline-flex; align-items: center; gap: 12px; min-height: 44px; font-size: 20px; font-weight: 600; letter-spacing: -0.02em; color: var(--foot-ink); text-decoration: none; }
+.site-foot .by { color: inherit; font-weight: 400; }
 .site-foot .brand-mark { --cut: ${CUT.onDark}; width: 30px; height: 30px; }
 .foot-brand p { margin: 10px 0 0; max-width: 11em; font-size: clamp(30px, 4.4vw, 46px); font-weight: 600; line-height: 1.06; letter-spacing: -0.04em; text-wrap: balance; }
 .site-foot nav { display: grid; grid-template-columns: auto auto; grid-template-rows: repeat(4, auto); grid-auto-flow: column; gap: 0 44px; }
@@ -1134,6 +1175,7 @@ export function renderLandingPage(): string {
 
     <div class="wrap">
       <section class="shell" aria-label="Sample output from Make That Two">
+        ${MASCOT}
         <div class="shell-inner">
           <div class="artifact-grid">
             <div class="artifact-chip"><span class="file-chip mono">Make That Two</span></div>
@@ -1192,7 +1234,7 @@ export function renderLandingPage(): string {
       </section>
 
       <section class="section about">
-        <h2>What is Cutroom?</h2>
+        <h2>What is Dodo?</h2>
         <p>A free MCP server that turns a video or topic into posts that sound like you.</p>
         <ul class="works-in" aria-label="Works in">
           <li><span class="logo">${LOGOS.claude}</span>Claude</li>
@@ -1274,12 +1316,12 @@ export function renderLandingPage(): string {
 }
 
 export function renderConnectPage(mcpUrl: string): string {
-  const addToClaudeUrl = `https://claude.ai/customize/connectors?modal=add-custom-connector&connectorName=Cutroom&connectorUrl=${encodeURIComponent(mcpUrl)}`;
+  const addToClaudeUrl = `https://claude.ai/customize/connectors?modal=add-custom-connector&connectorName=Dodo&connectorUrl=${encodeURIComponent(mcpUrl)}`;
 
   return `<!doctype html>
 <html lang="en">
 <head>
-  ${siteHead("/connect", "Connect Cutroom to Claude, ChatGPT or Grok", "Add the Cutroom MCP server to Claude, ChatGPT, Grok, Muse or Claude Code. Clear steps for each app, with no email and no account.")}
+  ${siteHead("/connect", "Connect Dodo by a11 Studio to Claude, ChatGPT or Grok", "Add the Dodo by a11 Studio MCP server to Claude, ChatGPT, Grok, Muse or Claude Code. Clear steps for each app, with no email and no account.")}
   <noscript><style>.setup[hidden] { display: grid !important; } .grok-steps[hidden] { display: block !important; } .shell-tabs { position: absolute; visibility: hidden; }</style></noscript>
 </head>
 <body>
@@ -1289,7 +1331,7 @@ export function renderConnectPage(mcpUrl: string): string {
     <section class="hero-band">
       ${heroPhoto("mist-wide", "center 52%")}
       <div class="hero hero-title">
-        <h1>Connect Cutroom.</h1>
+        <h1>Connect Dodo.</h1>
         <p class="sub">Pick your app. No email, no account.</p>
       </div>
     </section>
@@ -1317,8 +1359,8 @@ export function renderConnectPage(mcpUrl: string): string {
             </div>
             <ol class="steps setup-steps">
               <li><h3>Add it</h3><p>Select Add to Claude, then confirm the name and address.</p></li>
-              <li><h3>Approve once</h3><p>Select Connect. Cutroom creates your private workspace.</p></li>
-              <li><h3>Start your first draft</h3>${startChat("Claude", "https://claude.ai/new?q=", "say-claude", "Set up Cutroom", "The message is filled in. Select Send. If the box is empty, copy this:")}</li>
+              <li><h3>Approve once</h3><p>Select Connect. Dodo creates your private workspace.</p></li>
+              <li><h3>Start your first draft</h3>${startChat("Claude", "https://claude.ai/new?q=", "say-claude", "Set up Dodo", "The message is filled in. Select Send. If the box is empty, copy this:")}</li>
             </ol>
           </div>
 
@@ -1332,9 +1374,9 @@ export function renderConnectPage(mcpUrl: string): string {
             </div>
             <ol class="steps setup-steps">
               <li><h3>Add a server</h3><p>In Plugins, select plus, then Add custom MCP server.</p></li>
-              <li><h3>Paste the address</h3><p>Name it Cutroom. Paste the address under Connection and select OAuth.</p></li>
+              <li><h3>Paste the address</h3><p>Name it Dodo. Paste the address under Connection and select OAuth.</p></li>
               <li><h3>Create and approve</h3><p>Read the warning, select Create as a plugin, install it, then connect your workspace.</p></li>
-              <li><h3>Start your first draft</h3>${startChat("ChatGPT", "https://chatgpt.com/?prompt=", "say-chatgpt", "Set up Cutroom", "The message is filled in. Type @, select Cutroom, then select Send. If the box is empty, copy this:")}</li>
+              <li><h3>Start your first draft</h3>${startChat("ChatGPT", "https://chatgpt.com/?prompt=", "say-chatgpt", "Set up Dodo", "The message is filled in. Type @, select Dodo, then select Send. If the box is empty, copy this:")}</li>
             </ol>
           </div>
 
@@ -1351,22 +1393,22 @@ export function renderConnectPage(mcpUrl: string): string {
               <ol class="steps setup-steps">
                 <li><h3>Add it</h3><p>Send this in a chat, then confirm the connector.</p>${copyBox("grok-add", `Add MCP for ${mcpUrl}`, "Copy Grok Bot message", "Message")}</li>
                 <li><h3>Approve once</h3><p>Tap Authorize.</p></li>
-                <li><h3>Send this</h3>${copyBox("say-grok-bot", "Set up Cutroom", "Copy message", "Message")}</li>
+                <li><h3>Send this</h3>${copyBox("say-grok-bot", "Set up Dodo", "Copy message", "Message")}</li>
               </ol>
               <p class="small setup-note">Needs Premium, Super or Ultra, or a paid SuperGrok or Cursor plan.</p>
             </div>
             <div class="grok-steps" id="grok-build" role="tabpanel" aria-labelledby="tab-grok-build" hidden>
               <ol class="steps setup-steps">
-                <li><h3>Add it</h3><p>Paste this in <code>~/.cursor/mcp.json</code>. Already have servers? Add only the cutroom part.</p>${copyBox("grok-json", JSON.stringify({ mcpServers: { cutroom: { url: mcpUrl } } }, null, 2), "Copy Grok Build app settings", "JSON")}</li>
-                <li><h3>Approve once</h3><p>Restart Grok Build, then sign in to Cutroom.</p></li>
-                <li><h3>Send this</h3>${copyBox("say-grok-build", "Set up Cutroom", "Copy message", "Message")}</li>
+                <li><h3>Add it</h3><p>Paste this in <code>~/.cursor/mcp.json</code>. Already have servers? Add only the dodo part.</p>${copyBox("grok-json", JSON.stringify({ mcpServers: { dodo: { url: mcpUrl } } }, null, 2), "Copy Grok Build app settings", "JSON")}</li>
+                <li><h3>Approve once</h3><p>Restart Grok Build, then sign in to Dodo.</p></li>
+                <li><h3>Send this</h3>${copyBox("say-grok-build", "Set up Dodo", "Copy message", "Message")}</li>
               </ol>
             </div>
             <div class="grok-steps" id="grok-terminal" role="tabpanel" aria-labelledby="tab-grok-terminal" hidden>
               <ol class="steps setup-steps">
-                <li><h3>Add it</h3><p>Run one command.</p>${copyBox("grok-cmd", `grok mcp add --transport http cutroom ${mcpUrl}`, "Copy Grok Build command", "Terminal")}</li>
-                <li><h3>Approve once</h3><p>Open <code>/mcps</code>, select cutroom and press <code>i</code>.</p></li>
-                <li><h3>Send this</h3>${copyBox("say-grok-terminal", "Set up Cutroom", "Copy message", "Message")}</li>
+                <li><h3>Add it</h3><p>Run one command.</p>${copyBox("grok-cmd", `grok mcp add --transport http dodo ${mcpUrl}`, "Copy Grok Build command", "Terminal")}</li>
+                <li><h3>Approve once</h3><p>Open <code>/mcps</code>, select dodo and press <code>i</code>.</p></li>
+                <li><h3>Send this</h3>${copyBox("say-grok-terminal", "Set up Dodo", "Copy message", "Message")}</li>
               </ol>
             </div>
           </div>
@@ -1375,12 +1417,12 @@ export function renderConnectPage(mcpUrl: string): string {
             <div class="setup-act">
               <div class="setup-name"><span class="logo">${LOGOS.muse}</span><h2>Muse</h2></div>
               <p>Meta's app. Works on the free plan, but not in every country. Your drafts come as text in the chat.</p>
-              ${copyBox("muse-add", `Set up Cutroom MCP using ${siteUrl("/llms.txt")}`, "Copy Muse message", "Message")}
+              ${copyBox("muse-add", `Set up Dodo MCP using ${siteUrl("/llms.txt")}`, "Copy Muse message", "Message")}
             </div>
             <ol class="steps setup-steps">
               <li><h3>Add it</h3><p>Send the message in a Muse chat. Tap Add on the card.</p></li>
               <li><h3>Approve once</h3><p>For Client ID, enter <code>muse</code>. Tap Add again, then approve in the browser.</p></li>
-              <li><h3>Then send this</h3>${copyBox("say-muse", "Set up Cutroom", "Copy message", "Message")}</li>
+              <li><h3>Then send this</h3>${copyBox("say-muse", "Set up Dodo", "Copy message", "Message")}</li>
             </ol>
           </div>
 
@@ -1392,10 +1434,10 @@ export function renderConnectPage(mcpUrl: string): string {
             </div>
             <ol class="steps setup-steps">
               <li><h3>Run one command</h3>
-                <p>Claude Code</p>${copyBox("cli-cmd", `claude mcp add --transport http cutroom ${mcpUrl}`, "Copy Claude Code command", "Terminal")}
+                <p>Claude Code</p>${copyBox("cli-cmd", `claude mcp add --transport http dodo ${mcpUrl}`, "Copy Claude Code command", "Terminal")}
               </li>
               <li><h3>Approve once</h3><p>Sign in from <code>/mcp</code> in Claude Code. Your browser opens the approval page.</p></li>
-              <li><h3>Send this</h3>${copyBox("say-other", "Set up Cutroom", "Copy message", "Message")}</li>
+              <li><h3>Send this</h3>${copyBox("say-other", "Set up Dodo", "Copy message", "Message")}</li>
             </ol>
           </div>
         </div>
@@ -1470,7 +1512,7 @@ export function renderPricingPage(limits: PricingLimits): string {
   return `<!doctype html>
 <html lang="en">
 <head>
-  ${siteHead("/pricing", "Cutroom pricing: free video to post drafts, no account", "Cutroom is free. No email, no account and no payment card. See why, what you need, the limits, and answers about voice, editing and privacy.")}
+  ${siteHead("/pricing", "Dodo by a11 Studio pricing: free video to post drafts, no account", "Dodo is free. No email, no account and no payment card. See why, what you need, the limits, and answers about voice, editing and privacy.")}
   ${faqData()}
 </head>
 <body>
@@ -1481,7 +1523,7 @@ export function renderPricingPage(limits: PricingLimits): string {
       ${heroPhoto("tree", "82% 100%")}
       <div class="hero">
         <p class="hero-price nums" aria-hidden="true">$0</p>
-        <h1>Cutroom is free.</h1>
+        <h1>Dodo is free.</h1>
         <p class="sub">No email, no account, no payment card.</p>
         <div class="cta-row">
           <a class="btn btn-primary" href="/connect"><span class="btn-text">Connect MCP</span></a>
@@ -1589,12 +1631,74 @@ export function renderPricingPage(limits: PricingLimits): string {
 </html>`;
 }
 
+/** How the name was found. Replace this one block if the name changes. */
+const ABOUT_NAME = `<section class="what-find">
+        ${MASCOT}
+        <h2>Why Dodo?</h2>
+        <p>It sounds funny. Then I looked at the web address I was given on the first day:</p>
+        <p class="what-address"><span>colorless-</span><wbr /><span><b>dodo</b>-671</span></p>
+        <p>It was there the whole time.</p>
+      </section>`;
+
+/** The product first, in words that need no context, then Han's story. Every line is a fact that Han told us or that the project log shows. */
+export function renderAboutPage(): string {
+  return `<!doctype html>
+<html lang="en">
+<head>
+  ${siteHead("/about", `About ${FULL_NAME}: made by Han`, "What it is, who it is for and how it works, in plain words. And who made it.")}
+</head>
+<body>
+  ${siteNav()}
+
+  <main>
+    <div class="wrap what-page">
+      <h1>One video in. Three posts out.</h1>
+      <p class="lead">You made a video. Now you have to write about it, again and again. This writes the first drafts for you.</p>
+
+      <div class="what-show">
+        <video src="${STUDIO_URL}/media/make-that-two.mp4" poster="/images/film-make-that-two-1120.webp" width="1280" height="720" controls playsinline preload="none" aria-label="Make That Two, a 15-second commercial"></video>
+        <ul>
+          <li>${LOGOS.linkedin}<span><span class="sr-only">LinkedIn: </span>For 41 years, he ordered the same breakfast.</span></li>
+          <li>${LOGOS.x}<span><span class="sr-only">X: </span>The only sales pitch in my ad is four words.</span></li>
+          <li>${LOGOS.contra}<span><span class="sr-only">Contra: </span>I made a 15-second ad for an app and left the app out.</span></li>
+        </ul>
+      </div>
+
+      <dl class="what-facts">
+        <div><dt>Who is it for?</dt><dd>People who make videos and also have to write the posts.</dd></div>
+        <div><dt>Where does it work?</dt><dd>Inside your AI chat app: Claude on any plan, ChatGPT on a work or school plan, Grok or Muse.</dd></div>
+        <div><dt>What do I do?</dt><dd>Show it a post you wrote, so that it sounds like you. Then let Google’s Gemini watch your video, and paste its notes.</dd></div>
+        <div><dt>What do I get?</dt><dd>Three drafts: for LinkedIn, for X, and for Contra, a site where freelancers find work.</dd></div>
+        <div><dt>Does it post for me?</dt><dd>No. You change what you like, then you post.</dd></div>
+        <div><dt>What does it cost?</dt><dd>Nothing. There is no account to make.</dd></div>
+      </dl>
+
+      <section class="what-story">
+        <h2>Why I made it</h2>
+        <p>I’m Han. I make commercials at a11 Studio in Singapore. I had the videos. I wanted the posts. So I built this for myself, with AI agents, and put it online on 25 December 2026.</p>
+      </section>
+
+      ${ABOUT_NAME}
+
+      <div class="what-end">
+        <p>Got a video?</p>
+        <a class="btn btn-secondary" href="${STUDIO_URL}" target="_blank" rel="noreferrer" aria-label="See my commercials (opens in a new tab)"><span class="btn-text">See my commercials</span></a>
+        <a class="btn btn-primary" href="/connect"><span class="btn-text">Try it free</span></a>
+      </div>
+
+      ${SITE_FOOTER}
+    </div>
+  </main>
+</body>
+</html>`;
+}
+
 /** Checked against every outside request in convex/ on 28 December 2026. Change it when a service is added or removed. */
 export function renderSubprocessorsPage(): string {
   return `<!doctype html>
 <html lang="en">
 <head>
-  ${siteHead("/subprocessors", "Cutroom sub-processors: who handles your data", "Who handles your data, what each service receives and when. Also: the apps you choose yourself, and what a page visit loads.")}
+  ${siteHead("/subprocessors", "Dodo by a11 Studio sub-processors: who handles your data", "Who handles your data, what each service receives and when. Also: the apps you choose yourself, and what a page visit loads.")}
 </head>
 <body>
   ${siteNav()}
@@ -1605,14 +1709,14 @@ export function renderSubprocessorsPage(): string {
       <p class="lead">What each service receives and when. Optional services need configuration.</p>
 
       <section class="section">
-        <h2>Services that Cutroom uses</h2>
+        <h2>Services that Dodo uses</h2>
         <div class="services">
           <div>
             ${provider("Convex")}
             <dl>
-              <div><dt>Job</dt><dd>Runs Cutroom and stores your workspace.</dd></div>
+              <div><dt>Job</dt><dd>Runs Dodo and stores your workspace.</dd></div>
               <div><dt>Receives</dt><dd>Your voice, video notes, drafts, connected app names and network address.</dd></div>
-              <div><dt>When</dt><dd>Each time you use Cutroom.</dd></div>
+              <div><dt>When</dt><dd>Each time you use Dodo.</dd></div>
               <div><dt>Their pages</dt><dd><a href="https://www.convex.dev/security">Security</a> and <a href="https://www.convex.dev/legal/subprocessors">sub-processors</a></dd></div>
             </dl>
           </div>
@@ -1630,7 +1734,7 @@ export function renderSubprocessorsPage(): string {
             <dl>
               <div><dt>Job</dt><dd>Optional topic search and one page read.</dd></div>
               <div><dt>Receives</dt><dd>The search words, time window and selected public address. Keep private details out.</dd></div>
-              <div><dt>When</dt><dd>When you ask for topic research. Cutroom caches the latest results for 30 minutes.</dd></div>
+              <div><dt>When</dt><dd>When you ask for topic research. Dodo caches the latest results for 30 minutes.</dd></div>
               <div><dt>Their pages</dt><dd><a href="https://www.firecrawl.dev/privacy-policy">Privacy</a></dd></div>
             </dl>
           </div>
@@ -1660,7 +1764,7 @@ export function renderSubprocessorsPage(): string {
         <ul class="plain">
           <li><strong>Pages and photos:</strong> Convex.</li>
           <li><strong>Sample video:</strong> commercial.a11studio.pro, hosted on Render.</li>
-          <li><strong>Analytics and ads on Cutroom:</strong> none.</li>
+          <li><strong>Analytics and ads on Dodo:</strong> none.</li>
           <li><strong>Our other sites count visits:</strong> commercial.a11studio.pro uses Umami, and a11studio.pro uses Vercel Web Analytics. That starts only if you open them.</li>
         </ul>
       </section>
@@ -1696,7 +1800,7 @@ export function renderBrandPage(): string {
   return `<!doctype html>
 <html lang="en">
 <head>
-  ${siteHead("/brand", `${NAME} brand kit: logo, colours and link preview`, `The ${NAME} logo, app icon, colours, slogan and link preview, ready to copy or download.`)}
+  ${siteHead("/brand", `${FULL_NAME} brand kit: logo, colours and link preview`, `The ${NAME} logo, app icon, colours, slogan and link preview, ready to copy or download.`)}
 </head>
 <body>
   ${siteNav()}
