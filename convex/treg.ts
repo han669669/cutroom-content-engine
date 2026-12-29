@@ -25,6 +25,7 @@ function apiKey(): string | undefined {
 // Never return Treg's own error text, because it can hold the account's balance or a payment link.
 async function callTreg(ctx: ActionCtx, businessId: string, { day, network }: Reserved, tool: Tool, body: object): Promise<any[]> {
   let failure = UNAVAILABLE;
+  let answer = "no answer";
   try {
     const response = await fetch(`https://treg.to/call/treg.${tool}:free`, {
       method: "POST",
@@ -37,6 +38,8 @@ async function callTreg(ctx: ActionCtx, businessId: string, { day, network }: Re
       },
       body: JSON.stringify(body),
     });
+    const code = response.headers.get("X-Treg-Error-Code") ?? "";
+    answer = `${response.status} ${/^\w{1,60}$/.test(code) ? code : ""}`.trim();
     const callId = response.headers.get("X-Treg-Call-Id");
     const cost = Number(response.headers.get("X-Treg-Cost-Micro") ?? 0);
     if (callId || cost) {
@@ -59,6 +62,8 @@ async function callTreg(ctx: ActionCtx, businessId: string, { day, network }: Re
     if (!Array.isArray(posts)) throw new Error();
     return posts;
   } catch {
+    // Only the status and Treg's one-word reason, for the owner's Convex logs.
+    console.error(`Treg ${tool}: ${answer}`);
     if (failure === UNAVAILABLE) await reportFailure(ctx, "research_failed");
     throw new ConvexError(failure);
   }
