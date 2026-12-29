@@ -2,7 +2,6 @@ import { ConvexError, v } from "convex/values";
 import { internal } from "./_generated/api";
 import { internalAction, type ActionCtx } from "./_generated/server";
 import { clean, isPublicTopic, TOPIC_RULE } from "./firecrawl";
-import { DEFAULT_BUSINESS_ID } from "./owner";
 import { reportFailure } from "./reportFailure";
 
 const TIMEOUT_MS = 40_000;
@@ -21,7 +20,7 @@ function apiKey(): string | undefined {
 }
 
 // The only place that calls Treg. ":free" stays in the address: such a call stops at Treg's limit and never becomes a paid one.
-// The workspace tag comes from the verified connection, so usage can be split by customer.
+// Treg refuses a free call that carries a customer tag (400 sponsored_unsupported), so usage for each workspace is kept in tregBudget only.
 // Never return Treg's own error text, because it can hold the account's balance or a payment link.
 async function callTreg(ctx: ActionCtx, businessId: string, { day, network }: Reserved, tool: Tool, body: object): Promise<any[]> {
   let failure = UNAVAILABLE;
@@ -33,7 +32,6 @@ async function callTreg(ctx: ActionCtx, businessId: string, { day, network }: Re
       signal: AbortSignal.timeout(TIMEOUT_MS),
       headers: {
         "X-Treg-Token": apiKey()!,
-        "X-Treg-Meta": `customer=${businessId === DEFAULT_BUSINESS_ID ? "owner" : businessId}, feature=${tool}`,
         "Content-Type": "application/json",
       },
       body: JSON.stringify(body),

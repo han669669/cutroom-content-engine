@@ -81,7 +81,8 @@ it("reads the person's own posts from each provider's format, on the free addres
   ]);
   const [url, init] = request.mock.calls[0];
   expect(url).toBe("https://treg.to/call/treg.linkedin.user.posts:free");
-  expect(init.headers).toMatchObject({ "X-Treg-Token": "mock-only", "X-Treg-Meta": `customer=${guest("a")}, feature=linkedin.user.posts` });
+  // Treg refuses a free call that has a customer tag, so no other X-Treg header is sent.
+  expect(init.headers).toEqual({ "X-Treg-Token": "mock-only", "Content-Type": "application/json" });
   expect(await t.run((ctx) => ctx.db.query("tregCalls").collect())).toMatchObject([{ businessId: guest("a"), callId: "call_1", costMicro: 0 }]);
   expect(JSON.stringify(await rows())).not.toContain("ana");
 });
@@ -183,7 +184,6 @@ it("shows usage for each workspace to the owner only, and deletes it with the wo
   request.mockImplementation(async () => answer([{ text: "Hi" }], 0));
   await call(client, "read_my_posts", { profile: "x.com/tide" });
   await call(owner, "read_my_posts", { profile: "x.com/tide" });
-  expect(request.mock.calls[1]![1].headers["X-Treg-Meta"]).toContain("customer=owner,");
   expect(await call(owner, "get_treg_usage")).toMatchObject({ callsToday: 2, everyone: { calls: 2, costUsd: 0 }, workspaces: [{ calls: 1 }, { calls: 1 }] });
   await expect(call(client, "get_treg_usage")).rejects.toThrow();
   expect((await client.listTools()).tools.map((tool) => tool.name)).not.toContain("get_treg_usage");

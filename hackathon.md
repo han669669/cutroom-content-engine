@@ -13,7 +13,7 @@
 - **Auth:** Other (@convex-dev/mcp)
 - **AI models:** none
 - **Started:** 2026-12-25T11:28:50Z
-- **Last updated:** 2026-12-29T01:14:00Z
+- **Last updated:** 2026-12-29T01:28:50Z
 
 ## Partner evidence
 
@@ -79,4 +79,4 @@ Added an About page that explains the tool in plain words, then says who made it
 
 Renamed the product from Cutroom to Dodo by a11 Studio, with a mascot, a dodo that holds a pencil, on the home and About pages. The logo, the icon and the address did not change. The server id, the permissions, the workspace keys and the old start prompt name still work, so existing connections do not need a new setup; tests cover the old prompt name. A reconnect in each real app is not verified (`convex/brand.ts`, `convex/pages.ts`, `convex/mcp.ts`, `convex/mcpHttp.ts`, `tests/hosted-flow.test.ts`).
 
-Added Treg beside Firecrawl. A person can give a LinkedIn or X profile in place of pasted posts, and topic research can also show what people say on X and Reddit. Each call is tagged with the workspace and its cost is saved. Limits apply for each workspace, each network and everyone together. Only free addresses are used. Tests use mocks. Released, but the first live check gave no posts, and the cause is not known yet (`convex/treg.ts`, `convex/tregBudget.ts`, `convex/mcp.ts`, `tests/treg.test.ts`).
+Added Treg beside Firecrawl. A person can give a LinkedIn or X profile in place of pasted posts, and topic research can also show what people say on X and Reddit. Each call is saved with its workspace and cost. Limits apply for each workspace, each network and everyone together. Only free addresses are used. Tests use mocks. Released, but the first live checks gave no posts: Treg refuses a free call that has a customer tag. The tag is now removed, and that fix is not verified live (`convex/treg.ts`, `convex/tregBudget.ts`, `convex/mcp.ts`, `tests/treg.test.ts`).
