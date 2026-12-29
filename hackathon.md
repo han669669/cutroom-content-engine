@@ -13,14 +13,14 @@
 - **Auth:** Other (@convex-dev/mcp)
 - **AI models:** none
 - **Started:** 2026-12-25T11:28:50Z
-- **Last updated:** 2026-12-29T01:28:50Z
+- **Last updated:** 2026-12-29T01:37:19Z
 
 ## Partner evidence
 
 - **Firecrawl:** v2 Search and selected Scrape in `convex/firecrawl.ts`, shared reservations in `convex/researchBudget.ts`. One approved local MCP run reached both real endpoints (HTTP 200), used three credits and saved a linked draft locally. `tests/hosted-flow.test.ts` reproduces the flow with a fictional ferry announcement, not the live news item. One approved search on the live site, through guest sign-in, returned a dated news page and saved a draft with its link.
 - **Sentry:** `convex/monitoring.ts` reports fixed error categories using the Node SDK, called from `convex/mcpHttp.ts` and `convex/firecrawl.ts`. One approved synthetic event from the local action reached Sentry as `CutroomError: mcp_exception`. `tests/research.test.ts` checks the SDK envelope in memory. One approved test event, started by hand from the production deployment, also reached Sentry with the environment `production`. A report from a real production failure is not verified.
 
-- **Treg:** reads the person's own public LinkedIn or X posts to learn a voice, and searches X and Reddit beside the Firecrawl news search (`convex/treg.ts`). Free addresses only, with usage and limits for each workspace in `convex/tregBudget.ts`. `tests/treg.test.ts` uses mocks; the first live check gave no posts.
+- **Treg:** reads the person's own public LinkedIn or X posts to learn a voice, and searches X and Reddit beside the Firecrawl news search (`convex/treg.ts`). Free addresses only, with usage and limits for each workspace in `convex/tregBudget.ts`. `tests/treg.test.ts` uses mocks; the live check on 29 December 2026 passed for LinkedIn, X and Reddit.
 
 - **Convex:** hosts the MCP server, sign-in, private workspaces, drafts and public pages (`convex/convex.config.ts`, `convex/schema.ts`, `convex/mcp.ts`, `convex/workspace.ts`, `convex/http.ts`, `convex/crons.ts`)
 - **Anchor Browser:** reads brand websites, pages that a video names and published posts, and runs web research for the owner (`convex/anchor.ts`, `convex/research.ts`)
@@ -79,4 +79,4 @@ Added an About page that explains the tool in plain words, then says who made it
 
 Renamed the product from Cutroom to Dodo by a11 Studio, with a mascot, a dodo that holds a pencil, on the home and About pages. The logo, the icon and the address did not change. The server id, the permissions, the workspace keys and the old start prompt name still work, so existing connections do not need a new setup; tests cover the old prompt name. A reconnect in each real app is not verified (`convex/brand.ts`, `convex/pages.ts`, `convex/mcp.ts`, `convex/mcpHttp.ts`, `tests/hosted-flow.test.ts`).
 
-Added Treg beside Firecrawl. A person can give a LinkedIn or X profile in place of pasted posts, and topic research can also show what people say on X and Reddit. Each call is saved with its workspace and cost. Limits apply for each workspace, each network and everyone together. Only free addresses are used. Tests use mocks. Released, but the first live checks gave no posts: Treg refuses a free call that has a customer tag. The tag is now removed, and that fix is not verified live (`convex/treg.ts`, `convex/tregBudget.ts`, `convex/mcp.ts`, `tests/treg.test.ts`).
+Added Treg beside Firecrawl. A person can give a LinkedIn or X profile in place of pasted posts, and topic research can also show what people say on X and Reddit. Each call is saved with its workspace and cost. Limits apply for each workspace, each network and everyone together. Only free addresses are used. Tests use mocks. Released, but the first live checks gave no posts: Treg refuses a free call that has a customer tag. The tag is now removed, and the live check passed (`convex/treg.ts`, `convex/tregBudget.ts`, `convex/mcp.ts`, `tests/treg.test.ts`).
