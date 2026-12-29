@@ -114,6 +114,7 @@ await check("video step: one button, then paste, then progress until 3 drafts ex
   await card.locator("#work").waitFor({ state: "hidden" });
   await card.getByText("First text").waitFor();
   assert.equal((await host(page)).messages.length, 1);
+  assert.match((await host(page)).messages[0]!, /^Read my new video in Dodo \(source [^)]+\), then write/);
   await page.close();
 });
 
