@@ -7,6 +7,7 @@ import { MUSE_CLIENT_ID, OWNER_TOOLS } from "../convex/mcpHttp";
 import { GUEST_LIMITS } from "../convex/notifications";
 import { MONTHLY_CREDITS, DAY_CREDITS, WORKSPACE_CREDITS, NETWORK_CREDITS, NETWORK_DAY_CREDITS, RUN_CREDITS } from "../convex/researchBudget";
 import { GUEST_DAY_PAGES, GUEST_MONTH_PAGES, GUEST_WORKSPACE_DAY_PAGES } from "../convex/research";
+import { MAX_COST_MICRO, SOCIAL_LIMITS } from "../convex/tregBudget";
 import schema from "../convex/schema";
 import { siteUrl } from "../convex/site";
 import { MAX_NEW_WORKSPACES_PER_HOUR, MAX_NEW_WORKSPACES_PER_SOURCE_DAY } from "../convex/workspace";
@@ -93,6 +94,8 @@ it("gives the limits and tool counts that the code applies", () => {
     `\`${writesPerMinute}\`/min write limit`,
     `${RUN_CREDITS} credits per run, ${WORKSPACE_CREDITS} per workspace, ${NETWORK_CREDITS} per network and ${MONTHLY_CREDITS} shared per rolling 31 days`,
     `In any 24 hours, at most ${NETWORK_DAY_CREDITS} per network and ${DAY_CREDITS} shared`,
+    `In one UTC day, ${SOCIAL_LIMITS.workspace.day} per workspace, ${SOCIAL_LIMITS.network.day} per network and ${SOCIAL_LIMITS.everyone.day} shared. Over 31 days, ${SOCIAL_LIMITS.workspace.month} per workspace, ${SOCIAL_LIMITS.network.month} per network and ${SOCIAL_LIMITS.everyone.month} shared`,
+    `reports ${(MAX_COST_MICRO / 1_000_000).toFixed(2)} USD in 31 days`,
     `${dayMb} MB each day and ${totalMb} MB in total for one workspace`,
     `${allDayMb} MB each day and ${allTotalMb} MB in total for all guests`,
     `can read ${GUEST_WORKSPACE_DAY_PAGES} web pages each day, and all guests together ${GUEST_DAY_PAGES} each day and ${GUEST_MONTH_PAGES} each month`,

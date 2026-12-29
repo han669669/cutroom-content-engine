@@ -22,6 +22,8 @@ const WORKSPACE_TABLES = [
   ["agentRuns", "by_business"],
   ["webResearch", "by_business"],
   ["researchBudgets", "by_business"],
+  ["tregUsage", "by_business"],
+  ["tregCalls", "by_business"],
 ] as const;
 const DELETE_ROWS_PER_TABLE = 20;
 const DISCONNECT_BATCH = 50;

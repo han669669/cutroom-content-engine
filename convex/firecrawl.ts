@@ -17,11 +17,17 @@ type Result = { sources: Source[]; cached: boolean; warning?: string };
 const unavailable = "Research unavailable. Use a public source you already have.";
 const sensitive = /@|https?:|www\.|(?:token|password|secret|api[-_ ]?key|bearer)\b|[a-z0-9_-]{32,}|(?:\d[ -]?){8,}/i;
 
-function clean(value: unknown, limit: number) {
+export function clean(value: unknown, limit: number) {
   if (typeof value !== "string") return "";
   return value.slice(0, 8000).replace(/<[^>]*>/g, " ").replace(/\[[^\]\n]{0,250}]\([^)\n]{0,500}\)/g, " ")
     .split(/\r?\n/).filter(line => !sensitive.test(line) && !/ignore (all |the )?(prior|previous)|system prompt|call (the )?tool/i.test(line))
     .join(" ").replace(/\s+/g, " ").trim().slice(0, limit);
+}
+
+export const TOPIC_RULE = "Use a short public topic only. No links, identifiers, or personal details.";
+
+export function isPublicTopic(query: string): boolean {
+  return query.length >= 3 && query.length <= 120 && !sensitive.test(query) && /^[\p{L}\p{M}\p{N} ,.'’&-]+$/u.test(query);
 }
 
 function reportedDate(value: unknown) {
@@ -77,9 +83,7 @@ export const search = internalAction({
   handler: async (ctx, { businessId, topic, source, window }): Promise<Result> => {
     const empty = (warning: string) => ({ sources: [], cached: false, warning });
     const query = topic.trim().replace(/\s+/g, " ");
-    if (query.length < 3 || query.length > 120 || sensitive.test(query) || !/^[\p{L}\p{M}\p{N} ,.'’&-]+$/u.test(query)) {
-      return empty("Use a short public topic only. No links, identifiers, or personal details.");
-    }
+    if (!isPublicTopic(query)) return empty(TOPIC_RULE);
     if (!process.env.FIRECRAWL_API_KEY) return empty(unavailable);
     const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(JSON.stringify([query, source, window])));
     const cacheKey = Array.from(new Uint8Array(digest), b => b.toString(16).padStart(2, "0")).join("");

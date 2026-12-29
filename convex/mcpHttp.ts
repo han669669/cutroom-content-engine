@@ -14,6 +14,7 @@ export const OWNER_TOOLS = new Set([
   "get_web_research",
   "capture_page_image",
   "get_anchor_usage",
+  "get_treg_usage",
   "record_morning_tick",
 ]);
 const MODERN_VERSION = "2026-07-28";

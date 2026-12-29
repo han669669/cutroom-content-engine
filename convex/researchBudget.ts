@@ -24,7 +24,7 @@ function budget(ctx: MutationCtx, id: string) {
 
 // Uses the network that created the workspace. Tool calls come from the assistant's servers, which many people share.
 // Workspaces without a known network share one group, so they cannot avoid the limit. The owner has no network limit.
-async function networkScope(ctx: MutationCtx, businessId: string) {
+export async function networkScope(ctx: MutationCtx, businessId: string) {
   if (businessId === DEFAULT_BUSINESS_ID) return null;
   const workspace = await ctx.db.query("workspaces").withIndex("by_workspaceId", q => q.eq("workspaceId", businessId)).first();
   return `network:${workspace?.networkGroup ?? "unknown"}`;
