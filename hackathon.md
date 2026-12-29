@@ -13,7 +13,7 @@
 - **Auth:** Other (@convex-dev/mcp)
 - **AI models:** none
 - **Started:** 2026-12-25T11:28:50Z
-- **Last updated:** 2026-12-29T11:30:16Z
+- **Last updated:** 2026-12-29T12:42:09Z
 
 ## Partner evidence
 
@@ -82,3 +82,5 @@ Renamed the product from Cutroom to Dodo by a11 Studio, with a mascot, a dodo th
 Added Treg beside Firecrawl. A person can give a LinkedIn or X profile in place of pasted posts, and topic research can also show what people say on X and Reddit. Each call is saved with its workspace and cost. Limits apply for each workspace, each network and everyone together. Only free addresses are used. Tests use mocks. Released, but the first live checks gave no posts: Treg refuses a free call that has a customer tag. The tag is now removed, and the live check passed (`convex/treg.ts`, `convex/tregBudget.ts`, `convex/mcp.ts`, `tests/treg.test.ts`).
 
 Cut the words that a new person reads, after a second recorded run in the real Claude app. All steps in that run worked, but Claude answered the first question with two tables of functions and costs, although Dodo asked for one line. The tool results now give the reason, one line that says what Dodo is, and the next action. The messages that a person approves in the chat are now short and have no tool names. A save of the Claude Doc link must now say which drafts it holds, so an old document cannot look current. The Claude steps on the Connect page are shorter. Tests cover the texts; how the real Claude app follows the new texts is not verified (`convex/mcp.ts`, `convex/draftsApp.ts`, `convex/pages.ts`, `tests/hosted-flow.test.ts`, `tests/card-e2e.ts`).
+
+Gave the card one action on each screen, because the recorded run showed too many choices at once. A new person sees one line on what Dodo does and one box, then one question about the voice, then the prompt for Gemini, then the paste box. Other ways to set the voice, the voice rules and the rewrites are behind one small link or button. A person can now take back a wrong "I posted it", and its saved address goes too. Tests cover each screen; the real Claude and ChatGPT apps are not verified (`convex/draftsApp.ts`, `convex/drafts.ts`, `convex/mcp.ts`, `tests/card-e2e.ts`, `tests/hosted-flow.test.ts`).

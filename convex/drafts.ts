@@ -122,7 +122,9 @@ export const upsert = internalMutation({
         : newDetails
           ? { textAt: now, previous: existing.previous && { ...existing.previous, title, urls, tags } }
           : {};
-      await ctx.db.patch(existing._id, { ...args, ...change, updatedAt: now });
+      // A person can take back "I posted it". The address and time of that post then no longer apply.
+      const notPosted = existing.status === "published" && args.status !== "published" ? { publishedUrl: undefined, publishedAt: undefined } : {};
+      await ctx.db.patch(existing._id, { ...args, ...notPosted, ...change, updatedAt: now });
       return { saved: true, updatedAt: now };
     }
     await ctx.db.insert("drafts", { ...args, textAt: now, editedByHand: byHand ?? false, createdAt: now, updatedAt: now });

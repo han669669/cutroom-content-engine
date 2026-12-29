@@ -270,7 +270,7 @@ function nextStepFor(state: {
     return {
       nextStep: "review_drafts",
       promptForUser: "Review the drafts and source links, or ask for a new topic or video.",
-      cardLine: "Your drafts are on the card.",
+      cardLine: "Your posts are on the card.",
     };
   }
   if (!latest) {
@@ -285,13 +285,13 @@ function nextStepFor(state: {
     return {
       nextStep: "draft_channel_posts",
       promptForUser: `Call get_brand_voice and follow its copyGuide. Write LinkedIn, X and Contra drafts for the newest video (mediaItemId ${latest.externalId}) and call save_content_drafts.`,
-      cardLine: "I am writing your drafts now.",
+      cardLine: "I am writing your posts now.",
     };
   }
   return {
     nextStep: "review_drafts",
     promptForUser: "The drafts are ready. Ask what to change, or ask for the next video.",
-    cardLine: "Your drafts are on the card.",
+    cardLine: "Your posts are on the card.",
   };
 }
 
