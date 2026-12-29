@@ -1,7 +1,7 @@
 // Checks the live site as a new guest, then deletes its own test workspace. It writes to production, so get Han's approval first.
-// Run: npm run check:live            no credits
-//      npm run check:live -- treg    also 3 of Treg's free lookups, or 4 with TEST_LINKEDIN set to a public profile address
-//      npm run check:live -- anchor  also 2 page reads on Han's Anchor Browser credits
+// Run: npm run check:live -- approved         no credits. The word confirms that Han approved this run.
+//      npm run check:live -- approved treg    also 3 of Treg's free lookups, or 4 with TEST_LINKEDIN set to a public profile address
+//      npm run check:live -- approved anchor  also 2 page reads on Han's Anchor Browser credits
 // DODO_URL points it at another deployment.
 import { createHash, randomBytes } from "node:crypto";
 import { Client, StreamableHTTPClientTransport } from "@modelcontextprotocol/client";
@@ -10,7 +10,8 @@ const SITE = process.env.DODO_URL ?? "https://colorless-dodo-671.convex.site";
 const CALLBACK = "http://127.0.0.1:4556/callback";
 const APP = "Dodo live check";
 const extra = process.argv.slice(2);
-if (extra.some((name) => !["treg", "anchor"].includes(name))) throw new Error("Use treg, anchor or nothing.");
+if (extra.some((name) => !["approved", "treg", "anchor"].includes(name))) throw new Error("Use approved, treg or anchor.");
+if (!extra.includes("approved")) throw new Error(`This writes to ${SITE}. When Han has approved it, run: npm run check:live -- approved`);
 
 let faults = 0;
 const check = (name: string, ok: boolean) => {
@@ -28,7 +29,11 @@ const json = async (response: Response): Promise<any> => {
   if (!response.ok) throw new Error(`${response.status} ${(await response.text()).slice(0, 300)}`);
   return response.json();
 };
-const cookieOf = (response: Response) => response.headers.get("set-cookie")!.split(";")[0]!;
+const cookieOf = (response: Response) => {
+  const cookie = response.headers.get("set-cookie")?.split(";")[0];
+  if (!cookie) throw new Error(`${response.status} and no workspace key in the answer`);
+  return cookie;
+};
 
 // 1. Connect as a chat app does.
 const { client_id } = await json(await fetch(`${SITE}/mcp/oauth/register`, {
@@ -46,11 +51,12 @@ const authorize = await fetch(`${SITE}/mcp/oauth/authorize?${new URLSearchParams
 })}`, { redirect: "manual" });
 const consent = new URL(authorize.headers.get("location")!);
 check("the consent page is on the same site and opens", consent.origin === SITE && (await fetch(consent)).ok);
-const allowed = await form("/connect", { request: consent.searchParams.get("request")!, decision: "allow", workspace: "new" });
-let cookie = cookieOf(allowed);
-const settings = async (key = cookie) => (await fetch(`${SITE}/connect/settings`, { headers: { Cookie: key } })).text();
+const settings = async (key: string) => (await fetch(`${SITE}/connect/settings`, { headers: { Cookie: key } })).text();
+const cookies: string[] = []; // Every key that can open the test workspace, so that the end can always delete it.
 
 try {
+  const allowed = await form("/connect", { request: consent.searchParams.get("request")!, decision: "allow", workspace: "new" });
+  cookies.push(cookieOf(allowed));
   const { access_token } = await json(await form("/mcp/oauth/token", {
     grant_type: "authorization_code",
     code: new URL(allowed.headers.get("location")!).searchParams.get("code")!,
@@ -105,16 +111,19 @@ try {
   }
 
   // 5. The settings page.
-  const page = await settings();
+  const before = cookies[0]!;
+  const page = await settings(before);
   check("settings show the connected app", page.includes(APP));
-  const before = cookie;
-  cookie = cookieOf(await form("/connect/settings", { action: "replace", key: /name="key" value="([^"]+)"/.exec(page)![1]! }, cookie));
+  const key = /name="key" value="([^"]+)"/.exec(page)![1]!;
+  cookies.push(`${before.split("=")[0]}=${key}`); // Keep it before the change, because the answer can get lost.
+  await form("/connect/settings", { action: "replace", key }, before);
   check("a replaced key stops, and the app stays connected", (await settings(before)).includes("No workspace") && (await call("open_drafts")).drafts.length === 3);
 } catch (error) {
   check(String(error), false);
 } finally {
-  await form("/connect/settings", { action: "delete", confirm: "DELETE" }, cookie);
-  check("the test workspace is deleted", (await settings()).includes("No workspace"));
+  if (!cookies.length) check("the test workspace is deleted. No key came back, so an empty test workspace can remain", false);
+  for (const cookie of cookies) await form("/connect/settings", { action: "delete", confirm: "DELETE" }, cookie);
+  for (const cookie of cookies) check("the test workspace is deleted", (await settings(cookie)).includes("No workspace"));
 }
 console.log(faults ? `${faults} check(s) failed.` : "All live checks passed.");
 process.exit(faults ? 1 : 0);

@@ -50,7 +50,7 @@ npm run test:mcp-e2e
 
 Two checks need a Chromium, so CI does not run them: `npm run test:card-e2e` after a change to the card, and `npm run test:pages-e2e` after a change to a web page. The second one opens every page at 10 screen sizes. To get a browser, run `npx playwright install chromium`.
 
-`npm run check:live` signs in to the live site as a new guest, makes three drafts, tests edits, `Undo` and key replacement, then deletes its workspace. It writes to production, so get approval first.
+`npm run check:live` signs in to the live site as a new guest, makes three drafts, tests edits, `Undo` and key replacement, then deletes its workspace. It writes to production, so it runs only with the word `approved`, after Han approves that run: `npm run check:live -- approved`.
 
 ## Local Studio and access
 
@@ -118,7 +118,7 @@ Configure environment review rules and branch protection in GitHub. Keep the dep
 A pull request that changes behaviour also updates the documents. `tests/docs.test.ts` and `tests/mcp-e2e.ts` compare addresses, pages, apps, limits, tool counts and file paths in them with the code.
 
 - Handover, access, release and open work: `docs/handover.md`
-- Decisions that are final, and Han's taste: `docs/decisions.md`
+- Final product, brand and design decisions: `docs/decisions.md`
 - Supported assistants and how each one connects: `docs/assistants.md`
 - How drafts are written, with sources: `docs/copywriting.md`
 - Deferred backlog: `docs/backlog.md`

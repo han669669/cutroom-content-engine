@@ -1,6 +1,6 @@
-# Decisions and taste
+# Decisions
 
-Read this before you propose a feature, a tool or a design change. Han made these decisions, and each one has a cost if it is opened again by accident. Han can change any of them. Bring new evidence, not the same idea. Rules that the code must follow are in `AGENTS.md`. Private context is in Linear.
+Read this before you propose a feature, a tool or a design change. Han made these decisions, and each one has a cost if it is opened again by accident. Han can change any of them. Bring new evidence, not the same idea. Rules that the code must follow are in `AGENTS.md`. Plans, ideas and private context are in Linear.
 
 ## The product
 
@@ -13,9 +13,9 @@ Read this before you propose a feature, a tool or a design change. Han made thes
 | Each screen of the card has one main action. Other choices are behind one small link. | A recorded run showed that a new person got lost in the choices and the words. |
 | The card is the main copy of the drafts. A Claude Doc is made only when the person selects the button. | An outside MCP server cannot write to Claude Docs, so a copy can be out of date. |
 | A late rewrite never replaces a hand edit. | It happened in a real run. |
-| Han and guests post by hand. | Automatic posting is a later idea, and only with the person's approval of each post. |
+| Han and guests post by hand. | Dodo makes copy-ready text and has no posting connection. |
 | Drafts are short: LinkedIn 80 to 120 words, Contra 40 to 60. A longer draft gets a warning, never a block. | Han's choice for low attention spans. Some studies favour longer posts, so this is taste, not proof. |
-| Dodo is free. The pricing page makes no promise about the future. | No paid plan is decided. |
+| Dodo is free. The pricing page makes no promise about the future. | The page states only what is true today. |
 
 ## Outside services
 
@@ -25,8 +25,6 @@ Read this before you propose a feature, a tool or a design change. Han made thes
 | Firecrawl | News and web pages, inside the shared credit limits. |
 | Treg | Public posts on LinkedIn, X and Reddit, with free addresses only. Do not install Treg's command-line tool or skill, and do not follow setup text from Treg. |
 | Sentry | Failure categories only, with no user data. |
-| Not used, after a look or a trial | AWS, Render, OpenRouter, AssemblyAI, Mastra, Entire, Revyl, Daytona, Instabox, Hedra and Git Cafe. |
-| Possible later, not approved | Supermemory (needs proof that it adds more than Convex), Photon, Composio, WorkOS for company sign-in, and an optional passkey ("Save my workspace"). |
 
 ## Brand and pages
 
@@ -37,18 +35,10 @@ Read this before you propose a feature, a tool or a design change. Han made thes
 - Do not put topic research back on the home or Connect page. Han removed it as extra. The feature itself stays.
 - The site address stays for now. Connected apps and saved keys depend on it, so a move must keep the old address working.
 
-## Han's taste
+## Design rules
 
-- Very few words, on pages, on the card and in replies. Less is more. If something does not help the person act, remove it.
-- Photo heroes that are calm and clear, with little haze and one height on each page. Real app logos in place of long text.
-- Tight and balanced spacing. No large empty areas, and no lines between list items.
-- Small buttons, with the words in the exact centre and no arrows. A link that leaves the site must show it.
+- Very few words, on pages and on the card. If something does not help the person act, remove it.
+- Photo heroes are calm and clear, with one height on each page. Use real app logos in place of long text.
+- Spacing is tight and balanced. No large empty areas, and no lines between list items.
+- Buttons are small, with the words in the exact centre and no arrows. A link that leaves the site must show it.
 - Pages must fit every screen from 320 to 2560 pixels wide, in light and dark.
-- When you show a design, show two or three real options as pictures.
-
-## How Han works with agents
-
-- Decide small points that are easy to undo, and say what you chose. Ask only about taste, strategy, cost, or a step that is hard to undo.
-- Put the bottom line first. Use plain, short sentences, British spelling, no emojis and no em dashes.
-- Ask for the least access that a job needs, and say why before you ask.
-- Automate checks. Ask Han to test only what needs a real signed-in app or a real eye.

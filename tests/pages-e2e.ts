@@ -63,6 +63,9 @@ const STATES: [string, string, ((page: Page) => Promise<unknown>)?][] = [
   ["settings", "/settings-open", openAll], ["settings-none", "/connect/settings"], ["expired", "/connect?request=x"],
 ];
 
+// An expired sign-in refuses on purpose. Every other page and picture must answer 200.
+const REFUSED: Record<string, number> = { "/connect?request=x": 410 };
+
 it("shows every page without layout faults", async () => {
   vi.stubEnv("CONVEX_SITE_URL", SITE);
   const t = convexTest(schema, { ...modules, "../convex/_generated/api.ts": modules["./convex/generated-api.ts"] });
@@ -86,11 +89,11 @@ it("shows every page without layout faults", async () => {
     ["/settings-open", await get("/connect/settings?done=replaced", signedIn)],
   ]);
   for (const [, path] of STATES) if (!answers.has(path)) answers.set(path.split("#")[0]!, await get(path.split("#")[0]!));
-  for (const [path, { status }] of answers) expect(status, path).toBeLessThan(500);
 
   // Playwright uses timers, which convex-test forbids while it runs a function. So get every file first.
   const files = [...answers.values()].flatMap(({ body }) => [...String(body).matchAll(/["'( ,](\/(?:images|brand)\/[\w./-]+)/g)].map(([, path]) => path!));
   for (const path of new Set(files)) answers.set(path, await get(path));
+  for (const [path, { status }] of answers) expect(status, path).toBe(REFUSED[path] ?? 200);
 
   const { chromium } = await import("playwright");
   const local = process.env.CHROMIUM_PATH ?? "/opt/pw-browsers/chromium";

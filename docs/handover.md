@@ -7,7 +7,7 @@ This is the start point for any person or AI agent. You need no earlier chat.
 
 ## Start
 
-1. Read `AGENTS.md` (rules), this file, then `docs/decisions.md` (final decisions and taste). `README.md` describes the product and its limits.
+1. Read `AGENTS.md` (rules), this file, then `docs/decisions.md` (final product and design decisions). `README.md` describes the product and its limits.
 2. Open the Linear team LAB, project P-LAB-3, and read the working agreement and the private handover document there. Linear holds the open work, the dates and the private context. If you cannot open Linear, ask Han to connect it before you change code.
 3. Check that the code works on your machine. No key or account is needed:
 
@@ -47,7 +47,10 @@ Most work needs only the first two rows.
 | Treg | Public social posts | `TREG_API_KEY` in Convex. The code also accepts `treg_api_key` | Only the live app needs it. The key must have no pinned tags |
 | Avrea | The machine that runs the release job | Its GitHub app | Nothing to do. If it stops, change `runs-on` of `deploy-convex` in `.github/workflows/ci.yml` to `ubuntu-latest` |
 
-- `npx convex env list --names-only --prod` shows the names that exist in production. Never print the values.
+- A new clone has no link to Convex, so `--prod` fails with "No CONVEX_DEPLOYMENT set". Name the deployment, and give access in one of two ways: run `npx convex login` with an account that Han added to the project, or set `CONVEX_DEPLOY_KEY` to a key that can only read logs. That key type is in [Convex's documentation](https://docs.convex.dev/cli/deploy-key-types). An account sign-in can also change production, so read before you run.
+  - Logs: `npx convex logs --deployment colorless-dodo-671 --history 200`.
+  - Names of the settings: `npx convex env list --names-only --deployment colorless-dodo-671`. Never print the values.
+  - Do not run plain `npx convex dev` to get access. It sets up a development deployment and uploads your code to it.
 - The owner's records open with an owner key: see Hosted workspaces in `README.md`. `CUTROOM_OWNER_ID` in Convex can change the owner.
 - Keep a production Convex key off your machine unless you need it now. A key that can deploy can also change data.
 
@@ -63,8 +66,8 @@ The first agent had some help that you must set up again or do without: connecti
 2. Wait for the `verify` check. Run the card or page check yourself, because CI has no browser for them.
 3. Get a review from an agent or person who did not write the change. Fix each finding.
 4. Move the issue to Awaiting Approval and ask Han. A green check is not approval. Han approves each release.
-5. After the merge, wait for the `deploy-convex` job. Then look for new errors in Sentry and in the logs: `npx convex logs --prod --history 200`.
-6. If the change touches sign-in, the card or drafts, ask Han to approve `npm run check:live`. It makes and deletes one guest workspace and uses no credits. With `-- treg` or `-- anchor` it also uses free lookups or Han's credits.
+5. After the merge, wait for the `deploy-convex` job. Then look for new errors in Sentry and in the logs (the command is under Access).
+6. If the change touches sign-in, the card or drafts, ask Han to approve `npm run check:live -- approved`. It makes and deletes one guest workspace and uses no credits. With `treg` or `anchor` after that word it also uses free lookups or Han's credits.
 7. Record the commit and the results in the issue. Done needs Han's acceptance.
 
 ### Roll back
@@ -97,7 +100,7 @@ These are facts, not approved work. Ask Han before you build a fix.
 - A new voice does not change old drafts.
 - If the chat saves a voice while a person pastes posts on the card, the pasted text is lost.
 - Claude stops taking messages from the card after about 10 in a row. The card then tells the person to type "go on".
-- Limits for each network slow a script down, but a person with many networks can pass them. Four networks together can use the shared daily research credits.
+- Limits for each network slow a script down, but a person with many networks can pass them.
 - Inactive guest workspaces stay. Automatic deletion needs Han's decision.
 - `npm run typecheck:convex` needs the generated files that `npx convex dev` makes in your own development deployment. In a new clone it fails. CI does not check these types.
 - `npm run check:public` finds the common key formats, not all of them. It has no pattern for Firecrawl, Treg or Sentry values. Read your own diff too.
@@ -109,6 +112,7 @@ These are facts, not approved work. Ask Han before you build a fix.
 - A refusal at a research limit in production. Tests with stand-ins cover it.
 - That Treg calls cost 0. The owner can see it with `get_treg_usage`.
 - A local Convex backend with no account (`CONVEX_AGENT_MODE=anonymous npx convex dev --once`). The machine of the first agent could not download it.
+- The Convex commands under Access with a sign-in or a key. Without one, they stop and ask for access.
 - `npm run check:live` in its present form on the live site. It passed against the same code in the test backend, and older versions of it passed on the live site.
 
 ## When something fails
