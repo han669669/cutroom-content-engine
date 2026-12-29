@@ -1746,7 +1746,8 @@ export function renderSubprocessorsPage(): string {
             <dl>
               <div><dt>Job</dt><dd>Optional. Reads your public LinkedIn or X posts, and searches public posts on X and Reddit. Treg passes each request to a data provider that it picks.</dd></div>
               <div><dt>Receives</dt><dd>Your profile address or the search words, and your random workspace number. Never your saved voice, notes or drafts.</dd></div>
-              <div><dt>When</dt><dd>When you give a LinkedIn or X profile, or ask what people say about a topic. We keep only the count, the cost and a call number.</dd></div>
+              <div><dt>When</dt><dd>When you give a LinkedIn or X profile, or ask what people say about a topic.</dd></div>
+              <div><dt>Kept</dt><dd>We keep your workspace number, the tool, the time, the cost and a call number, until you delete your workspace. Treg keeps its own call records and can keep a copy of the posts. Deleting your workspace does not delete those.</dd></div>
               <div><dt>Their pages</dt><dd><a href="https://treg.to/privacy">Privacy</a> and <a href="https://treg.to/terms">terms</a></dd></div>
             </dl>
           </div>

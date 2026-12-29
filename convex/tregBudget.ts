@@ -85,21 +85,22 @@ export const forgetNetwork = internalMutation({
   },
 });
 
-// Usage for each customer over 31 days, for the owner. Deleted workspaces are only in the total.
+// Usage for the 100 busiest customers over 31 days, for the owner. Deleted workspaces are only in the total.
 export const report = internalQuery({
   args: {},
   handler: async (ctx) => {
     const rows = await ctx.db.query("tregUsage").take(5000);
+    const shared = (await ctx.db.query("tregUsage").withIndex("by_business", (q) => q.eq("businessId", SHARED)).unique())?.days ?? [];
     const total = (days: { day: string; calls: number; costMicro: number }[]) => {
       const recent = days.filter((d) => d.day >= oldestDay());
       return { calls: recent.reduce((sum, d) => sum + d.calls, 0), costUsd: recent.reduce((sum, d) => sum + d.costMicro, 0) / 1_000_000 };
     };
-    const today = rows.find((row) => row.businessId === SHARED)?.days.find((d) => d.day === dayOf(Date.now()));
+    const today = shared.find((d) => d.day === dayOf(Date.now()));
     return {
       days: WINDOW_DAYS,
       callsToday: today?.calls ?? 0,
       callsTodayLimit: SOCIAL_LIMITS.everyone.day,
-      everyone: total(rows.find((row) => row.businessId === SHARED)?.days ?? []),
+      everyone: total(shared),
       workspaces: rows
         .filter((row) => row.businessId !== SHARED && !row.businessId.startsWith("network:"))
         .map((row) => ({ workspaceId: row.businessId, ...total(row.days) }))

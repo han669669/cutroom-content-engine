@@ -13,7 +13,7 @@
 - **Auth:** Other (@convex-dev/mcp)
 - **AI models:** none
 - **Started:** 2026-12-25T11:28:50Z
-- **Last updated:** 2026-12-29T01:10:00Z
+- **Last updated:** 2026-12-29T01:08:14Z
 
 ## Partner evidence
 

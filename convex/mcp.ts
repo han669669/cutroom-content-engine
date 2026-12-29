@@ -1174,7 +1174,7 @@ export const mcp: McpServer = new McpServer(components.mcp, {
 
     get_treg_usage: tool({
       title: "Get Treg Usage",
-      description: "Return the Treg calls and their cost for each workspace over 31 days, and the calls left for today.",
+      description: "Return the Treg calls and their cost for each of the 100 busiest workspaces over 31 days, the total for everyone, and the calls used today.",
       args: {},
       annotations: { readOnlyHint: true, openWorldHint: false },
       scope: "cutroom:read",
