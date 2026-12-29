@@ -1,5 +1,5 @@
 // The one source for the Dodo brand. The header, footer, browser icon, chat card and /brand page all read it.
-// Two pictures in imageData.ts are drawn from it by hand: share-dodo.jpg (link preview) and light-river.jpg (its background). Make them again after a change here.
+// Two pictures in imageData.ts follow it: share-dodo.jpg (link preview) and light-river.jpg (its background). After a change here, draw the preview again with scripts/share-picture.ts.
 
 export const NAME = "Dodo";
 /** Use this where a person meets the name without the logo, because other products are also named Dodo. */
@@ -17,7 +17,7 @@ const LETTER = "M47.87 11.41A26 26 0 1 0 29.11 57.84L35.07 43.08A11.5 11.5 0 1 1
 const PIECE = "M52.49 15.99A26 26 0 0 1 35.62 57.75Z";
 // The icon has a wider cut, so that it stays clear at 16 pixels.
 const ICON_PIECE = "M53.19 16.93A26 26 0 0 1 36.77 57.56Z";
-/** NAME in Inter SemiBold, as outlines. A new name needs new outlines. */
+/** NAME in Inter SemiBold, as outlines. A new name needs new outlines: scripts/outline-name.py. */
 export const WORDMARK = { text: "Dodo", path: "M91.65 49.82C102.51 49.82 108.9 43.1 108.9 31.95C108.9 20.87 102.51 14.18 91.89 14.18H79.59V49.82ZM85.98 44.3V19.7H91.5C98.8 19.7 102.61 23.79 102.61 31.95C102.61 40.18 98.8 44.3 91.34 44.3ZM125.31 50.38C133.11 50.38 138.11 44.82 138.11 36.59C138.11 28.27 133.11 22.74 125.31 22.74C117.51 22.74 112.54 28.27 112.54 36.59C112.54 44.82 117.51 50.38 125.31 50.38ZM125.31 45.33C120.98 45.33 118.88 41.45 118.88 36.57C118.88 31.64 120.98 27.79 125.31 27.79C129.67 27.79 131.8 31.64 131.8 36.57C131.8 41.45 129.67 45.33 125.31 45.33ZM152.42 50.3C157.04 50.3 159.1 47.53 160.08 45.59H160.46V49.82H166.56V14.18H160.34V27.5H160.08C159.12 25.61 157.16 22.74 152.4 22.74C146.22 22.74 141.39 27.6 141.39 36.5C141.39 45.28 146.08 50.3 152.42 50.3ZM154.12 45.18C149.96 45.18 147.76 41.5 147.76 36.47C147.76 31.5 149.91 27.86 154.12 27.86C158.21 27.86 160.46 31.26 160.46 36.47C160.46 41.69 158.16 45.18 154.12 45.18ZM183.76 50.38C191.56 50.38 196.56 44.82 196.56 36.59C196.56 28.27 191.56 22.74 183.76 22.74C175.96 22.74 170.99 28.27 170.99 36.59C170.99 44.82 175.96 50.38 183.76 50.38ZM183.76 45.33C179.43 45.33 177.33 41.45 177.33 36.57C177.33 31.64 179.43 27.79 183.76 27.79C188.12 27.79 190.25 31.64 190.25 36.57C190.25 41.45 188.12 45.33 183.76 45.33Z" };
 
 /**

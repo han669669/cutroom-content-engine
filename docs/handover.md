@@ -1,50 +1,132 @@
-# Dodo Handover Snapshot
+# Dodo Handover
 
 Last updated: **2026-12-29** (SGT / UTC+8).
 Repo: `https://github.com/han669669/cutroom-content-engine` (public, SHA-256, default branch `main`).
-Every merge to `main` deploys to production. For the live commit, read the latest `CI` run on `main`.
 
-## Starter Prompt for the Next AI Agent
+This is the start point for any person or AI agent. You need no earlier chat.
+
+## Start
+
+1. Read `AGENTS.md` (rules), this file, then `docs/decisions.md` (final product and design decisions). `README.md` describes the product and its limits.
+2. Open the Linear team LAB, project P-LAB-3, and read the working agreement and the private handover document there. Linear holds the open work, the dates and the private context. If you cannot open Linear, ask Han to connect it before you change code.
+3. Check that the code works on your machine. No key or account is needed:
+
+   ```bash
+   git status
+   npm ci --ignore-scripts
+   npm run check:public && npm run build && npm test && npm run test:mcp-e2e
+   ```
+
+   The timeout warnings in `npm test` are normal. For work on the card or the pages, also run `npx playwright install chromium`, then `npm run test:card-e2e` or `npm run test:pages-e2e`.
+4. Take one Linear issue. Make a branch from the newest `origin/main` with the issue ID in its name.
+
+### Starter prompt
 
 ```text
-Read AGENTS.md, README.md, and docs/handover.md. Check git status, run npm run check:public && npm run build && npm test && npm run test:mcp-e2e, verify live Convex endpoints, and continue Dodo from the open checklist.
+Read AGENTS.md, docs/handover.md and docs/decisions.md. Then read the LAB project P-LAB-3 in Linear, with its working agreement and private handover document. Run the checks in docs/handover.md. Tell me in five lines: what is live, what is open, what waits for me, what you cannot reach, and what you suggest next. Do not change, merge, deploy or spend anything yet.
 ```
+
+### Which file your tool reads
+
+`AGENTS.md` is the only rule file. `CLAUDE.md` and `GEMINI.md` only point to it, so edit `AGENTS.md`. If your tool reads another file name, tell it to open `AGENTS.md`. [Capy reads `AGENTS.md`](https://docs.capy.ai/instructions) by itself.
+
+## Access
+
+No value is in this repository, in Linear or in a chat. Han has copies of the keys. When you need one, ask Han to enter it in your tool's secret settings, never in a message.
+
+Most work needs only the first two rows.
+
+| Account | You need it for | Where the key is | How to get access |
+|---|---|---|---|
+| GitHub | Code, pull requests, CI | Your own sign-in | Han gives your tool access to this one repository |
+| Linear | Issues, decisions, dates | Your own sign-in | Han connects Linear to your tool |
+| Convex, project `cutroom-content-engine` | Live logs, data and settings | `CONVEX_DEPLOY_KEY` in the GitHub environment or repository secrets, for the release only | Han makes a key with the least permission in the Convex dashboard. Reading logs does not need a key that can deploy |
+| Sentry | Error reports | `SENTRY_DSN` and `SENTRY_ENVIRONMENT` in Convex | Han connects Sentry to your tool |
+| Anchor Browser | Page reads, research, page images | `ANCHORBROWSER_API_KEY` in Convex | Only the live app needs it. Tests use a stand-in |
+| Firecrawl | News and web search | `FIRECRAWL_API_KEY` in Convex | Only the live app needs it. Keep automatic top-up off |
+| Treg | Public social posts | `TREG_API_KEY` in Convex. The code also accepts `treg_api_key` | Only the live app needs it. The key must have no pinned tags |
+| Avrea | The machine that runs the release job | Its GitHub app | Nothing to do. If it stops, change `runs-on` of `deploy-convex` in `.github/workflows/ci.yml` to `ubuntu-latest` |
+
+- A new clone has no link to Convex, so `--prod` fails with "No CONVEX_DEPLOYMENT set". Name the deployment, and give access in one of two ways: run `npx convex login` with an account that Han added to the project, or set `CONVEX_DEPLOY_KEY` to a key that can only read logs. That key type is in [Convex's documentation](https://docs.convex.dev/cli/deploy-key-types). An account sign-in can also change production, so read before you run.
+  - Logs: `npx convex logs --deployment colorless-dodo-671 --history 200`.
+  - Names of the settings: `npx convex env list --names-only --deployment colorless-dodo-671`. Never print the values.
+  - Do not run plain `npx convex dev` to get access. It sets up a development deployment and uploads your code to it.
+- The owner's records open with an owner key: see Hosted workspaces in `README.md`. `CUTROOM_OWNER_ID` in Convex can change the owner.
+- Keep a production Convex key off your machine unless you need it now. A key that can deploy can also change data.
+
+### What does not move with the code
+
+The first agent had some help that you must set up again or do without: connections to Linear, Sentry and GitHub, a hidden Convex key for the logs, its own project notes, and a shared folder with recordings and drafts of pictures. The facts from those notes are now in these documents and in Linear. The useful scripts are now in `tests/` and `scripts/`.
+
+## Release
+
+**A merge to `main` is a release.** CI tests the merge, deploys it to Convex production and checks the public pages. There is no separate staging site.
+
+1. Open a pull request with the issue ID in the title. Update the matching documents in it.
+2. Wait for the `verify` check. Run the card or page check yourself, because CI has no browser for them.
+3. Get a review from an agent or person who did not write the change. Fix each finding.
+4. Move the issue to Awaiting Approval and ask Han. A green check is not approval. Han approves each release.
+5. After the merge, wait for the `deploy-convex` job. Then look for new errors in Sentry and in the logs (the command is under Access).
+6. If the change touches sign-in, the card or drafts, ask Han to approve `npm run check:live -- approved`. It makes and deletes one guest workspace and uses no credits. With `treg` or `anchor` after that word it also uses free lookups or Han's credits.
+7. Record the commit and the results in the issue. Done needs Han's acceptance.
+
+### Roll back
+
+Revert the pull request on GitHub, then merge the revert after Han approves. That deploys the earlier code. Data does not go back. Convex refuses a deploy if saved records do not fit the older schema, so add fields as optional and do not remove a field in the same release that stops its use. A rollback was never needed, so these steps are not tested.
 
 ## What is live
 
-`README.md` lists the live pages, the tools, the limits and the local-only parts. In short:
+`README.md` lists the live pages, the tools, the limits and the local-only parts. For the live commit, read the latest `CI` run on `main`. In short:
 
 - Any person can connect Claude, ChatGPT, Grok Build, Grok Bot or Muse, and gets a private workspace with no email or account.
 - One card in the chat leads the steps from brand voice to finished LinkedIn, X and Contra drafts. Apps without the card do the same steps in the chat.
 - Drafts are posted by hand. Tools that spend Anchor credits on research, images or usage are for the owner only.
-- Han has not decided on paid plans, so the pricing page makes no promise about future prices.
-- **Declined:** AWS, Render, external LLM or video API keys, third-party sign-in services, and Grok Build `publish-app`.
 
-## Open checklist
+## Open
 
-**Fewer words for a new person, LAB-7:** a recorded run in the real Claude app passed each step, but Claude answered the first question with a long page. Tool results now carry one line and its reason (`chatReplyFor` in `convex/mcp.ts`). Messages that a person approves have no tool names; the details are in the tool descriptions. This is live since 29 December 2026 (PR 47). The card then got one action on each screen: start, check the voice, get the prompt, paste the reply, posts. The tabs show only after the first video. Other choices are behind one small link, or behind `Change it`. `I did not post it` takes back a wrong `I posted it`, and the server then removes the saved address and time. `save_content_drafts` keeps a posted draft posted, whatever status it sends. Not verified: both changes in the real Claude app.
+Linear has the current state. On 29 December 2026 no pull request was open except this handover.
 
-**Firecrawl and Sentry, live since 28 December 2026 (PR 29):** Firecrawl and Sentry are hosted additions, not Studio features. One approved Firecrawl run returned a source and saved a linked draft locally. One development event reached Sentry. The provider billing cycle crosses a calendar boundary, so the ledger uses a rolling window. One approved guest search on the live site also returned a source and saved a linked draft. Before another live search, check the remaining provider credits and disable top-ups. The ledger is deployment-local and cannot see the test spend or other clients. Production has `SENTRY_DSN` and `SENTRY_ENVIRONMENT`, and one approved test event, started by hand, reached Sentry. A report from a real production failure is not verified. Get approval before further live use, merge or deployment. A merge to `main` deploys.
+1. **Real Claude app (Han), LAB-7.** The first run now has short texts (PR 47) and one action on each screen (PR 48). Test with an empty workspace and Claude's own "Try in chat" button. Its text comes from Claude, and we found no setting to change it. Use a LinkedIn or X profile for the voice. Then edit a draft, select `Change it`, and select `Undo`. Make a Claude Doc, delete it, select `Update Doc`, and confirm that Claude makes one new Doc.
+2. **ChatGPT, Grok Bot, Grok Build and Muse (Han).** Nobody has tested the real apps. Connect from `/connect`, say "Set up Dodo", and add one real video. See `docs/assistants.md`.
+3. **Anchor Browser in the drafts step (Han), LAB-14.** `Check links` and `Check my post` passed on the live site as a guest. They are not tested in a real app. As owner, also use the three buttons under "Anchor check" on the Voice step, and confirm that a research run ends with sources, `creditsUsed` and a replay link.
+4. **Treg (Han), LAB-16.** The live check passed on 29 December 2026. Acceptance is open.
+5. **Build Break entries and the new demo video, LAB-8.** Only Han submits. The video waits until Han has tested the product.
 
-Partner marks in `convex/partnerMarks.ts` are embedded copies of the official [Convex](https://www.convex.dev/favicon.ico), [Anchor Browser](https://anchorbrowser.io/), [Firecrawl](https://www.firecrawl.dev/favicon.png), [Treg](https://treg.to/favicon.svg) and [Sentry](https://sentry.io/favicon.ico) site icons, for identification only. No endorsement or third-party image requests.
+## Known gaps
 
-**Treg, LAB-16, live and checked:** it was released on 29 December 2026 as c2a1524. The first two live checks gave no posts, because Treg refuses a free call that carries a customer tag (`400 sponsored_unsupported`). Release c40b49c removed the tag. The live check then passed: 9 LinkedIn posts, 10 X posts, and 10 results for a one-week social search, 5 from X and 5 from Reddit. Usage for each workspace is only in Dodo's own tables. If `sponsored_unsupported` comes back, the Treg key has pinned tags: make a key without them. `sponsored_over_cap` means that one request can cost more than a free call covers, so ask for fewer posts. After a failed call, the Convex logs show a line that starts with `Treg`, with the status and Treg's one-word reason. Not verified: the cost of these calls. The owner can confirm with `get_treg_usage` that it is 0. The time is not sent to Treg, so older posts are dropped after the call. If a social search is often empty, try Reddit's `sort` field. The exact name of the key in Convex is not known, so the code accepts `TREG_API_KEY` and `treg_api_key`.
+These are facts, not approved work. Ask Han before you build a fix.
 
-1. **Real app tests (Han).** Han ran the full flow in the real Claude app on 28 December 2026, from connection to three saved drafts. It showed that a late rewrite could replace a hand edit, and that Claude stops taking card messages after about 10 in a row. LAB-7 changes the card for both. The other apps are not tested.
-   - Claude again, after LAB-7 is live: select `Change it`, change a draft, then select `Undo`. Edit a draft and confirm that the card says the Claude Doc is behind. Then delete that Doc in Claude, select `Update Doc`, and confirm that Claude makes one new Doc. Tests check only the instruction, not Claude's behaviour.
-   - ChatGPT: connect from `/connect`, say "Set up Dodo", add one real video, and confirm that the card leads each step, shows three drafts and updates after a change.
-   - Grok Bot and Muse: send the one-message setup from `/connect` and confirm that the connection opens. See `docs/assistants.md`.
-2. **Live Anchor Browser check (Han, as owner).** Tests use a stand-in for the Anchor API. Open the Voice step on the card and use the three buttons under "Anchor check". Or ask: "Show my Anchor usage, read commercial.a11studio.pro, then research one question." Confirm that the research ends with sources, `creditsUsed` and a replay link.
-   - Then, on the Posts step, select `Check links` on a draft with links. After you post, select `I posted it`, paste the address and select `Check my post`. On 28 December 2026 a guest workspace on the live site ran both checks with real Anchor credits. One LinkedIn post and one Contra post gave the right answer for the same text and for a changed text, and `Check links` told a good page from a missing one. X gave Anchor Browser an empty page, so X posts now come from X's free public embed address (`publish.x.com/oembed`), which cuts a long post. On 29 December 2026 this X route was checked on the live site and works. The card is not verified in the real apps.
-3. **Build Break Week 2 entry.** Han submitted it on 28 December 2026. It waits for the organiser.
-4. **Not verified:** layout on real phones, and video autoplay on a slow connection.
+- A Gemini reply of one word is accepted. A reply over 40,000 characters is cut without a warning.
+- A new voice does not change old drafts.
+- If the chat saves a voice while a person pastes posts on the card, the pasted text is lost.
+- Claude stops taking messages from the card after about 10 in a row. The card then tells the person to type "go on".
+- Limits for each network slow a script down, but a person with many networks can pass them.
+- Inactive guest workspaces stay. Automatic deletion needs Han's decision.
+- `npm run typecheck:convex` needs the generated files that `npx convex dev` makes in your own development deployment. In a new clone it fails. CI does not check these types.
+- `npm run check:public` finds the common key formats, not all of them. It has no pattern for Firecrawl, Treg or Sentry values. Read your own diff too.
 
-## Key Decisions and Caveats
+## Not verified
 
-- **Zero secrets in repo:** `CONVEX_DEPLOY_KEY` lives in GitHub Actions secrets; `ANCHORBROWSER_API_KEY` lives in Convex prod env. Run `npm run check:public` before every push.
-- **Public git history note:** commit `c1c602d` in `han669669/cutroom-content-engine` contains 6 short sentences closely derived from Han's notes (removed at `HEAD` in `22e4f05`). Han explicitly chose to keep git history unchanged (`keep_history`). Do not rewrite history unless asked.
-- **Dual-repo note (historical):** earlier work also pushed to an internal Origin repo; `han669669/cutroom-content-engine` on GitHub is the public CI/CD source of truth.
-- **Owner key:** if an owner workspace key from before 27 December 2026 leaks, replace it at `/connect/settings`, wait 10 minutes, then replace it again. The first replacement cannot end a device sign-in that was approved just before it. "Disconnect every app" also removes the administrator API keys.
-- **Workspace limit:** after a release, check that `yourAddress` in `GET /health` is your real address. If it is one public proxy address for all visitors, the limit for each network blocks real people.
-- **Deferred work:** see `docs/backlog.md` (Anchor Starter Managed Auth for `/waitlist`, `$250` Anchor credits offer reminder, Box.com watch folder, auto-posting, analytics, Sunday winner ranking).
-- **Working style preference:** plain technical English (British spelling), short sentences, no emojis, no em dashes, and use `gemini-helium` for general subagents when supported.
+- Safari, real phones, and video autoplay on a slow connection.
+- A real production failure that reaches Sentry. One test event, started by hand, did.
+- A refusal at a research limit in production. Tests with stand-ins cover it.
+- That Treg calls cost 0. The owner can see it with `get_treg_usage`.
+- A local Convex backend with no account (`CONVEX_AGENT_MODE=anonymous npx convex dev --once`). The machine of the first agent could not download it.
+- The Convex commands under Access with a sign-in or a key. Without one, they stop and ask for access.
+- `npm run check:live` in its present form on the live site. It passed against the same code in the test backend, and older versions of it passed on the live site.
+
+## When something fails
+
+- **Treg returns `sponsored_unsupported`:** the call has a customer tag, or the key has pinned tags. Make a key without them. `sponsored_over_cap` means that one request asks for too many posts. The Convex logs show a line that starts with `Treg` with the status and the reason. If a social search is often empty, try Reddit's `sort` field.
+- **Firecrawl refuses:** the ledger in `convex/researchBudget.ts` counts over a rolling 31 days and cannot see other users of the same account. Check the provider balance too.
+- **All new people are blocked:** `yourAddress` in `GET /health` must be your real address. If it is one public proxy address for all visitors, the limit for each network blocks real people.
+- **An owner key leaks:** replace it at `/connect/settings`, wait 10 minutes, then replace it again. The first replacement cannot end a device sign-in that was approved just before it. "Disconnect every app" also removes the administrator API keys.
+- **Any other key leaks:** stop, tell Han, and replace it in that provider's dashboard, then in Convex or GitHub.
+- **X posts:** X gives Anchor Browser an empty page, so Dodo reads X posts from X's free public embed address (`publish.x.com/oembed`), which cuts a long post.
+
+## History that explains odd things
+
+- Dodo was called Cutroom. The server id, permissions, `cutroom_ws_` keys, cookie and repository name keep the old name on purpose, so that existing connections work.
+- Commit `c1c602d` contains 6 short sentences close to Han's notes, removed at `22e4f05`. Han chose to keep the history. Do not rewrite it.
+- Partner marks in `convex/partnerMarks.ts` are copies of the official [Convex](https://www.convex.dev/favicon.ico), [Anchor Browser](https://anchorbrowser.io/), [Firecrawl](https://www.firecrawl.dev/favicon.png), [Treg](https://treg.to/favicon.svg) and [Sentry](https://sentry.io/favicon.ico) icons, for identification only.
+- `docs/brainstorms/` and `docs/plans/` are the first ideas from 25 December 2026. Many of them were dropped.
