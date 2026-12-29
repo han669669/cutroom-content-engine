@@ -1064,7 +1064,7 @@ export const mcp: McpServer = new McpServer(components.mcp, {
     check_published_post: tool({
       title: "Check Published Post",
       description:
-        "Open the public address of a published draft with Anchor Browser and compare it with the saved text. Call it after update_draft_status saves a publishedUrl. not_found means that the check was not possible, often because the site asks visitors to sign in, so do not say that the post is missing or wrong. Sites often shorten links, so linksNotSeen is only a reminder to check them.",
+        "Open the public address of a published draft and compare it with the saved text. X posts come from X's public embed address, which cuts a long post, so different can mean only that the end was cut. Other sites use Anchor Browser. Call it after update_draft_status saves a publishedUrl. not_found means that the check was not possible, often because the site asks visitors to sign in, so do not say that the post is missing or wrong. Sites often shorten links, so linksNotSeen is only a reminder to check them.",
       args: { externalId: v.string() },
       annotations: { readOnlyHint: true, openWorldHint: true },
       scope: "cutroom:read",

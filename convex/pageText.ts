@@ -82,23 +82,29 @@ function comparable(text: string): string {
   return text.toLowerCase().replace(/https?:\/\/\S+/g, " ").replace(/[^\p{L}\p{N}]+/gu, " ").trim();
 }
 
+// X replaces a bare domain such as a11studio.pro with its own t.co link, so the words are gone from the page.
+function withoutDomains(text: string): string {
+  return text.split(/\s+/).filter((word) => !/^[("'\u201c\u2018]*(?:[a-z0-9-]+\.)+[a-z]{2,}(?:[/?#]\S*|[^\p{L}\p{N}]*)$/iu.test(word)).join(" ");
+}
+
 type Comparison = { match: "same" | "different" | "not_found"; missingLines: string[]; linksNotSeen: string[] };
 
 // Compares line by line, because sites add their own words around a post.
 // Links are reported apart: LinkedIn and X replace them with short links of their own.
 export function comparePost(draftBody: string, html: string): Comparison {
   const page = parsePage(html);
-  const haystack = ` ${comparable(`${page.title}\n${page.description}\n${page.text}`)} `;
-  const lines = draftBody.split(/\n+|(?<=[.!?])\s+/).map((line) => line.trim()).filter((line) => comparable(line));
-  const missingLines = lines.filter((line) => !haystack.includes(` ${comparable(line)} `));
+  const plain = (text: string) => comparable(html.includes("https://t.co/") ? withoutDomains(text) : text);
+  const haystack = ` ${plain(`${page.title}\n${page.description}\n${page.text}`)} `;
+  const lines = draftBody.split(/\n+|(?<=[.!?])\s+/).map((line) => line.trim()).filter((line) => plain(line));
+  const missingLines = lines.filter((line) => !haystack.includes(` ${plain(line)} `));
   const links = (draftBody.match(/https?:\/\/[^\s)]+/g) ?? []).map((link) => link.replace(/[.,!?]+$/, ""));
   const decoded = decode(html);
   const linksNotSeen = links.filter((link) => !decoded.includes(link.replace(/^https?:\/\//, "")));
   const missing = lines.length ? missingLines.length : linksNotSeen.length;
   // A sign-in page can repeat the start of a post in its title or description, so a difference needs proof in the
   // text of a normal page: more than half of the lines, or one longer line.
-  const text = ` ${comparable(page.text)} `;
-  const seen = lines.map(comparable).filter((line) => text.includes(` ${line} `));
+  const text = ` ${plain(page.text)} `;
+  const seen = lines.map(plain).filter((line) => text.includes(` ${line} `));
   const proven = !pageProblem(page) && (seen.length > lines.length / 2 || seen.some((line) => line.length >= 20));
   const match = missing === 0 ? "same" : proven ? "different" : "not_found";
   return { match, missingLines: match === "different" ? missingLines : [], linksNotSeen };

@@ -27,8 +27,10 @@ beforeEach(() => {
   replies = {};
   vi.stubGlobal("fetch", async (input: string, init: RequestInit) => {
     const url = new URL(input);
-    expect(url.origin).toBe("https://api.anchorbrowser.io");
-    const route = `${init.method} ${url.pathname}${url.search}`;
+    const route = url.origin === "https://publish.x.com" ? "X" : `${init.method} ${url.pathname}${url.search}`;
+    if (route !== "X") expect(url.origin).toBe("https://api.anchorbrowser.io");
+    if (route === "X") expect(url.searchParams.get("url")).toBe("https://x.com/i/status/12");
+    if (route === "X") expect(new Headers(init.headers).has("anchor-api-key")).toBe(false);
     calls.push({ route, body: init.body ? JSON.parse(String(init.body)) : null, key: new Headers(init.headers).get("anchor-api-key") });
     const reply = replies[route];
     if (!reply) throw new Error(`No reply for ${route}`);
@@ -160,6 +162,27 @@ it("compares a published post with the saved draft of the same workspace only", 
   // A wall that holds one short line of the post by chance is not a different post.
   expect(comparePost("Join now.\nNobody asked for this video.\nWe made it anyway.", "<p>Join now</p>").match).toBe("not_found");
   expect(comparePost("Nobody asked for this video.\nWe made it.\nThen we made two.", "<p>Nobody asked for this video.</p>")).toMatchObject({ match: "different", missingLines: ["We made it.", "Then we made two."] });
+});
+
+it("reads an X post from X's own embed address, without Anchor credits", async () => {
+  const ana = await connect(guest("a"));
+  const { results } = await call(ana, "save_content_drafts", { drafts: [{ channel: "x_company", title: "T", topHook: "H", body: "Nobody asked for this video. We made it anyway." }] });
+  const externalId = results[0].externalId;
+  await call(ana, "update_draft_status", { externalId, status: "published", publishedUrl: "https://x.com/tide/status/12/video/1?s=20" });
+  const embed = (text: string) => () => Response.json({ html: `<blockquote><p>${text} <a href="https://t.co/a">https://t.co/a</a></p>&mdash; Tide (@tide)</blockquote>` });
+
+  replies.X = embed("Nobody asked for this video. We made it anyway.");
+  expect(await call(ana, "check_published_post", { externalId })).toMatchObject({ match: "same" });
+  replies.X = embed("Nobody asked for this video.");
+  expect(await call(ana, "check_published_post", { externalId })).toMatchObject({ match: "different", missingLines: ["We made it anyway."] });
+  replies.X = () => new Response("", { status: 404 });
+  await expect(call(ana, "check_published_post", { externalId })).rejects.toThrow("X does not show this post");
+  replies.X = embed("Nobody asked for this video.");
+  expect((await call(ana, "read_web_pages", { urls: ["https://twitter.com/i/web/status/12"] })).pages[0].text).toContain("Nobody asked for this video.");
+  expect(sent(UNLOCK)).toEqual([]);
+  // X swaps a bare domain for its own link. Other sites keep it, so there a changed domain still counts.
+  expect(comparePost("See more at a11studio.pro today.", '<p>See more at <a href="https://t.co/a">https://t.co/a</a> today.</p>').match).toBe("same");
+  expect(comparePost("Nobody asked for this video.\nSee a11studio.pro.", "<p>Nobody asked for this video.</p><p>See other.pro.</p>").match).toBe("different");
 });
 
 it("never calls a sign-in or block page a different post", () => {
