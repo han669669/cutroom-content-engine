@@ -157,10 +157,14 @@ await check("an edit saves by hand, and a conflict keeps the person's text", asy
   await shot(page, "doc-behind");
   await button(card, "Update Doc").click();
   await card.getByText("Updating your Claude Doc...").waitFor();
-  await page.evaluate(() => { window.host.state.documentBehind = false; });
+  assert.match((await host(page)).messages[0]!, /Only if that document was deleted, create one new document/);
+  // The person deleted the old Doc, so the chat saves the link of a new one.
+  await page.evaluate(() => Object.assign(window.host.state, { documentBehind: false, documentUrl: "https://claude.ai/artifact/new" }));
   await poll(page);
   await card.locator("#work").waitFor({ state: "hidden" });
   assert.equal(await button(card, "Update Doc").count(), 0);
+  await button(card, "Open Doc").click();
+  assert.deepEqual((await host(page)).links, ["https://claude.ai/artifact/new"]);
   await page.close();
 });
 
